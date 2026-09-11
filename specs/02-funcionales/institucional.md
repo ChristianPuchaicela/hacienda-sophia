@@ -2,11 +2,11 @@
 id: RF-001, RF-002
 anchor: funcionales/institucional
 title: Páginas institucionales — Nuestra Historia y Contacto
-status: draft
+status: implementado
 domain: funcional
 depends_on: [SP-001]
-code_paths: ["frontend/app/nosotros/", "frontend/app/contacto/"]
-test_paths: ["frontend/app/nosotros/__tests__/", "frontend/app/contacto/__tests__/"]
+code_paths: ["frontend/src/app/nosotros/", "frontend/src/app/contacto/", "frontend/src/components/institucional/", "frontend/src/components/layout/", "frontend/src/lib/cms/"]
+test_paths: ["frontend/src/app/nosotros/__tests__/", "frontend/src/app/contacto/__tests__/"]
 ---
 
 ## Descripción
@@ -27,3 +27,25 @@ test_paths: ["frontend/app/nosotros/__tests__/", "frontend/app/contacto/__tests_
 ## Notas técnicas
 
 Contenido consumido desde Strapi (`Institucional`, Single Type) vía ISR — no hardcodear textos en el componente.
+
+**Estado de la implementación (frontend):** páginas y client de CMS listos
+(`frontend/src/lib/cms/institucional.ts`, `frontend/src/app/nosotros/`,
+`frontend/src/app/contacto/`). Como `cms/content-types` todavía está en
+`draft` (va después en el orden de trabajo, ver `specs/README.md`), el
+content type `Institucional` no existe aún en Strapi: el fetch está
+diseñado para fallar de forma silenciosa (log + `null`) y cada sección
+muestra un estado vacío explícito en vez de texto inventado. Cuando
+`cms/content-types` se implemente, verificar que el schema real calce con
+`frontend/src/lib/cms/types.ts` (incluye el campo `ubicacion`, agregado ahí
+y en `03-cms/content-types.md` porque este spec lo requiere pero no estaba
+en la tabla de campos original).
+
+**Pendiente (fuera de este anchor):** el formulario de contacto valida y
+registra el envío en el log del servidor
+(`frontend/src/app/contacto/actions.ts`), pero no hay spec que defina el
+canal de entrega final (correo, CRM, endpoint del Backend API) — es una
+decisión de producto pendiente antes de llevar el formulario a producción.
+
+**Botón de WhatsApp en el header:** el número sale de
+`Institucional.redes_sociales.whatsapp`; mientras ese dato no exista, el
+botón simplemente no se renderiza (no se usa un número de ejemplo).

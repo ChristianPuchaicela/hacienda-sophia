@@ -36,7 +36,7 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | SP-001..012 | `producto/definicion-producto` | `00-producto/definicion-producto.md` | — (documento rector) | aprobado |
 | — | `arquitectura/stack-y-hosting` | `01-arquitectura/stack-y-hosting.md` | `infra/`, `docker-compose.yml` | implementado |
 | — | `arquitectura/backend-api-eleccion` | `01-arquitectura/backend-api-eleccion.md` | `backend/` (NestJS) | implementado |
-| RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/app/nosotros/`, `frontend/app/contacto/` | draft |
+| RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/src/app/nosotros/`, `frontend/src/app/contacto/` | implementado |
 | RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/app/experiencias/` | draft |
 | RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/app/genetica/` | draft |
 | RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/app/galeria/` | draft |

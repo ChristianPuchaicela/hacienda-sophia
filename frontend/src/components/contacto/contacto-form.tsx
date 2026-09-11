@@ -1,0 +1,96 @@
+"use client";
+// @spec-anchor: funcionales/institucional
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { enviarMensajeContacto, type ContactoFormState } from "@/app/contacto/actions";
+
+const initialState: ContactoFormState = { status: "idle" };
+
+export function ContactoForm() {
+  const [state, formAction, pending] = useActionState(enviarMensajeContacto, initialState);
+
+  if (state.status === "success") {
+    return (
+      <div role="status" className="rounded-lg border border-border bg-muted/30 p-6">
+        <p className="font-medium text-foreground">{state.message}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className="space-y-4" noValidate>
+      <div className="space-y-1.5">
+        <label htmlFor="nombre" className="text-sm font-medium text-foreground">
+          Nombre
+        </label>
+        <input
+          id="nombre"
+          name="nombre"
+          type="text"
+          required
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-invalid={Boolean(state.fieldErrors?.nombre)}
+        />
+        {state.fieldErrors?.nombre ? (
+          <p className="text-sm text-destructive">{state.fieldErrors.nombre}</p>
+        ) : null}
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
+          Correo
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-invalid={Boolean(state.fieldErrors?.email)}
+        />
+        {state.fieldErrors?.email ? (
+          <p className="text-sm text-destructive">{state.fieldErrors.email}</p>
+        ) : null}
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="telefono" className="text-sm font-medium text-foreground">
+          Teléfono <span className="text-muted-foreground">(opcional)</span>
+        </label>
+        <input
+          id="telefono"
+          name="telefono"
+          type="tel"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="mensaje" className="text-sm font-medium text-foreground">
+          Mensaje
+        </label>
+        <textarea
+          id="mensaje"
+          name="mensaje"
+          rows={5}
+          required
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-invalid={Boolean(state.fieldErrors?.mensaje)}
+        />
+        {state.fieldErrors?.mensaje ? (
+          <p className="text-sm text-destructive">{state.fieldErrors.mensaje}</p>
+        ) : null}
+      </div>
+
+      {state.status === "error" && state.message ? (
+        <p role="alert" className="text-sm text-destructive">
+          {state.message}
+        </p>
+      ) : null}
+
+      <Button type="submit" disabled={pending}>
+        {pending ? "Enviando…" : "Enviar mensaje"}
+      </Button>
+    </form>
+  );
+}

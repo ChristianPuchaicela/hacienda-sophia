@@ -13,7 +13,7 @@ test_paths: []
 
 | Content Type | Tipo | Campos principales |
 |---|---|---|
-| `Institucional` | Single Type | historia (richtext), vision, mision, valores (repetible), hitos (repetible: año, título, descripción), redes_sociales |
+| `Institucional` | Single Type | historia (richtext), vision, mision, valores (repetible), hitos (repetible: año, título, descripción), redes_sociales, ubicacion (dirección, url de mapa embebido) |
 | `Experiencia` | Collection | nombre, slug, descripción, duración, precio, capacidad_máxima, imágenes, disponibilidad, estado |
 | `Evento` | Collection | nombre, fecha_inicio, fecha_fin, descripción, cupo, precio, imágenes, estado |
 | `Ejemplar` | Collection | nombre, raza, sexo, categoría, palmarés, genealogía, fotos, tipo_producto, estado_venta |
@@ -23,6 +23,9 @@ test_paths: []
 | `Testimonio` | Collection | nombre_cliente, texto, calificación, foto |
 | `PoliticaCancelacion` | Single Type | texto_politica, plazos_horas (editable — ver `pagos/cancelacion-y-reembolsos`) |
 | `Reserva` | Collection (gestionada por Backend/NestJS, vista de solo verificación en Strapi) | cliente, experiencia/evento, fecha, personas, método_pago, estado (FSM), comprobante |
+
+> `ubicacion` de `Institucional` se agregó al implementar `funcionales/institucional`
+> (RF-001/RF-002 piden mapa embebido + dirección, campo que faltaba en esta tabla).
 
 ## Flujo editorial
 

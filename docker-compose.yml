@@ -81,6 +81,9 @@ services:
       - cms
     environment:
       PORT: 3000
+      # Nombre del servicio "cms" en la red interna de docker-compose (ver
+      # frontend/.env.example para el equivalente de desarrollo local).
+      STRAPI_URL: http://cms:1337
     ports:
       # Host 3100 (no 3000) — este equipo ya tiene otro contenedor (Metabase,
       # de otro proyecto) publicado en 3000. Puerto interno sigue siendo 3000.
