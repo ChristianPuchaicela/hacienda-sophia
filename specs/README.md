@@ -1,0 +1,72 @@
+# Hacienda Sophia — Specs (enfoque Spec Anchored)
+
+Este directorio reemplaza el documento único de especificaciones por **specs anclados**: cada requisito vive en su propio archivo, direccionable y versionado junto al código, con un **anchor** (ancla) estable que el código debe referenciar explícitamente. Así el spec y el código no se desincronizan con el tiempo — el spec deja de ser "documentación aparte" y pasa a ser parte del contrato del repositorio.
+
+## Cómo funciona el anclaje
+
+1. Cada spec tiene un `anchor` único en su frontmatter, ej. `funcionales/motor-reservas`.
+2. Todo archivo de código que implemente ese spec lleva, como primera línea de comentario, la referencia:
+   ```ts
+   // @spec-anchor: funcionales/motor-reservas
+   ```
+3. `scripts/check-anchors.sh` recorre el código en busca de `@spec-anchor:` y cruza contra los specs declarados:
+   - Reporta **anchors huérfanos**: usados en código pero sin spec correspondiente.
+   - Reporta **specs fantasma**: marcados `status: implementado` pero sin ningún archivo de código que los referencie.
+4. Ciclo de vida de `status`: `draft` → `aprobado` → `en-progreso` → `implementado` → `verificado`. Claude Code actualiza este campo al trabajar cada spec — es el registro de avance del proyecto, no una tabla aparte que hay que mantener manualmente.
+
+## Convención de carpetas
+
+| Carpeta | Contenido |
+|---|---|
+| `00-producto/` | Definición del producto y objetivos (SP-XXX) |
+| `01-arquitectura/` | Decisiones de stack, hosting y backend |
+| `02-funcionales/` | Requisitos funcionales (RF-XXX) |
+| `03-cms/` | Especificación del CMS (Strapi) |
+| `04-pagos-y-reservas/` | Pagos, cancelaciones/reembolsos y la FSM de reservas |
+| `05-analytics/` | Especificación de GA4 |
+| `06-no-funcionales/` | Rendimiento, SEO, seguridad, accesibilidad |
+| `07-diseno-ui/` | Componentes de UI reutilizables |
+| `_templates/` | Plantilla para specs nuevos |
+| `scripts/` | Herramienta de verificación de anclaje |
+
+## Tabla maestra de trazabilidad
+
+| ID(s) | Anchor | Spec | Código (planeado) | Estado |
+|---|---|---|---|---|
+| SP-001..012 | `producto/definicion-producto` | `00-producto/definicion-producto.md` | — (documento rector) | aprobado |
+| — | `arquitectura/stack-y-hosting` | `01-arquitectura/stack-y-hosting.md` | `infra/`, `docker-compose.yml` | implementado |
+| — | `arquitectura/backend-api-eleccion` | `01-arquitectura/backend-api-eleccion.md` | `backend/` (NestJS) | implementado |
+| RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/app/nosotros/`, `frontend/app/contacto/` | draft |
+| RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/app/experiencias/` | draft |
+| RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/app/genetica/` | draft |
+| RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/app/galeria/` | draft |
+| RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/components/social/` | draft |
+| RF-016 | `funcionales/timeline-scroll-reveal` | `02-funcionales/timeline-scroll-reveal.md` | `frontend/components/timeline/` | draft |
+| RF-007, RF-008 | `funcionales/motor-reservas` | `02-funcionales/motor-reservas.md` | `backend/src/reservas/`, `frontend/app/experiencias/[slug]/reservar/` | draft |
+| RF-013 | `funcionales/seo-tecnico` | `02-funcionales/seo-tecnico.md` | `frontend/app/sitemap.ts`, `frontend/app/robots.ts` | draft |
+| RF-014 | `funcionales/responsive` | `02-funcionales/responsive.md` | `frontend/tailwind.config.ts` | draft |
+| RF-015 | `funcionales/arquitectura-extensible` | `02-funcionales/arquitectura-extensible.md` | (transversal) | aprobado |
+| CMS roles | `cms/roles-y-permisos` | `03-cms/roles-y-permisos.md` | `cms/config/` | draft |
+| CMS-001..003 | `cms/content-types` | `03-cms/content-types.md` | `cms/src/api/` | draft |
+| PAG-001..004 | `pagos/kushki` | `04-pagos-y-reservas/kushki.md` | `backend/src/payments/kushki/` | draft |
+| PAG-005..008 | `pagos/transferencia-bancaria` | `04-pagos-y-reservas/transferencia-bancaria.md` | `backend/src/payments/transferencia/` | draft |
+| POL-001..007 | `pagos/cancelacion-y-reembolsos` | `04-pagos-y-reservas/cancelacion-y-reembolsos.md` | `backend/src/reservas/cancelacion.service.ts` | draft |
+| FSM | `pagos/fsm-reserva` | `04-pagos-y-reservas/fsm-reserva.md` | `backend/src/reservas/reserva.fsm.ts` | draft |
+| ANL-001..003 | `analytics/ga4-eventos` | `05-analytics/ga4-eventos.md` | `frontend/lib/analytics/` | draft |
+| NFR | `no-funcionales/rendimiento-seo-seguridad` | `06-no-funcionales/rendimiento-seo-seguridad.md` | (transversal) | draft |
+| RF-017 | `diseno/hero-carousel` | `07-diseno-ui/hero-carousel.md` | `frontend/components/ui/elegant-carousel.tsx` | draft |
+| — | `diseno/carousel-3d-experiencias` | `07-diseno-ui/carousel-3d-experiencias.md` | `frontend/components/ui/carousel.tsx` | draft |
+
+## Verificar el anclaje
+
+```bash
+bash specs/scripts/check-anchors.sh
+```
+
+Requiere bash con grep compatible con PCRE (Linux/Mac, WSL o Git Bash en Windows). Reporta anchors sin spec, specs `implementado` sin código que los referencie, y deja ver qué specs `draft` ya tienen código (señal de actualizar su estado).
+
+## Cómo agregar un spec nuevo
+
+1. Copiar `_templates/spec-template.md` a la carpeta de dominio correspondiente.
+2. Definir `id` y `anchor` únicos, y llenar `code_paths`/`test_paths` con la ubicación planeada (aunque el código no exista todavía — es un contrato, no una constatación).
+3. Añadir la fila correspondiente a la tabla maestra de este README.

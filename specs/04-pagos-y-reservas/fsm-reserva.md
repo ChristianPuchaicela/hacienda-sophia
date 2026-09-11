@@ -1,0 +1,100 @@
+---
+id: N/A
+anchor: pagos/fsm-reserva
+title: Máquina de Estados Finitos (FSM) de la Reserva
+status: draft
+domain: pagos
+depends_on: [SP-005, pagos/kushki, pagos/transferencia-bancaria, pagos/cancelacion-y-reembolsos]
+code_paths: ["backend/src/reservas/reserva.fsm.ts", "backend/src/reservas/reserva.types.ts"]
+test_paths: ["backend/src/reservas/reserva.fsm.spec.ts"]
+---
+
+## Descripción
+
+Patrón de **FSM basada en transiciones explícitas**: una tabla `(estado_actual, evento) → estado_siguiente` con guardias y efectos secundarios, en un único módulo auditable — nunca lógica condicional dispersa en controladores.
+
+## Estados
+
+```
+INICIADA · PENDIENTE_PAGO · PENDIENTE_VERIFICACION · CONFIRMADA · RECHAZADA
+CANCELADA_CLIENTE · CANCELADA_HACIENDA · REEMBOLSO_PENDIENTE · REEMBOLSADA
+COMPLETADA · EXPIRADA · NO_SHOW
+```
+
+`CANCELADA_CLIENTE`, `CANCELADA_HACIENDA`, `REEMBOLSADA`, `COMPLETADA`, `NO_SHOW` y `EXPIRADA` son **estados finales**.
+
+## Tabla de transiciones
+
+| Estado actual | Evento | Estado siguiente | Guardia | Efecto secundario |
+|---|---|---|---|---|
+| `INICIADA` | `SELECCIONAR_PAGO_KUSHKI` | `PENDIENTE_PAGO` | — | — |
+| `INICIADA` | `SELECCIONAR_TRANSFERENCIA` | `PENDIENTE_PAGO` | — | Mostrar datos bancarios + referencia (PAG-005) |
+| `PENDIENTE_PAGO` | `PAGO_APROBADO` | `CONFIRMADA` | `metodoPago == 'kushki'` | Enviar confirmación (RF-008) |
+| `PENDIENTE_PAGO` | `PAGO_RECHAZADO` | `RECHAZADA` | `metodoPago == 'kushki'` | Notificar al cliente, permitir reintento |
+| `PENDIENTE_PAGO` | `COMPROBANTE_SUBIDO` | `PENDIENTE_VERIFICACION` | `metodoPago == 'transferencia'` | Notificar al Gestor de Reservas |
+| `PENDIENTE_PAGO` | `TIEMPO_EXPIRADO` | `EXPIRADA` | >48h sin acción (job) | Liberar cupo |
+| `PENDIENTE_VERIFICACION` | `COMPROBANTE_VERIFICADO` | `CONFIRMADA` | acción manual del Gestor | Enviar confirmación |
+| `PENDIENTE_VERIFICACION` | `COMPROBANTE_RECHAZADO` | `RECHAZADA` | acción manual del Gestor | Notificar al cliente |
+| `PENDIENTE_VERIFICACION` | `TIEMPO_EXPIRADO` | `EXPIRADA` | >24h hábiles sin revisión (PAG-008) | Alertar internamente, liberar cupo |
+| `RECHAZADA` | `SELECCIONAR_PAGO_KUSHKI` / `SELECCIONAR_TRANSFERENCIA` | `PENDIENTE_PAGO` | — | Reintento sobre el mismo registro |
+| `CONFIRMADA` | `CLIENTE_CANCELA` | `REEMBOLSO_PENDIENTE` | faltan ≥24h (POL-001/002) | Calcular % de reembolso |
+| `CONFIRMADA` | `CLIENTE_CANCELA` | `CANCELADA_CLIENTE` | faltan <24h (POL-003) | Sin reembolso |
+| `CONFIRMADA` | `HACIENDA_CANCELA` | `REEMBOLSO_PENDIENTE` | — | Reembolso 100% u oferta de reprogramación (POL-005) |
+| `CONFIRMADA` | `CLIENTE_NO_SHOW` | `NO_SHOW` | fecha ya pasada, sin asistencia registrada | Sin reembolso (POL-003) |
+| `CONFIRMADA` | `FECHA_EXPERIENCIA_ALCANZADA` | `COMPLETADA` | asistencia confirmada por el staff | Cierre del ciclo de vida |
+| `REEMBOLSO_PENDIENTE` | `REEMBOLSO_PROCESADO` | `REEMBOLSADA` | — | Ejecutar reembolso vía Kushki (POL-006) o transferencia (POL-007) |
+
+## Referencia de implementación
+
+```ts
+// @spec-anchor: pagos/fsm-reserva
+type ReservaEstado =
+  | 'INICIADA' | 'PENDIENTE_PAGO' | 'PENDIENTE_VERIFICACION' | 'CONFIRMADA'
+  | 'RECHAZADA' | 'CANCELADA_CLIENTE' | 'CANCELADA_HACIENDA'
+  | 'REEMBOLSO_PENDIENTE' | 'REEMBOLSADA' | 'COMPLETADA' | 'EXPIRADA' | 'NO_SHOW';
+
+type ReservaEvento =
+  | 'SELECCIONAR_PAGO_KUSHKI' | 'SELECCIONAR_TRANSFERENCIA' | 'PAGO_APROBADO'
+  | 'PAGO_RECHAZADO' | 'COMPROBANTE_SUBIDO' | 'COMPROBANTE_VERIFICADO'
+  | 'COMPROBANTE_RECHAZADO' | 'TIEMPO_EXPIRADO' | 'CLIENTE_CANCELA'
+  | 'HACIENDA_CANCELA' | 'CLIENTE_NO_SHOW' | 'FECHA_EXPERIENCIA_ALCANZADA'
+  | 'REEMBOLSO_PROCESADO';
+
+interface ReservaContext {
+  metodoPago: 'kushki' | 'transferencia' | null;
+  horasHastaExperiencia: number;
+}
+
+interface Transicion {
+  destino: ReservaEstado;
+  guard?: (ctx: ReservaContext) => boolean;
+  efecto?: (ctx: ReservaContext) => void;
+}
+
+const transiciones: Record<ReservaEstado, Partial<Record<ReservaEvento, Transicion>>> = {
+  INICIADA: {
+    SELECCIONAR_PAGO_KUSHKI: { destino: 'PENDIENTE_PAGO' },
+    SELECCIONAR_TRANSFERENCIA: { destino: 'PENDIENTE_PAGO', efecto: mostrarDatosBancarios },
+  },
+  PENDIENTE_PAGO: {
+    PAGO_APROBADO: { destino: 'CONFIRMADA', guard: (c) => c.metodoPago === 'kushki', efecto: enviarConfirmacion },
+    PAGO_RECHAZADO: { destino: 'RECHAZADA', guard: (c) => c.metodoPago === 'kushki' },
+    COMPROBANTE_SUBIDO: { destino: 'PENDIENTE_VERIFICACION', guard: (c) => c.metodoPago === 'transferencia' },
+    TIEMPO_EXPIRADO: { destino: 'EXPIRADA', efecto: liberarCupo },
+  },
+  // ... resto de la tabla según la sección "Tabla de transiciones" de este spec
+};
+
+function transicionar(estado: ReservaEstado, evento: ReservaEvento, ctx: ReservaContext): ReservaEstado {
+  const t = transiciones[estado]?.[evento];
+  if (!t) throw new Error(`Transición inválida: ${estado} + ${evento}`);
+  if (t.guard && !t.guard(ctx)) throw new Error('Guardia no satisfecha para esta transición');
+  t.efecto?.(ctx);
+  return t.destino;
+}
+```
+
+## Criterios de aceptación
+
+- Toda transición no listada en la tabla lanza un error explícito (`transicionar` nunca falla en silencio).
+- El archivo `reserva.fsm.ts` es el **único** lugar del código donde se decide a qué estado pasa una reserva — ningún controlador o servicio muta `estado` directamente.

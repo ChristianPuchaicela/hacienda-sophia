@@ -1,0 +1,21 @@
+// @spec-anchor: arquitectura/backend-api-eleccion
+//
+// Esquema de Prisma del Backend API. Se conecta exclusivamente al esquema
+// "backend" de PostgreSQL (ver DATABASE_URL en .env, parámetro ?schema=backend)
+// y nunca referencia tablas del esquema "strapi" del CMS directamente — la
+// única comunicación entre servicios es HTTP/REST (ver criterios de aceptación
+// del spec).
+//
+// Los modelos de negocio (reservas, pagos, etc.) se agregan incrementalmente
+// a medida que se implementan los specs funcionales correspondientes
+// (02-funcionales/motor-reservas, 04-pagos-y-reservas/*) — este archivo, por
+// ahora, solo deja lista la conexión.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

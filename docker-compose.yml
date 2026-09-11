@@ -1,0 +1,91 @@
+# @spec-anchor: arquitectura/stack-y-hosting
+#
+# Orquesta los 4 componentes de Hacienda Sophia (ver diagrama en
+# specs/01-arquitectura/stack-y-hosting.md): Postgres con esquemas separados
+# "strapi"/"backend" (infra/postgres/init-schemas.sql), el CMS, el Backend API
+# y el Frontend. Pensado tanto para reproducir localmente la topología de
+# producción como para el propio despliegue en el VPS de Hostinger (con Nginx
+# — infra/nginx/ — como reverse proxy delante de los tres puertos internos).
+#
+# Uso local día a día: normalmente basta con `docker compose up -d postgres`
+# y correr frontend/cms/backend por separado (`npm run dev`/`develop`/
+# `start:dev`) para tener hot-reload rápido. `docker compose up` completo
+# sirve para validar los Dockerfiles de producción antes de desplegar.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hacienda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hacienda_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hacienda_sophia}
+    ports:
+      # Host 5442 (no 5432) — este equipo de desarrollo ya tiene otro Postgres
+      # ocupando 5432 para otro proyecto. Puerto interno del contenedor sigue
+      # siendo 5432 (así se conectan entre sí backend/cms dentro de Docker).
+      - "5442:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init-schemas.sql:/docker-entrypoint-initdb.d/init-schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hacienda}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hacienda}:${POSTGRES_PASSWORD:-hacienda_dev_password}@postgres:5432/${POSTGRES_DB:-hacienda_sophia}?schema=backend
+    ports:
+      - "4000:4000"
+
+  cms:
+    build: ./cms
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: 1337
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB:-hacienda_sophia}
+      DATABASE_USERNAME: ${POSTGRES_USER:-hacienda}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-hacienda_dev_password}
+      DATABASE_SCHEMA: strapi
+      APP_KEYS: ${STRAPI_APP_KEYS:-changeme1,changeme2,changeme3,changeme4}
+      API_TOKEN_SALT: ${STRAPI_API_TOKEN_SALT:-changeme}
+      ADMIN_JWT_SECRET: ${STRAPI_ADMIN_JWT_SECRET:-changeme}
+      JWT_SECRET: ${STRAPI_JWT_SECRET:-changeme}
+      TRANSFER_TOKEN_SALT: ${STRAPI_TRANSFER_TOKEN_SALT:-changeme}
+      ENCRYPTION_KEY: ${STRAPI_ENCRYPTION_KEY:-changeme}
+    ports:
+      - "1337:1337"
+    volumes:
+      - cms_uploads:/app/public/uploads
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - cms
+    environment:
+      PORT: 3000
+    ports:
+      # Host 3100 (no 3000) — este equipo ya tiene otro contenedor (Metabase,
+      # de otro proyecto) publicado en 3000. Puerto interno sigue siendo 3000.
+      - "3100:3000"
+
+volumes:
+  pgdata:
+  cms_uploads:
