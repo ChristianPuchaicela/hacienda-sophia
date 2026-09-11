@@ -2,10 +2,10 @@
 id: RF-017
 anchor: diseno/hero-carousel
 title: Carrusel Hero — Página de Inicio
-status: draft
+status: implementado
 domain: diseno
 depends_on: [SP-001, funcionales/timeline-scroll-reveal]
-code_paths: ["frontend/components/ui/elegant-carousel.tsx"]
+code_paths: ["frontend/src/components/home/elegant-carousel.tsx"]
 test_paths: []
 ---
 
@@ -30,3 +30,28 @@ El componente base usa clases CSS propias (`carousel-wrapper`, `carousel-title`,
 
 - El carrusel avanza automáticamente cada 6 segundos y se pausa al pasar el mouse (comportamiento ya incluido en el componente base).
 - Las imágenes de demo (`cdn.21st.dev`) se reemplazan por fotografía real de Hacienda Sophia antes de producción.
+
+## Notas técnicas
+
+**Estado de la implementación:** no existía un componente base para
+"ajustar" (ningún `index.css`/`elegant-carousel.tsx` de origen en este
+repo) — se construyó desde cero con Tailwind, `framer-motion` (crossfade
+entre slides, ya instalado al implementar `funcionales/timeline-scroll-reveal`)
+y los iconos de flecha de `lucide-react` (ya en el proyecto — no hizo falta
+sumar una librería de iconos aparte). Auto-avance cada 6s + pausa al hacer
+hover verificados en el navegador; navegación por flechas también
+verificada (con clics reales, no solo revisión de código).
+
+**Contenido de texto:** los 4 slides usan el texto exacto de la tabla de
+arriba — no es contenido inventado.
+
+**Fotos — placeholder deliberado, no cumplido todavía:** no hay fotografía
+real de Hacienda Sophia disponible en este repo para reemplazar las
+imágenes de demo (el criterio de aceptación ya anticipa esto: "se
+reemplazan... antes de producción"). En vez de usar una imagen de stock o
+dejar las de `cdn.21st.dev` que este spec pide sacar, cada slide muestra un
+texto indicando qué foto va ahí (ej. "Foto pendiente: Ejemplar campeón (ej.
+HS Heredera)"). Cuando existan las fotos reales: agregarlas a
+`frontend/public/hero/` y reemplazar el bloque de placeholder en
+`elegant-carousel.tsx` por `<Image src="/hero/slide-N.jpg" .../>` — el
+`SLIDES` array y el resto del componente no necesitan cambios.

@@ -41,10 +41,10 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/src/app/genetica/` | implementado |
 | RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/src/app/galeria/` | implementado |
 | RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/src/components/social/` | implementado |
-| RF-016 | `funcionales/timeline-scroll-reveal` | `02-funcionales/timeline-scroll-reveal.md` | `frontend/components/timeline/` | draft |
+| RF-016 | `funcionales/timeline-scroll-reveal` | `02-funcionales/timeline-scroll-reveal.md` | `frontend/src/components/timeline/` | implementado |
 | RF-007, RF-008 | `funcionales/motor-reservas` | `02-funcionales/motor-reservas.md` | `backend/src/reservas/`, `frontend/app/experiencias/[slug]/reservar/` | draft |
-| RF-013 | `funcionales/seo-tecnico` | `02-funcionales/seo-tecnico.md` | `frontend/app/sitemap.ts`, `frontend/app/robots.ts` | draft |
-| RF-014 | `funcionales/responsive` | `02-funcionales/responsive.md` | `frontend/tailwind.config.ts` | draft |
+| RF-013 | `funcionales/seo-tecnico` | `02-funcionales/seo-tecnico.md` | `frontend/src/app/sitemap.ts`, `frontend/src/app/robots.ts` | implementado |
+| RF-014 | `funcionales/responsive` | `02-funcionales/responsive.md` | `frontend/src/app/globals.css` | implementado |
 | RF-015 | `funcionales/arquitectura-extensible` | `02-funcionales/arquitectura-extensible.md` | (transversal) | aprobado |
 | CMS roles | `cms/roles-y-permisos` | `03-cms/roles-y-permisos.md` | `cms/src/bootstrap/admin-roles.ts` | implementado |
 | CMS-001..003 | `cms/content-types` | `03-cms/content-types.md` | `cms/src/api/` | implementado |
@@ -52,9 +52,9 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | PAG-005..008 | `pagos/transferencia-bancaria` | `04-pagos-y-reservas/transferencia-bancaria.md` | `backend/src/payments/transferencia/` | draft |
 | POL-001..007 | `pagos/cancelacion-y-reembolsos` | `04-pagos-y-reservas/cancelacion-y-reembolsos.md` | `backend/src/reservas/cancelacion.service.ts` | draft |
 | FSM | `pagos/fsm-reserva` | `04-pagos-y-reservas/fsm-reserva.md` | `backend/src/reservas/reserva.fsm.ts` | draft |
-| ANL-001..003 | `analytics/ga4-eventos` | `05-analytics/ga4-eventos.md` | `frontend/lib/analytics/` | draft |
-| NFR | `no-funcionales/rendimiento-seo-seguridad` | `06-no-funcionales/rendimiento-seo-seguridad.md` | (transversal) | draft |
-| RF-017 | `diseno/hero-carousel` | `07-diseno-ui/hero-carousel.md` | `frontend/components/ui/elegant-carousel.tsx` | draft |
+| ANL-001..003 | `analytics/ga4-eventos` | `05-analytics/ga4-eventos.md` | `frontend/src/lib/analytics/` | implementado |
+| NFR | `no-funcionales/rendimiento-seo-seguridad` | `06-no-funcionales/rendimiento-seo-seguridad.md` | `frontend/next.config.ts` (transversal) | en-progreso |
+| RF-017 | `diseno/hero-carousel` | `07-diseno-ui/hero-carousel.md` | `frontend/src/components/home/elegant-carousel.tsx` | implementado |
 | — | `diseno/carousel-3d-experiencias` | `07-diseno-ui/carousel-3d-experiencias.md` | `frontend/components/ui/carousel.tsx` | draft |
 
 ## Verificar el anclaje

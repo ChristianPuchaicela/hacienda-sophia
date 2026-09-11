@@ -1,21 +1,28 @@
 // @spec-anchor: analytics/ga4-eventos
 //
-// Seam mínimo hacia GA4: un único punto (`trackEvent`) por el que pasan los
-// eventos que otros specs necesitan disparar (`social_click` en
-// funcionales/redes-sociales, `whatsapp_click` en funcionales/institucional,
-// `gallery_view`/`share` en funcionales/galeria — ver la tabla de eventos en
-// specs/05-analytics/ga4-eventos.md).
+// Punto único (`trackEvent`) por el que pasan los eventos que otros specs
+// disparan (`social_click` en funcionales/redes-sociales, `whatsapp_click`
+// en funcionales/institucional, `gallery_view`/`share` en
+// funcionales/galeria, `view_experience` en funcionales/catalogo-genetica,
+// `generate_lead` en funcionales/institucional — ver la tabla completa de
+// eventos en specs/05-analytics/ga4-eventos.md).
 //
-// Esto NO implementa `analytics/ga4-eventos` completo — ANL-002 (contenedor
-// de Google Tag Manager) y ANL-003 (Consent Mode / banner de cookies) siguen
-// pendientes y son su propio trabajo (`status: draft`). Mientras no exista
-// `window.dataLayer` (GTM no instalado todavía), el evento solo se registra
-// en consola en desarrollo — igual que el resto de integraciones de CMS en
-// este proyecto, disparar el evento no debe romper la página.
+// `ConsentDefaultScript` (frontend/src/components/analytics/) inicializa
+// `window.dataLayer` antes que cualquier otro script en la página (ANL-003),
+// así que en la práctica siempre existe — empujar acá es seguro incluso
+// sin GTM instalado todavía (GTM_ID no configurado, ver
+// google-tag-manager-loader.tsx): el evento queda en el arreglo sin que
+// nadie lo lea, no rompe nada. El fallback de consola es solo por si algo
+// corrió antes de que el script de consentimiento inicializara el arreglo.
 
+// `unknown[]`, no `Record<string, unknown>[]`: GTM también recibe arreglos
+// tipo `["consent", "default", {...}]` (ver lib/analytics/consent.ts), no
+// solo objetos planos de evento. Declaración única — `consent.ts` reusa
+// este mismo global en vez de redeclararlo (TS exige que todas las
+// declaraciones de `Window.dataLayer` coincidan exactamente).
 declare global {
   interface Window {
-    dataLayer?: Record<string, unknown>[];
+    dataLayer?: unknown[];
   }
 }
 

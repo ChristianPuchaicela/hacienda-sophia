@@ -128,3 +128,13 @@
     @apply font-sans;
   }
 }
+
+/* @spec-anchor: diseno/hero-carousel — barra de progreso del carrusel de Home. */
+@keyframes hero-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}

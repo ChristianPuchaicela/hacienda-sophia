@@ -1,13 +1,24 @@
 "use client";
 // @spec-anchor: funcionales/institucional
-import { useActionState } from "react";
+// @spec-anchor: analytics/ga4-eventos
+import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { enviarMensajeContacto, type ContactoFormState } from "@/app/contacto/actions";
+import { trackEvent } from "@/lib/analytics/track";
 
 const initialState: ContactoFormState = { status: "idle" };
 
 export function ContactoForm() {
   const [state, formAction, pending] = useActionState(enviarMensajeContacto, initialState);
+
+  // ANL: `generate_lead` — "Envío del formulario de contacto" (ver
+  // specs/05-analytics/ga4-eventos.md). En un efecto, no durante el render,
+  // y atado a `state.status` para que dispare una sola vez por envío.
+  useEffect(() => {
+    if (state.status === "success") {
+      trackEvent("generate_lead", { form_name: "contacto" });
+    }
+  }, [state.status]);
 
   if (state.status === "success") {
     return (

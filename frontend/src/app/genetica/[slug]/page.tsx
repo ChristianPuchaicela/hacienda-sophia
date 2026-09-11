@@ -1,4 +1,6 @@
 // @spec-anchor: funcionales/catalogo-genetica
+// @spec-anchor: analytics/ga4-eventos
+// @spec-anchor: funcionales/seo-tecnico
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -8,6 +10,9 @@ import { EstadoVentaBadge } from "@/components/genetica/estado-venta-badge";
 import { RichText } from "@/components/ui/rich-text";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WhatsAppButton } from "@/components/social/whatsapp-button";
+import { ViewExperienceTracker } from "@/components/analytics/view-experience-tracker";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildEjemplarProductJsonLd } from "@/lib/seo/json-ld";
 import { EJEMPLAR_TIPO_PRODUCTO_LABELS } from "@/lib/cms/ejemplar";
 
 export async function generateMetadata(props: PageProps<"/genetica/[slug]">): Promise<Metadata> {
@@ -16,9 +21,17 @@ export async function generateMetadata(props: PageProps<"/genetica/[slug]">): Pr
 
   if (!ejemplar) return { title: "Ejemplar no encontrado" };
 
+  const description = `${EJEMPLAR_TIPO_PRODUCTO_LABELS[ejemplar.tipo_producto]} — ${ejemplar.raza ?? "genética Brahman"}.`;
+  const imagenPrincipal = ejemplar.fotos[0]?.url;
+
   return {
     title: ejemplar.nombre,
-    description: `${EJEMPLAR_TIPO_PRODUCTO_LABELS[ejemplar.tipo_producto]} — ${ejemplar.raza ?? "genética Brahman"}.`,
+    description,
+    openGraph: {
+      title: ejemplar.nombre,
+      description,
+      images: imagenPrincipal ? [imagenPrincipal] : undefined,
+    },
   };
 }
 
@@ -39,6 +52,12 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
+      <ViewExperienceTracker
+        itemId={ejemplar.documentId}
+        itemName={ejemplar.nombre}
+        itemCategory={ejemplar.tipo_producto}
+      />
+      <JsonLd data={buildEjemplarProductJsonLd(ejemplar)} />
       <header className="space-y-3">
         <EstadoVentaBadge estado={ejemplar.estado_venta} />
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{ejemplar.nombre}</h1>

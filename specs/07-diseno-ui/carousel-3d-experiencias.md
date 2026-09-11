@@ -25,3 +25,18 @@ Reemplazar `slideData` de ejemplo por experiencias/logros reales, y el botón ge
 
 - Las imágenes de demo (`cdn.21st.dev`) se reemplazan por fotografía real antes de producción.
 - El componente es navegable por teclado (flechas del carrusel con `aria-label` ya incluido en el código base).
+
+## Notas técnicas
+
+**No implementado en esta pasada — decisión, no descuido.** `depends_on`
+apunta a `funcionales/catalogo-experiencias`, que sigue bloqueado (falta la
+lista concreta de experiencias del cliente, ver
+`producto/definicion-producto`). El uso alternativo que menciona la
+descripción ("Últimos logros" — ASOGAN 2026, Cáscales 2026, Balzar 2026)
+sí tiene ahora un content type real de donde sacar esos datos
+(`GaleriaItem`, con `feria` y `destacado` — ver `cms/content-types`), pero
+todavía no hay ningún `GaleriaItem` publicado para alimentarlo. Construir
+este carrusel ahora significaría, otra vez, contenido de ejemplo
+inventado — exactamente lo que este spec pide sacar. Implementar cuando
+exista uno de los dos: la lista de experiencias del cliente, o contenido
+real cargado en `GaleriaItem` (categoría "campeones", destacados).
