@@ -5,7 +5,7 @@ import type { InstitucionalUbicacion } from "@/lib/cms/types";
 /** Mapa embebido + dirección — usado tanto en /nosotros como en /contacto
  * (RF-001 y RF-002 piden ambos lo mismo). */
 export function UbicacionMapa({ ubicacion }: { ubicacion?: InstitucionalUbicacion }) {
-  if (!ubicacion?.mapaEmbedUrl) {
+  if (!ubicacion?.mapa_embed_url) {
     return (
       <EmptyState
         title="Ubicación no disponible por el momento"
@@ -21,7 +21,7 @@ export function UbicacionMapa({ ubicacion }: { ubicacion?: InstitucionalUbicacio
       ) : null}
       <div className="aspect-video w-full overflow-hidden rounded-lg border border-border">
         <iframe
-          src={ubicacion.mapaEmbedUrl}
+          src={ubicacion.mapa_embed_url}
           title="Ubicación de Hacienda Sophia"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"

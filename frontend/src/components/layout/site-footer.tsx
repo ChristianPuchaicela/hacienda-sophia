@@ -1,6 +1,7 @@
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: funcionales/galeria
 // @spec-anchor: funcionales/redes-sociales
+// @spec-anchor: funcionales/catalogo-genetica
 import Link from "next/link";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import { TikTokIcon } from "@/components/icons/tiktok-icon";
@@ -23,6 +24,9 @@ export function SiteFooter({ institucional }: { institucional: Institucional | n
         <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/nosotros" className="hover:text-foreground">
             Nosotros
+          </Link>
+          <Link href="/genetica" className="hover:text-foreground">
+            Genética
           </Link>
           <Link href="/galeria" className="hover:text-foreground">
             Galería

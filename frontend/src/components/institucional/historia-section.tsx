@@ -1,8 +1,8 @@
 // @spec-anchor: funcionales/institucional
 import { EmptyState } from "@/components/ui/empty-state";
+import { RichText } from "@/components/ui/rich-text";
 
-/** Renderiza el campo `historia` (rich text de Strapi, modelado hoy como
- * texto plano) como párrafos, separando por línea en blanco. */
+/** Renderiza el campo `historia` (rich text clásico de Strapi). */
 export function HistoriaSection({ historia }: { historia?: string }) {
   if (!historia) {
     return (
@@ -13,13 +13,5 @@ export function HistoriaSection({ historia }: { historia?: string }) {
     );
   }
 
-  const paragraphs = historia.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-
-  return (
-    <div className="space-y-4 text-base leading-relaxed text-foreground">
-      {paragraphs.map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
-      ))}
-    </div>
-  );
+  return <RichText text={historia} />;
 }

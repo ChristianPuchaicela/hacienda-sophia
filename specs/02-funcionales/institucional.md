@@ -30,15 +30,22 @@ Contenido consumido desde Strapi (`Institucional`, Single Type) vía ISR — no 
 
 **Estado de la implementación (frontend):** páginas y client de CMS listos
 (`frontend/src/lib/cms/institucional.ts`, `frontend/src/app/nosotros/`,
-`frontend/src/app/contacto/`). Como `cms/content-types` todavía está en
-`draft` (va después en el orden de trabajo, ver `specs/README.md`), el
-content type `Institucional` no existe aún en Strapi: el fetch está
-diseñado para fallar de forma silenciosa (log + `null`) y cada sección
-muestra un estado vacío explícito en vez de texto inventado. Cuando
-`cms/content-types` se implemente, verificar que el schema real calce con
-`frontend/src/lib/cms/types.ts` (incluye el campo `ubicacion`, agregado ahí
-y en `03-cms/content-types.md` porque este spec lo requiere pero no estaba
-en la tabla de campos original).
+`frontend/src/app/contacto/`). El content type `Institucional` ya existe en
+Strapi (`cms/src/api/institucional/`, ver `cms/content-types`, ahora
+`implementado`) — el fetch sigue siendo tolerante a fallos (log + `null` si
+Strapi no responde o el Editor todavía no publicó el contenido), pero ya no
+es el caso normal: con el content type creado, cada sección solo muestra su
+estado vacío hasta que el Editor de Contenido carga y publica el contenido
+real desde `/admin`.
+
+Verificado en vivo contra una instancia real de Strapi (con un registro de
+prueba, creado y borrado): el populate superficial original
+(`populate=redes_sociales`) **no** traía el componente anidado
+`redes_sociales.whatsapp` — Strapi lo omite sin avisar. Corregido en
+`frontend/src/lib/cms/institucional.ts` con populate profundo específico en
+esa rama (`populate[redes_sociales][populate][whatsapp]=*`). Si se agregan
+más componentes anidados dentro de componentes en este content type, revisar
+el mismo problema.
 
 **Pendiente (fuera de este anchor):** el formulario de contacto valida y
 registra el envío en el log del servidor

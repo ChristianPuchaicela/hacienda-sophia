@@ -1,0 +1,28 @@
+{
+  "kind": "collectionType",
+  "collectionName": "faqs",
+  "info": {
+    "singularName": "faq",
+    "pluralName": "faqs",
+    "displayName": "FAQ",
+    "description": "Preguntas frecuentes — ver specs/03-cms/content-types.md."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "pregunta": {
+      "type": "string",
+      "required": true
+    },
+    "respuesta": {
+      "type": "richtext",
+      "required": true
+    },
+    "categoria": {
+      "type": "string",
+      "description": "Texto libre (ej. 'Reservas', 'Pagos', 'Genética') — sin un catálogo cerrado todavía."
+    }
+  }
+}

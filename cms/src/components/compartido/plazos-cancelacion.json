@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_compartido_plazos_cancelacion",
+  "info": {
+    "displayName": "Plazos de cancelación",
+    "description": "PoliticaCancelacion.plazos_horas — ver specs/04-pagos-y-reservas/cancelacion-y-reembolsos.md (POL-001..003, POL-008). El Backend debe leer estos valores en tiempo de ejecución, nunca hardcodearlos."
+  },
+  "options": {},
+  "attributes": {
+    "reembolso_completo_horas": {
+      "type": "integer",
+      "required": true,
+      "default": 72,
+      "description": "POL-001: cancelar con más de esta antelación da reembolso del 100%."
+    },
+    "reembolso_parcial_horas": {
+      "type": "integer",
+      "required": true,
+      "default": 24,
+      "description": "POL-002: cancelar entre reembolso_parcial_horas y reembolso_completo_horas antes da reembolso parcial."
+    },
+    "reembolso_parcial_porcentaje": {
+      "type": "integer",
+      "required": true,
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "description": "POL-002: porcentaje de reembolso para cancelaciones dentro de la ventana parcial."
+    },
+    "verificacion_sla_horas_habiles": {
+      "type": "integer",
+      "required": true,
+      "default": 24,
+      "description": "PAG-008: horas hábiles máximas para verificar un comprobante de transferencia antes de expirar la reserva."
+    }
+  }
+}

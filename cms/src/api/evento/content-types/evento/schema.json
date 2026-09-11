@@ -1,0 +1,50 @@
+{
+  "kind": "collectionType",
+  "collectionName": "eventos",
+  "info": {
+    "singularName": "evento",
+    "pluralName": "eventos",
+    "displayName": "Evento",
+    "description": "Eventos de la hacienda (ferias, exposiciones, actividades puntuales) — ver specs/03-cms/content-types.md."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nombre": {
+      "type": "string",
+      "required": true
+    },
+    "fecha_inicio": {
+      "type": "datetime",
+      "required": true
+    },
+    "fecha_fin": {
+      "type": "datetime"
+    },
+    "descripcion": {
+      "type": "richtext"
+    },
+    "cupo": {
+      "type": "integer",
+      "min": 1
+    },
+    "precio": {
+      "type": "decimal",
+      "min": 0,
+      "description": "USD — ver PAG-004."
+    },
+    "imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images"]
+    },
+    "estado": {
+      "type": "enumeration",
+      "enum": ["proximo", "en-curso", "finalizado", "cancelado"],
+      "default": "proximo",
+      "required": true
+    }
+  }
+}

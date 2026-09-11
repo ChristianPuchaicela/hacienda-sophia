@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "galeria_items",
+  "info": {
+    "singularName": "galeria-item",
+    "pluralName": "galeria-items",
+    "displayName": "Galería — item",
+    "description": "Foto o video de la galería filtrable — ver specs/02-funcionales/galeria.md (RF-005)."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "categoria": {
+      "type": "enumeration",
+      "enum": ["campeones", "hacienda", "experiencias", "eventos"],
+      "required": true
+    },
+    "anio": {
+      "type": "integer",
+      "required": true,
+      "min": 2000,
+      "max": 2100
+    },
+    "feria": {
+      "type": "string"
+    },
+    "destacado": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "archivo": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images", "videos"]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "singleType",
+  "collectionName": "politica_cancelacion",
+  "info": {
+    "singularName": "politica-cancelacion",
+    "pluralName": "politica-cancelacions",
+    "displayName": "Política de cancelación",
+    "description": "Ver specs/04-pagos-y-reservas/cancelacion-y-reembolsos.md (CMS-003, POL-001..008). El Backend lee plazos_horas en tiempo de ejecución — nunca hardcodear estos valores."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "texto_politica": {
+      "type": "richtext",
+      "description": "Texto legible para el cliente, mostrado antes de confirmar una reserva."
+    },
+    "plazos_horas": {
+      "type": "component",
+      "repeatable": false,
+      "component": "compartido.plazos-cancelacion",
+      "required": true
+    }
+  }
+}

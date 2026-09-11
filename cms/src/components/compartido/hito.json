@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_compartido_hitos",
+  "info": {
+    "displayName": "Hito",
+    "description": "Un hito de la lista repetible Institucional.hitos (ver specs/02-funcionales/institucional.md, RF-001)."
+  },
+  "options": {},
+  "attributes": {
+    "anio": {
+      "type": "integer",
+      "required": true
+    },
+    "titulo": {
+      "type": "string",
+      "required": true
+    },
+    "descripcion": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

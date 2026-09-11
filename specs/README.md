@@ -38,7 +38,7 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | — | `arquitectura/backend-api-eleccion` | `01-arquitectura/backend-api-eleccion.md` | `backend/` (NestJS) | implementado |
 | RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/src/app/nosotros/`, `frontend/src/app/contacto/` | implementado |
 | RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/app/experiencias/` | draft |
-| RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/app/genetica/` | draft |
+| RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/src/app/genetica/` | implementado |
 | RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/src/app/galeria/` | implementado |
 | RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/src/components/social/` | implementado |
 | RF-016 | `funcionales/timeline-scroll-reveal` | `02-funcionales/timeline-scroll-reveal.md` | `frontend/components/timeline/` | draft |
@@ -46,8 +46,8 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | RF-013 | `funcionales/seo-tecnico` | `02-funcionales/seo-tecnico.md` | `frontend/app/sitemap.ts`, `frontend/app/robots.ts` | draft |
 | RF-014 | `funcionales/responsive` | `02-funcionales/responsive.md` | `frontend/tailwind.config.ts` | draft |
 | RF-015 | `funcionales/arquitectura-extensible` | `02-funcionales/arquitectura-extensible.md` | (transversal) | aprobado |
-| CMS roles | `cms/roles-y-permisos` | `03-cms/roles-y-permisos.md` | `cms/config/` | draft |
-| CMS-001..003 | `cms/content-types` | `03-cms/content-types.md` | `cms/src/api/` | draft |
+| CMS roles | `cms/roles-y-permisos` | `03-cms/roles-y-permisos.md` | `cms/src/bootstrap/admin-roles.ts` | implementado |
+| CMS-001..003 | `cms/content-types` | `03-cms/content-types.md` | `cms/src/api/` | implementado |
 | PAG-001..004 | `pagos/kushki` | `04-pagos-y-reservas/kushki.md` | `backend/src/payments/kushki/` | draft |
 | PAG-005..008 | `pagos/transferencia-bancaria` | `04-pagos-y-reservas/transferencia-bancaria.md` | `backend/src/payments/transferencia/` | draft |
 | POL-001..007 | `pagos/cancelacion-y-reembolsos` | `04-pagos-y-reservas/cancelacion-y-reembolsos.md` | `backend/src/reservas/cancelacion.service.ts` | draft |

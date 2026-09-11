@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_compartido_whatsapps",
+  "info": {
+    "displayName": "WhatsApp",
+    "description": "Número y mensaje prellenado para el botón de WhatsApp (RF-001/RF-002 y RF-006 — dispara whatsapp_click/social_click en GA4)."
+  },
+  "options": {},
+  "attributes": {
+    "numero": {
+      "type": "string",
+      "required": true,
+      "regex": "^[0-9]{8,15}$",
+      "description": "Formato internacional, solo dígitos, con código de país, sin '+' ni espacios (ej. 593987654321)."
+    },
+    "mensaje": {
+      "type": "string"
+    }
+  }
+}

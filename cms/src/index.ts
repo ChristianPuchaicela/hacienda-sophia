@@ -1,4 +1,8 @@
-// import type { Core } from '@strapi/strapi';
+// @spec-anchor: cms/content-types
+// @spec-anchor: cms/roles-y-permisos
+import type { Core } from '@strapi/strapi';
+import { grantPublicReadPermissions } from './bootstrap/public-permissions';
+import { ensureAdminRoles } from './bootstrap/admin-roles';
 
 export default {
   /**
@@ -16,5 +20,8 @@ export default {
    * This gives you an opportunity to set up your data model,
    * run jobs, or perform some special logic.
    */
-  bootstrap(/* { strapi }: { strapi: Core.Strapi } */) {},
+  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await grantPublicReadPermissions(strapi);
+    await ensureAdminRoles(strapi);
+  },
 };

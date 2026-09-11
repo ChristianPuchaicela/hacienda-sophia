@@ -1,6 +1,7 @@
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: funcionales/galeria
 // @spec-anchor: funcionales/redes-sociales
+// @spec-anchor: funcionales/catalogo-genetica
 import Link from "next/link";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import { TikTokIcon } from "@/components/icons/tiktok-icon";
@@ -11,6 +12,7 @@ import type { Institucional } from "@/lib/cms/types";
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
   { href: "/nosotros", label: "Nosotros" },
+  { href: "/genetica", label: "Genética" },
   { href: "/galeria", label: "Galería" },
   { href: "/contacto", label: "Contacto" },
 ] as const;

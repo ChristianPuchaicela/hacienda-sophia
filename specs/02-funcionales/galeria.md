@@ -29,10 +29,13 @@ en memoria (categoría + año + feria, combinables, sin recargar la página) y
 abre cada foto en un lightbox (`@base-ui/react/dialog`, envuelto en
 `frontend/src/components/ui/dialog.tsx`). Las imágenes usan `next/image` con
 `fill` + `sizes` (sin `priority`, por lo tanto lazy por defecto) para cumplir
-el criterio de no bloquear el renderizado inicial. Igual que en
-`funcionales/institucional`, como `cms/content-types` sigue en `draft`, el
-fetch a `/api/galeria-items` falla de forma silenciosa (log + arreglo vacío)
-y la página muestra un estado vacío en vez de romperse o inventar contenido.
+el criterio de no bloquear el renderizado inicial. El content type
+`GaleriaItem` ya existe en Strapi (`cms/src/api/galeria-item/`, ver
+`cms/content-types`, ahora `implementado`); el fetch sigue siendo tolerante
+a fallos (log + arreglo vacío) para cuando Strapi no responde o todavía no
+hay ítems publicados — verificado en vivo, incluida la validación de la
+enumeración `categoria` (Strapi rechaza valores fuera de
+campeones/hacienda/experiencias/eventos con un 400 claro).
 
 `next.config.ts` agrega `images.remotePatterns` para los hosts de Strapi
 (localhost/cms en desarrollo y docker-compose; el host de `STRAPI_URL` si

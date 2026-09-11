@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_compartido_ubicaciones",
+  "info": {
+    "displayName": "Ubicación",
+    "description": "Institucional.ubicacion — mapa embebido + dirección (RF-001/RF-002). Agregado a specs/03-cms/content-types.md al detectar el hueco durante la implementación de funcionales/institucional."
+  },
+  "options": {},
+  "attributes": {
+    "direccion": {
+      "type": "string"
+    },
+    "mapa_embed_url": {
+      "type": "string",
+      "description": "URL de embed de Google Maps (src del iframe 'Compartir > Insertar un mapa')."
+    }
+  }
+}

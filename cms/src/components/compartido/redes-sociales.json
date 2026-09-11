@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_compartido_redes_sociales",
+  "info": {
+    "displayName": "Redes sociales",
+    "description": "Institucional.redes_sociales — ver specs/02-funcionales/institucional.md y specs/02-funcionales/redes-sociales.md (RF-006)."
+  },
+  "options": {},
+  "attributes": {
+    "instagram": {
+      "type": "string",
+      "description": "URL completa del perfil, ej. https://instagram.com/haciendasophia"
+    },
+    "tiktok": {
+      "type": "string",
+      "description": "URL completa del perfil, ej. https://tiktok.com/@haciendasophia"
+    },
+    "facebook": {
+      "type": "string",
+      "description": "URL completa del perfil"
+    },
+    "whatsapp": {
+      "type": "component",
+      "repeatable": false,
+      "component": "compartido.whatsapp"
+    }
+  }
+}

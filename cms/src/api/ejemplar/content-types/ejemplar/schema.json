@@ -1,0 +1,62 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ejemplares",
+  "info": {
+    "singularName": "ejemplar",
+    "pluralName": "ejemplares",
+    "displayName": "Ejemplar",
+    "description": "Catálogo de genética Brahman en venta — ver specs/02-funcionales/catalogo-genetica.md (RF-004)."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nombre": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "nombre",
+      "required": true,
+      "description": "Agregado al implementar funcionales/catalogo-genetica — RF-004 pide una ficha en /genetica/[slug], campo que no estaba en la tabla original de cms/content-types."
+    },
+    "raza": {
+      "type": "string"
+    },
+    "sexo": {
+      "type": "enumeration",
+      "enum": ["macho", "hembra"],
+      "required": true
+    },
+    "categoria": {
+      "type": "string",
+      "description": "Categoría de exposición/edad (ej. becerro, novillo, toro adulto) — sin un catálogo cerrado todavía, texto libre."
+    },
+    "tipo_producto": {
+      "type": "enumeration",
+      "enum": ["toro", "novilla", "semen", "embrion"],
+      "required": true
+    },
+    "palmares": {
+      "type": "richtext",
+      "description": "Historial de premios y reconocimientos."
+    },
+    "genealogia": {
+      "type": "richtext"
+    },
+    "fotos": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images"]
+    },
+    "estado_venta": {
+      "type": "enumeration",
+      "enum": ["disponible", "reservado", "vendido"],
+      "default": "disponible",
+      "required": true,
+      "description": "RF-004: un ejemplar 'vendido' no permite iniciar una solicitud de cotización, solo muestra la ficha."
+    }
+  }
+}

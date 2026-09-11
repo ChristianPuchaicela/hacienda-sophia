@@ -2,7 +2,16 @@
 import { strapiFetch } from "./client";
 import type { Institucional } from "./types";
 
-const POPULATE = "populate=valores,hitos,redes_sociales,ubicacion";
+// `redes_sociales.whatsapp` es un componente anidado dentro de otro
+// componente — un populate superficial (`populate=redes_sociales`) NO trae
+// `whatsapp` (Strapi lo omite del todo, sin error). Verificado a mano contra
+// una instancia real de Strapi con el schema de cms/src/api/institucional/:
+// hace falta populate profundo específico en esa rama.
+const POPULATE =
+  "populate[valores]=*" +
+  "&populate[hitos]=*" +
+  "&populate[redes_sociales][populate][whatsapp]=*" +
+  "&populate[ubicacion]=*";
 
 /**
  * Obtiene el Single Type `Institucional` desde Strapi.

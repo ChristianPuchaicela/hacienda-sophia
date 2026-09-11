@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_compartido_valores",
+  "info": {
+    "displayName": "Valor corporativo",
+    "description": "Un valor de la lista repetible Institucional.valores (ver specs/02-funcionales/institucional.md, RF-001)."
+  },
+  "options": {},
+  "attributes": {
+    "titulo": {
+      "type": "string",
+      "required": true
+    },
+    "descripcion": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "collectionType",
+  "collectionName": "experiencias",
+  "info": {
+    "singularName": "experiencia",
+    "pluralName": "experiencias",
+    "displayName": "Experiencia",
+    "description": "Catálogo de experiencias turísticas y agroturismo — ver specs/02-funcionales/catalogo-experiencias.md (RF-003, bloqueado: falta la lista concreta de experiencias del cliente, ver specs/00-producto/definicion-producto.md)."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nombre": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "nombre",
+      "required": true
+    },
+    "descripcion": {
+      "type": "richtext"
+    },
+    "duracion_minutos": {
+      "type": "integer",
+      "min": 1
+    },
+    "precio": {
+      "type": "decimal",
+      "min": 0,
+      "required": true,
+      "description": "USD — ver PAG-004, no se maneja conversión de divisas."
+    },
+    "capacidad_maxima": {
+      "type": "integer",
+      "min": 1,
+      "required": true
+    },
+    "imagenes": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images"]
+    },
+    "disponible": {
+      "type": "boolean",
+      "default": true,
+      "required": true,
+      "description": "Override manual del editor ('sin cupo' sin tener que despublicar) — ver criterio de aceptación de funcionales/catalogo-experiencias."
+    },
+    "estado": {
+      "type": "enumeration",
+      "enum": ["activa", "pausada", "agotada"],
+      "default": "activa",
+      "required": true
+    }
+  }
+}

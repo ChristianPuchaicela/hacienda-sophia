@@ -1,0 +1,46 @@
+{
+  "kind": "singleType",
+  "collectionName": "institucional",
+  "info": {
+    "singularName": "institucional",
+    "pluralName": "institucionals",
+    "displayName": "Institucional",
+    "description": "Contenido de /nosotros y /contacto — ver specs/02-funcionales/institucional.md (RF-001, RF-002)."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "historia": {
+      "type": "richtext",
+      "description": "Párrafos separados por línea en blanco — frontend/src/components/institucional/historia-section.tsx los divide así."
+    },
+    "vision": {
+      "type": "text"
+    },
+    "mision": {
+      "type": "text"
+    },
+    "valores": {
+      "type": "component",
+      "repeatable": true,
+      "component": "compartido.valor"
+    },
+    "hitos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "compartido.hito"
+    },
+    "redes_sociales": {
+      "type": "component",
+      "repeatable": false,
+      "component": "compartido.redes-sociales"
+    },
+    "ubicacion": {
+      "type": "component",
+      "repeatable": false,
+      "component": "compartido.ubicacion"
+    }
+  }
+}

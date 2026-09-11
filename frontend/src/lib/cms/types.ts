@@ -40,7 +40,7 @@ export interface InstitucionalRedesSociales {
  */
 export interface InstitucionalUbicacion {
   direccion?: string;
-  mapaEmbedUrl?: string;
+  mapa_embed_url?: string;
 }
 
 export interface Institucional {
