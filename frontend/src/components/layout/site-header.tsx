@@ -3,6 +3,7 @@
 // @spec-anchor: funcionales/redes-sociales
 // @spec-anchor: funcionales/catalogo-genetica
 import Link from "next/link";
+import Image from "next/image";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import { TikTokIcon } from "@/components/icons/tiktok-icon";
 import { SocialLink } from "@/components/social/social-link";
@@ -30,8 +31,15 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          Hacienda Sophia
+        <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <Image
+            src="/hero/hacienda-sophia-logo-ecuador.jpeg"
+            alt="Hacienda Sophia"
+            width={140}
+            height={48}
+            className="h-10 w-auto object-contain sm:h-12"
+            priority
+          />
         </Link>
 
         <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
