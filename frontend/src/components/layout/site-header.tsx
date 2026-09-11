@@ -1,25 +1,29 @@
 // @spec-anchor: funcionales/institucional
+// @spec-anchor: funcionales/galeria
+// @spec-anchor: funcionales/redes-sociales
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
-import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { InstagramIcon } from "@/components/icons/instagram-icon";
+import { TikTokIcon } from "@/components/icons/tiktok-icon";
+import { SocialLink } from "@/components/social/social-link";
+import { WhatsAppButton } from "@/components/social/whatsapp-button";
 import type { Institucional } from "@/lib/cms/types";
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
   { href: "/nosotros", label: "Nosotros" },
+  { href: "/galeria", label: "Galería" },
   { href: "/contacto", label: "Contacto" },
 ] as const;
 
 /**
  * Header del sitio. Recibe el contenido institucional ya resuelto (fetch
- * hecho una vez en el layout raíz) para poder mostrar el botón de WhatsApp
- * en cualquier página — RF-001/RF-002. Si Strapi todavía no tiene el
- * content type publicado, el botón simplemente no se muestra (no se inventa
- * un número de contacto).
+ * hecho una vez en el layout raíz) para mostrar, en cualquier página: el
+ * botón de WhatsApp (RF-001/RF-002) y los enlaces a Instagram/TikTok
+ * (RF-006). Si Strapi todavía no tiene el content type publicado, cada
+ * elemento simplemente no se muestra (no se inventan número ni perfiles).
  */
 export function SiteHeader({ institucional }: { institucional: Institucional | null }) {
-  const whatsapp = institucional?.redes_sociales?.whatsapp;
+  const redes = institucional?.redes_sociales;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
@@ -40,23 +44,36 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
           ))}
         </nav>
 
-        {whatsapp ? (
-          <Button
-            size="sm"
-            className="bg-[#25D366] text-white hover:bg-[#25D366]/85"
-            render={
-              <a
-                href={buildWhatsAppLink(whatsapp.numero, whatsapp.mensaje)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Escribir por WhatsApp"
-              />
-            }
-          >
-            <WhatsAppIcon className="size-4" />
-            WhatsApp
-          </Button>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {redes?.instagram || redes?.tiktok ? (
+            <div className="flex items-center gap-3 text-muted-foreground">
+              {redes.instagram ? (
+                <SocialLink
+                  href={redes.instagram}
+                  platform="instagram"
+                  label="Instagram de Hacienda Sophia"
+                  className="transition-colors hover:text-foreground"
+                >
+                  <InstagramIcon className="size-5" />
+                </SocialLink>
+              ) : null}
+              {redes.tiktok ? (
+                <SocialLink
+                  href={redes.tiktok}
+                  platform="tiktok"
+                  label="TikTok de Hacienda Sophia"
+                  className="transition-colors hover:text-foreground"
+                >
+                  <TikTokIcon className="size-5" />
+                </SocialLink>
+              ) : null}
+            </div>
+          ) : null}
+
+          {redes?.whatsapp ? (
+            <WhatsAppButton numero={redes.whatsapp.numero} mensaje={redes.whatsapp.mensaje} />
+          ) : null}
+        </div>
       </div>
     </header>
   );

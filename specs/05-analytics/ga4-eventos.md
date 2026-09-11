@@ -32,3 +32,14 @@ Registrar estadísticas de visitas (SP-009) y medir el impacto de redes sociales
 - **ANL-001:** `purchase` y `generate_lead` están marcados como eventos de conversión en GA4.
 - **ANL-002:** implementación vía Google Tag Manager (no gtag.js embebido directamente), para que marketing ajuste eventos sin depender de un despliegue.
 - **ANL-003:** Consent Mode activo — ningún dato granular se envía antes de aceptar el aviso de cookies.
+
+## Notas técnicas
+
+**Seam parcial ya implementado (al construir `funcionales/redes-sociales`):**
+`frontend/src/lib/analytics/track.ts` expone `trackEvent(event, params)`, que
+hace `window.dataLayer.push(...)` si existe, o solo loguea en consola en
+desarrollo si no. Ya está conectado en los puntos de disparo de
+`social_click`, `whatsapp_click`, `gallery_view` y `share`. Sigue pendiente
+lo que de verdad hace `implementado` a este spec: instalar el contenedor de
+Google Tag Manager (ANL-002) y el banner de consentimiento / Consent Mode
+(ANL-003) — sin eso, `trackEvent` no envía nada a GA4 todavía.

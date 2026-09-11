@@ -1,12 +1,14 @@
 // @spec-anchor: funcionales/institucional
+// @spec-anchor: funcionales/galeria
 //
-// Cliente mínimo para la REST API de Strapi. Deliberadamente tolerante a
-// fallos: el content type `Institucional` todavía no existe en Strapi (ver
+// Cliente mínimo para la REST API de Strapi, compartido por las páginas de
+// contenido que ya consumen el CMS. Deliberadamente tolerante a fallos:
+// ningún content type que use este cliente existe todavía en Strapi (ver
 // orden de trabajo en specs/README.md — 03-cms va después de 02-funcionales),
 // así que un 404/conexión rechazada durante esta fase es esperado y no debe
 // tumbar `next dev`/`next build` ni la página — ver `funcionales/redes-sociales`
 // para el mismo criterio ("si falla, no se rompe la página") aplicado aquí
-// también a la fuente principal de contenido institucional.
+// también a las demás fuentes de contenido del CMS.
 
 const STRAPI_URL = process.env.STRAPI_URL ?? "http://localhost:1337";
 

@@ -39,8 +39,8 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/src/app/nosotros/`, `frontend/src/app/contacto/` | implementado |
 | RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/app/experiencias/` | draft |
 | RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/app/genetica/` | draft |
-| RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/app/galeria/` | draft |
-| RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/components/social/` | draft |
+| RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/src/app/galeria/` | implementado |
+| RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/src/components/social/` | implementado |
 | RF-016 | `funcionales/timeline-scroll-reveal` | `02-funcionales/timeline-scroll-reveal.md` | `frontend/components/timeline/` | draft |
 | RF-007, RF-008 | `funcionales/motor-reservas` | `02-funcionales/motor-reservas.md` | `backend/src/reservas/`, `frontend/app/experiencias/[slug]/reservar/` | draft |
 | RF-013 | `funcionales/seo-tecnico` | `02-funcionales/seo-tecnico.md` | `frontend/app/sitemap.ts`, `frontend/app/robots.ts` | draft |

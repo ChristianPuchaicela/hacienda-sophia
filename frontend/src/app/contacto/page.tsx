@@ -1,12 +1,10 @@
 // @spec-anchor: funcionales/institucional
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/button";
-import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
 import { ContactoForm } from "@/components/contacto/contacto-form";
+import { WhatsAppButton } from "@/components/social/whatsapp-button";
 import { getInstitucional } from "@/lib/cms/institucional";
-import { buildWhatsAppLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -40,20 +38,12 @@ export default async function ContactoPage() {
               WhatsApp directo
             </h2>
             {whatsapp ? (
-              <Button
+              <WhatsAppButton
+                numero={whatsapp.numero}
+                mensaje={whatsapp.mensaje}
                 size="lg"
-                className="bg-[#25D366] text-white hover:bg-[#25D366]/85"
-                render={
-                  <a
-                    href={buildWhatsAppLink(whatsapp.numero, whatsapp.mensaje)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                <WhatsAppIcon className="size-4" />
-                Escribir por WhatsApp
-              </Button>
+                label="Escribir por WhatsApp"
+              />
             ) : (
               <EmptyState
                 title="WhatsApp directo no disponible por el momento"
