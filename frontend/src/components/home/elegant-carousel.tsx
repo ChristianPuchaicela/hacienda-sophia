@@ -1,10 +1,8 @@
 "use client";
 // @spec-anchor: diseno/hero-carousel
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { cn } from "cn";
 
 const AUTO_ADVANCE_MS = 6000;
 
@@ -12,23 +10,10 @@ interface Slide {
   titulo: string;
   subtitulo: string;
   descripcion: string;
-  /** Descripción de la foto que va acá — ver "Pendiente" más abajo. */
   imagenPendiente: string;
   imagen?: string;
 }
 
-/**
- * Contenido real, tal como lo define specs/07-diseno-ui/hero-carousel.md
- * (tabla "Contenido de los slides") — no es un placeholder de texto.
- *
- * Las FOTOS sí son un placeholder deliberado: el spec pide fotografía real
- * de Hacienda Sophia y dice explícitamente que las imágenes de demo
- * (cdn.21st.dev) deben reemplazarse antes de producción — no hay ninguna
- * foto real disponible todavía para tomar su lugar, así que cada slide
- * muestra qué foto va ahí en vez de una imagen de stock/inventada. Cuando
- * haya fotos reales, agregarlas a frontend/public/hero/ y reemplazar el
- * bloque de placeholder de abajo por <Image src="/hero/slide-N.jpg" ... />.
- */
 const SLIDES: Slide[] = [
   {
     titulo: "Hacienda Sophia",
@@ -59,116 +44,92 @@ const SLIDES: Slide[] = [
 
 export function ElegantCarousel() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
 
-  const goTo = useCallback((next: number) => {
-    setIndex(((next % SLIDES.length) + SLIDES.length) % SLIDES.length);
-  }, []);
-
-  // Avanza cada 6s y se pausa al pasar el mouse (criterio de aceptación de
-  // diseno/hero-carousel). Reinicia el temporizador tanto en avance
-  // automático como en navegación manual — sensación consistente en ambos
-  // casos.
   useEffect(() => {
-    if (paused) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), AUTO_ADVANCE_MS);
     return () => clearInterval(id);
-  }, [paused, index]);
-
-  const slide = SLIDES[index];
+  }, []);
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Presentación de Hacienda Sophia"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      className="relative overflow-hidden rounded-lg border border-border"
-    >
-      <div className="grid min-h-[420px] grid-cols-1 md:grid-cols-2">
-        <div className="flex flex-col justify-center gap-1 p-8 sm:p-12">
+    <section className="relative h-screen min-h-[600px] w-full flex flex-col items-center justify-center overflow-hidden bg-zinc-950">
+      {/* Imagen de fondo */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          // src="/hero/hacienda-sophia-nosotros-ecuador.jpg"
+          src="/hero/hacienda-sophia-ejemplo-ecuador.png"
+          alt="Hacienda Sophia Background"
+          fill
+          className="object-cover opacity-60"
+          priority
+        />
+        {/* Overlay sutil para asegurar el contraste del texto sin oscurecer demasiado */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/90" />
+      </div>
+
+      {/* Logo / Isotipo en la parte superior (nav area) */}
+      <div className="absolute top-6 sm:top-12 inset-x-0 flex justify-center z-20 pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="relative h-40 w-64 sm:h-52 sm:w-96 flex items-center justify-center overflow-hidden"
+        >
+          <Image
+            src="hacienda-sophia-isotipo.svg"
+            alt="Logo Hacienda Sophia"
+            fill
+            className="object-contain p-2"
+          />
+        </motion.div>
+      </div>
+
+      {/* Contenido principal centrado (Título y Eslogan) */}
+      <div className="relative z-10 flex flex-col items-center text-center px-4 w-full max-w-5xl">
+
+        {/* Título Principal */}
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+          className="text-5xl sm:text-7xl md:text-8xl lg:text-[100px] font-medium tracking-tighter text-white mb-8 drop-shadow-xl"
+        >
+          Hacienda Sofía
+        </motion.h1>
+
+        {/* Eslogan Rotativo (Subtítulos o Títulos de los slides) */}
+        <div className="h-[80px] sm:h-[100px] flex items-center justify-center overflow-hidden w-full relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.4 }}
+              initial={{ opacity: 0, y: 30, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -30, filter: "blur(4px)" }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-0 flex items-center justify-center"
             >
-              <p className="text-sm font-medium tracking-wide text-primary uppercase">
-                {slide.subtitulo}
+              <p className="text-xl sm:text-3xl md:text-4xl text-white/90 font-light tracking-wide max-w-3xl drop-shadow-md">
+                {/* Usamos el título original de los slides como eslogan rotativo excepto para el primero que es redundante */}
+                {index === 0 ? SLIDES[0].subtitulo : SLIDES[index].titulo}
               </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                {slide.titulo}
-              </h1>
-              <p className="mt-3 max-w-md text-muted-foreground">{slide.descripcion}</p>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <div className="relative flex h-full min-h-[240px] w-full items-center justify-center bg-muted/40 md:min-h-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={index}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              className="absolute inset-0"
-            >
-              {slide.imagen ? (
-                <Image
-                  src={slide.imagen}
-                  alt={slide.titulo}
-                  fill
-                  className="object-cover"
-                  priority={index === 0}
-                />
-              ) : (
-                <p className="flex h-full items-center justify-center text-sm text-muted-foreground p-8 text-center">
-                  Foto pendiente: {slide.imagenPendiente}
-                </p>
-              )}
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
 
-      <button
-        type="button"
-        aria-label="Slide anterior"
-        onClick={() => goTo(index - 1)}
-        className="absolute top-1/2 left-3 -translate-y-1/2 rounded-full border border-border bg-background/80 p-2 backdrop-blur transition-colors hover:bg-muted"
+      {/* Indicador de scroll */}
+      <motion.div
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center justify-center z-10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2, duration: 1 }}
       >
-        <ArrowLeft className="size-4" />
-      </button>
-      <button
-        type="button"
-        aria-label="Slide siguiente"
-        onClick={() => goTo(index + 1)}
-        className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-border bg-background/80 p-2 backdrop-blur transition-colors hover:bg-muted"
-      >
-        <ArrowRight className="size-4" />
-      </button>
-
-      <div className="absolute inset-x-0 bottom-0 flex gap-1 p-3" aria-hidden="true">
-        {SLIDES.map((_, i) => (
-          <div key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-border">
-            {i === index ? (
-              <div
-                key={index}
-                className="h-full bg-primary"
-                style={{
-                  animation: `hero-progress ${AUTO_ADVANCE_MS}ms linear forwards`,
-                  animationPlayState: paused ? "paused" : "running",
-                }}
-              />
-            ) : (
-              <div className={cn("h-full bg-primary", i > index && "opacity-0")} />
-            )}
-          </div>
-        ))}
-      </div>
+        <span className="text-white/60 text-xs uppercase tracking-[0.2em] mb-3">Desliza para descubrir</span>
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          className="w-[1.5px] h-12 bg-gradient-to-b from-white/90 to-transparent"
+        />
+      </motion.div>
     </section>
   );
 }

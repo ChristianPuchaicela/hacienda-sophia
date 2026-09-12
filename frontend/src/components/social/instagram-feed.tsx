@@ -1,73 +1,84 @@
 "use client";
 // @spec-anchor: funcionales/redes-sociales
-import { useEffect, useState } from "react";
-import { EmptyState } from "@/components/ui/empty-state";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import { SocialLink } from "./social-link";
 
-const EMBED_SRC = process.env.NEXT_PUBLIC_INSTAGRAM_FEED_EMBED_URL;
-const LOAD_TIMEOUT_MS = 8000;
+const INSTAGRAM_POSTS = [
+  {
+    url: "https://www.instagram.com/p/Dce9Q2SN8f1",
+    title: "Genética que marca la diferencia",
+    description: "En Hacienda Sophia nos dedicamos a seleccionar los mejores ejemplares para garantizar una descendencia superior. Nuestro compromiso con la excelencia se refleja en cada uno de nuestros animales."
+  },
+];
 
-/**
- * Feed embebido de Instagram para Home (RF-006). Usa un widget externo
- * configurable vía `NEXT_PUBLIC_INSTAGRAM_FEED_EMBED_URL` (ej. SnapWidget /
- * LightWidget / Elfsight): la API oficial de Instagram (Graph API) no deja
- * listar publicaciones de un perfil sin un token de cuenta de negocio, que
- * este proyecto todavía no tiene — es una decisión/credencial pendiente, no
- * algo que se pueda simular acá.
- *
- * Si el feed no está configurado, tarda demasiado o falla al cargar, se
- * muestra un enlace de respaldo al perfil — tal como pide el criterio de
- * aceptación de este spec ("si el feed falla, la página no se rompe").
- */
 export function InstagramFeed({ profileUrl }: { profileUrl?: string }) {
-  const [failed, setFailed] = useState(!EMBED_SRC);
-
-  useEffect(() => {
-    if (!EMBED_SRC) return;
-    const timeout = setTimeout(() => setFailed(true), LOAD_TIMEOUT_MS);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  if (EMBED_SRC && !failed) {
-    return (
-      <div className="overflow-hidden rounded-lg border border-border">
-        <iframe
-          src={EMBED_SRC}
-          title="Feed de Instagram de Hacienda Sophia"
-          loading="lazy"
-          onLoad={() => setFailed(false)}
-          onError={() => setFailed(true)}
-          className="h-[420px] w-full"
-        />
-      </div>
-    );
-  }
-
-  if (!profileUrl) {
-    return (
-      <EmptyState
-        title="El feed de Instagram no está disponible todavía"
-        description="El feed y el enlace al perfil se publicarán desde el panel de contenido."
-      />
-    );
-  }
-
   return (
-    <div className="rounded-lg border border-dashed border-border bg-muted/30 px-6 py-10 text-center">
-      <p className="font-medium text-foreground">El feed no está disponible por el momento</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Mientras tanto, visita nuestro perfil directamente.
-      </p>
-      <SocialLink
-        href={profileUrl}
-        platform="instagram"
-        label="Ver perfil de Instagram"
-        className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-      >
-        <InstagramIcon className="size-4" />
-        Ver perfil en Instagram
-      </SocialLink>
+    <div className="space-y-16 py-8">
+      <div className="flex flex-col gap-16 md:gap-24">
+        {INSTAGRAM_POSTS.map((post, i) => {
+          const isImageLeft = i % 2 === 0;
+
+          return (
+            <div
+              key={post.url}
+              className={`flex flex-col gap-8 md:gap-12 lg:gap-20 items-center ${isImageLeft ? "md:flex-row" : "md:flex-row-reverse"
+                }`}
+            >
+              {/* Contenedor del video */}
+              <div className="w-full md:w-1/2 flex justify-center">
+                <div className="w-full max-w-[400px] overflow-hidden rounded-2xl border border-border/50 bg-white shadow-xl shadow-black/5 ring-1 ring-black/5">
+                  <iframe
+                    src={`${post.url}/embed`}
+                    title={`Publicación de Instagram: ${post.title}`}
+                    loading="lazy"
+                    className="w-full min-h-[550px] border-none overflow-hidden bg-white"
+                    allowFullScreen={true}
+                    scrolling="no"
+                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                  />
+                </div>
+              </div>
+
+              {/* Contenedor del texto/comentario */}
+              <div className={`w-full md:w-1/2 space-y-4 md:space-y-6 text-center ${isImageLeft ? "md:text-left" : "md:text-right"
+                }`}>
+                <h3 className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
+                  {post.title}
+                </h3>
+                <p className="text-lg leading-relaxed text-muted-foreground md:max-w-[90%]">
+                  {post.description}
+                </p>
+
+                <div className={`pt-4 flex justify-center ${isImageLeft ? "md:justify-start" : "md:justify-end"
+                  }`}>
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary font-medium hover:underline underline-offset-4"
+                  >
+                    Ver publicación original <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {profileUrl && (
+        <div className="flex justify-center pt-8 border-t border-border/40 mt-12">
+          <SocialLink
+            href={profileUrl}
+            platform="instagram"
+            label="Ver perfil de Instagram"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-8 py-4 text-base font-medium shadow-sm transition-all hover:bg-muted hover:scale-105"
+          >
+            <InstagramIcon className="size-5" />
+            Descubre más en nuestro Instagram
+          </SocialLink>
+        </div>
+      )}
     </div>
   );
 }
