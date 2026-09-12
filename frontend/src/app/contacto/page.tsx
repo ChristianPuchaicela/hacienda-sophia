@@ -5,6 +5,8 @@ import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
 import { ContactoForm } from "@/components/contacto/contacto-form";
 import { WhatsAppButton } from "@/components/social/whatsapp-button";
 import { getInstitucional } from "@/lib/cms/institucional";
+import { getFaqs } from "@/lib/cms/faq";
+import { FaqList } from "@/components/institucional/faq-list";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 
 export default async function ContactoPage() {
   const institucional = await getInstitucional();
+  const faqs = await getFaqs();
   const whatsapp = institucional?.redes_sociales?.whatsapp;
 
   return (
@@ -60,6 +63,16 @@ export default async function ContactoPage() {
           </section>
         </div>
       </div>
+
+      <section aria-labelledby="faq-heading" className="space-y-4 mt-16 pt-12 border-t border-border">
+        <h2 id="faq-heading" className="text-2xl font-semibold tracking-tight">
+          Preguntas Frecuentes
+        </h2>
+        <p className="text-muted-foreground mb-6">
+          Respuestas rápidas a las consultas más comunes sobre nuestros ejemplares y servicios.
+        </p>
+        <FaqList faqs={faqs} />
+      </section>
     </div>
   );
 }

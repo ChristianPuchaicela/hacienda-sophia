@@ -6,6 +6,8 @@ import { VisionMision } from "@/components/institucional/vision-mision";
 import { ValoresGrid } from "@/components/institucional/valores-grid";
 import { HitosTimeline } from "@/components/institucional/hitos-timeline";
 import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
+import { CertificacionesGrid } from "@/components/institucional/certificaciones-grid";
+import { getCertificaciones } from "@/lib/cms/certificacion";
 
 export const metadata: Metadata = {
   title: "Nosotros",
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 
 export default async function NosotrosPage() {
   const institucional = await getInstitucional();
+  const certificaciones = await getCertificaciones();
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-16 px-4 py-12 sm:px-6 sm:py-16">
@@ -58,6 +61,13 @@ export default async function NosotrosPage() {
           Ubicación
         </h2>
         <UbicacionMapa ubicacion={institucional?.ubicacion} />
+      </section>
+
+      <section aria-labelledby="certificaciones-heading" className="space-y-4">
+        <h2 id="certificaciones-heading" className="text-2xl font-semibold tracking-tight">
+          Certificaciones y Sellos
+        </h2>
+        <CertificacionesGrid certificaciones={certificaciones} />
       </section>
     </div>
   );

@@ -5,10 +5,13 @@ import { getInstitucional } from "@/lib/cms/institucional";
 import { InstagramFeed } from "@/components/social/instagram-feed";
 import { ElegantCarousel } from "@/components/home/elegant-carousel";
 import { HistoriaPreview } from "@/components/home/historia-preview";
+import { TestimoniosGrid } from "@/components/home/testimonios-grid";
+import { getTestimonios } from "@/lib/cms/testimonio";
 import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
 
 export default async function Home() {
   const institucional = await getInstitucional();
+  const testimonios = await getTestimonios();
 
   return (
     <div className="w-full">
@@ -29,7 +32,16 @@ export default async function Home() {
           <UbicacionMapa ubicacion={institucional?.ubicacion} />
         </section>
 
-        <section aria-labelledby="instagram-heading" className="space-y-4">
+        {testimonios.length > 0 && (
+          <section aria-labelledby="testimonios-heading" className="space-y-6 pt-8">
+            <h2 id="testimonios-heading" className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-center">
+              Lo que dicen de nosotros
+            </h2>
+            <TestimoniosGrid testimonios={testimonios} />
+          </section>
+        )}
+
+        <section aria-labelledby="instagram-heading" className="space-y-4 pt-8">
           <h2 id="instagram-heading" className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight">
             Síguenos en Instagram
           </h2>
