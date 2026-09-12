@@ -3,7 +3,6 @@
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: diseno/sistema-tipografico
 import { getInstitucional } from "@/lib/cms/institucional";
-import { InstagramFeed } from "@/components/social/instagram-feed";
 import { ElegantCarousel } from "@/components/home/elegant-carousel";
 import { HistoriaPreview } from "@/components/home/historia-preview";
 import { TestimoniosGrid } from "@/components/home/testimonios-grid";
@@ -20,7 +19,7 @@ export default async function Home() {
       <ElegantCarousel />
 
       <div className="flex flex-col gap-24 md:gap-32 pb-24 md:pb-32 pt-16 md:pt-24">
-        
+
         {/* 2. Nuestra Historia (Editorial Layout) */}
         <section aria-labelledby="historia-heading" className="mx-auto w-full container px-4 sm:px-6">
           <HistoriaPreview historia={institucional?.historia} />
@@ -54,18 +53,37 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 5. Instagram Feed (Galería Artística) */}
-        <section aria-labelledby="instagram-heading" className="mx-auto w-full max-w-7xl px-4 sm:px-6 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3">
-              <h2 id="instagram-heading" className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-primary">
-                Síguenos en Instagram
-              </h2>
-              <p className="text-muted-foreground text-lg">El día a día en Hacienda Sophia.</p>
+        {/* 5. Presentación en Video */}
+        <section aria-labelledby="video-heading" className="mx-auto w-full container px-4 sm:px-6">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+            {/* Columna Izquierda: Textos */}
+            <div className="space-y-8 lg:pr-8 order-2 lg:order-1">
+              <div className="space-y-6">
+                <h2 id="video-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary leading-tight">
+                  La majestuosidad del Brahman Rojo
+                </h2>
+                <div className="h-1 w-20 bg-primary rounded-full"></div>
+              </div>
+
+              <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
+                Genética, pasión y excelencia en el corazón de Ecuador. Descubre por qué nuestros ejemplares Brahman son referentes a nivel nacional e internacional.
+              </p>
             </div>
-          </div>
-          <div className="bg-zinc-50/50 dark:bg-zinc-900/20 rounded-3xl p-6 sm:p-10 border border-border/50">
-            <InstagramFeed profileUrl={institucional?.redes_sociales?.instagram} />
+
+            {/* Columna Derecha: Video */}
+            <div className="relative h-[400px] sm:h-[500px] lg:h-[650px] w-full rounded-3xl overflow-hidden group order-1 lg:order-2">
+              <video
+                src="/home/hacienda-sophia-brahman-rojo-ecuador.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-contain scale-100 group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+              />
+              <div className="absolute inset-0 bg-black/5 pointer-events-none"></div>
+            </div>
+
           </div>
         </section>
 
