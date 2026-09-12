@@ -10,10 +10,10 @@ interface PageHeroProps {
   backgroundImage?: string;
 }
 
-export function PageHero({ 
-  title, 
-  subtitle, 
-  backgroundImage = "/hero/hacienda-sophia-ejemplo-ecuador.png" 
+export function PageHero({
+  title,
+  subtitle,
+  backgroundImage = "/hero/hacienda-sophia-ejemplo-ecuador.png"
 }: PageHeroProps) {
   return (
     <section className="relative h-screen min-h-[600px] w-full flex flex-col items-center justify-center overflow-hidden bg-zinc-950">
@@ -39,7 +39,7 @@ export function PageHero({
           className="relative h-24 w-24 sm:h-32 sm:w-32 lg:h-40 lg:w-40 flex items-center justify-start overflow-hidden"
         >
           <Image
-            src="/hacienda-sophia-isotipo.svg"
+            src="/hero/hacienda-sophia-logotipo-ecuador.png"
             alt="Logo Hacienda Sophia"
             fill
             className="object-contain object-left"
@@ -57,7 +57,7 @@ export function PageHero({
         >
           {title}
         </motion.h1>
-        
+
         {subtitle && (
           <motion.p
             initial={{ opacity: 0, y: 20 }}

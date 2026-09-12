@@ -113,7 +113,7 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
               </span>
             </div>
             
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground font-serif">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight font-serif text-primary">
               {ejemplar.nombre}
             </h1>
             
@@ -162,7 +162,7 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
           {/* Secciones de Contenido: Palmarés y Genealogía */}
           <div className="space-y-12 pt-6">
             <section aria-labelledby="palmares-heading" className="space-y-6">
-              <h2 id="palmares-heading" className="text-3xl font-serif font-bold tracking-tight flex items-center gap-4">
+              <h2 id="palmares-heading" className="text-3xl font-serif font-bold tracking-tight flex items-center gap-4 text-primary">
                 Palmarés
                 <div className="h-[1px] flex-1 bg-border mt-2"></div>
               </h2>
@@ -176,7 +176,7 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
             </section>
 
             <section aria-labelledby="genealogia-heading" className="space-y-6">
-              <h2 id="genealogia-heading" className="text-3xl font-serif font-bold tracking-tight flex items-center gap-4">
+              <h2 id="genealogia-heading" className="text-3xl font-serif font-bold tracking-tight flex items-center gap-4 text-primary">
                 Genealogía
                 <div className="h-[1px] flex-1 bg-border mt-2"></div>
               </h2>

@@ -122,7 +122,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
               </span>
             </div>
             
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground font-serif">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight font-serif text-primary">
               {experiencia.nombre}
             </h1>
             
@@ -169,7 +169,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
           {/* Secciones de Contenido: Descripción */}
           <div className="space-y-12 pt-6">
             <section aria-labelledby="descripcion-heading" className="space-y-6">
-              <h2 id="descripcion-heading" className="text-3xl font-serif font-bold tracking-tight flex items-center gap-4">
+              <h2 id="descripcion-heading" className="text-3xl font-serif font-bold tracking-tight flex items-center gap-4 text-primary">
                 Descripción del recorrido
                 <div className="h-[1px] flex-1 bg-border mt-2"></div>
               </h2>

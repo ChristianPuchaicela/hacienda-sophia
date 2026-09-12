@@ -37,7 +37,7 @@ export default async function ContactoPage() {
             {/* Formulario (Izquierda) */}
             <div className="space-y-8 rounded-3xl border border-zinc-200 bg-white p-8 sm:p-12 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
               <div className="space-y-3">
-                <h2 id="formulario-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight">
+                <h2 id="formulario-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-primary">
                   Envíanos un mensaje
                 </h2>
                 <div className="h-1 w-12 bg-primary rounded-full"></div>
@@ -51,7 +51,7 @@ export default async function ContactoPage() {
             {/* Información Directa / WhatsApp / Mapa (Derecha) */}
             <div className="space-y-12 lg:sticky lg:top-32">
               <div className="space-y-6">
-                <h2 id="whatsapp-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight">
+                <h2 id="whatsapp-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-primary">
                   WhatsApp directo
                 </h2>
                 <div className="h-1 w-12 bg-primary rounded-full"></div>
@@ -73,7 +73,7 @@ export default async function ContactoPage() {
               </div>
 
               <div className="space-y-6 pt-8 border-t border-border">
-                <h2 id="ubicacion-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight">
+                <h2 id="ubicacion-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-primary">
                   Nuestra Ubicación
                 </h2>
                 <div className="h-1 w-12 bg-primary rounded-full"></div>
@@ -91,7 +91,7 @@ export default async function ContactoPage() {
           <section aria-labelledby="faq-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 px-4 sm:px-6">
             <div className="mx-auto max-w-4xl space-y-12">
               <div className="text-center space-y-4">
-                <h2 id="faq-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+                <h2 id="faq-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
                   Preguntas Frecuentes
                 </h2>
                 <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>

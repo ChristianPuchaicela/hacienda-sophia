@@ -17,7 +17,7 @@ export function HistoriaPreview({ historia }: { historia?: string | null }) {
   return (
     <div className="grid lg:grid-cols-[1fr_1.5fr] gap-12 lg:gap-24 items-center">
       <div className="space-y-6">
-        <h2 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight font-serif text-foreground leading-tight">
+        <h2 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight font-serif leading-tight text-primary">
           El Legado <br className="hidden lg:block" />
           Sophia
         </h2>

@@ -17,7 +17,7 @@ export function VisionMision({ vision, mision }: { vision?: string; mision?: str
       {/* Sección Visión */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-start">
         <div className="flex justify-start">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground font-serif">
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight font-serif text-primary">
             Visión
           </h2>
         </div>
@@ -32,7 +32,7 @@ export function VisionMision({ vision, mision }: { vision?: string; mision?: str
           {mision ?? "—"}
         </div>
         <div className="order-1 md:order-2 flex justify-start md:justify-end">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground font-serif">
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight font-serif text-primary">
             Misión
           </h2>
         </div>

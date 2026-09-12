@@ -30,7 +30,7 @@ export default async function Home() {
         {testimonios.length > 0 && (
           <section aria-labelledby="testimonios-heading" className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 space-y-12">
             <div className="text-center space-y-4">
-              <h2 id="testimonios-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+              <h2 id="testimonios-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
                 Voces de nuestros visitantes
               </h2>
               <div className="h-1 w-16 bg-primary mx-auto rounded-full"></div>
@@ -42,14 +42,14 @@ export default async function Home() {
         {/* 4. Ubicación (Inmersivo) */}
         <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6 space-y-12">
           <div className="flex flex-col items-center text-center space-y-4">
-            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
               Encuéntranos
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl">
               Descubre dónde nace la mejor genética y dónde vivirás experiencias inolvidables.
             </p>
           </div>
-          <div className="w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50">
+          <div className="w-full max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl border border-border/50">
             <UbicacionMapa ubicacion={institucional?.ubicacion} />
           </div>
         </section>
@@ -58,7 +58,7 @@ export default async function Home() {
         <section aria-labelledby="instagram-heading" className="mx-auto w-full max-w-7xl px-4 sm:px-6 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-3">
-              <h2 id="instagram-heading" className="text-3xl md:text-5xl font-serif font-bold tracking-tight">
+              <h2 id="instagram-heading" className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-primary">
                 Síguenos en Instagram
               </h2>
               <p className="text-muted-foreground text-lg">El día a día en Hacienda Sophia.</p>

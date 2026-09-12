@@ -34,7 +34,7 @@ export default async function NosotrosPage() {
         {/* 1. Nuestra historia */}
         <section aria-labelledby="historia-heading" className="mx-auto w-full max-w-7xl px-4 sm:px-6 space-y-8">
           <div className="text-center space-y-4 max-w-3xl mx-auto mb-12">
-            <h2 id="historia-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-foreground">
+            <h2 id="historia-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary">
               Nuestra historia
             </h2>
             <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
@@ -51,7 +51,7 @@ export default async function NosotrosPage() {
         <section aria-labelledby="valores-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 px-4 sm:px-6">
           <div className="mx-auto max-w-7xl space-y-12">
             <div className="space-y-4">
-              <h2 id="valores-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+              <h2 id="valores-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
                 Valores corporativos
               </h2>
               <div className="h-1 w-20 bg-primary rounded-full"></div>
@@ -63,7 +63,7 @@ export default async function NosotrosPage() {
         {/* 4. Trayectoria */}
         <section aria-labelledby="hitos-heading" className="mx-auto w-full max-w-5xl px-4 sm:px-6 space-y-12">
           <div className="text-center space-y-4 mb-16">
-            <h2 id="hitos-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+            <h2 id="hitos-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
               Trayectoria
             </h2>
             <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
@@ -74,12 +74,12 @@ export default async function NosotrosPage() {
         {/* 5. Ubicación */}
         <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6 space-y-12">
           <div className="text-center space-y-4">
-            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
               Ubicación
             </h2>
             <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
           </div>
-          <div className="w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50">
+          <div className="w-full max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl border border-border/50">
             <UbicacionMapa ubicacion={institucional?.ubicacion} />
           </div>
         </section>
@@ -89,7 +89,7 @@ export default async function NosotrosPage() {
           <section aria-labelledby="certificaciones-heading" className="w-full bg-zinc-950 text-white py-24 px-4 sm:px-6">
             <div className="mx-auto max-w-7xl space-y-12 text-center">
               <div className="space-y-4">
-                <h2 id="certificaciones-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+                <h2 id="certificaciones-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
                   Certificaciones y Sellos
                 </h2>
                 <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>

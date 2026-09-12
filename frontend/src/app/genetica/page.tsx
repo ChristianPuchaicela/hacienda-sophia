@@ -22,7 +22,7 @@ export default async function GeneticaPage() {
       <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-screen">
         <div className="mx-auto w-full max-w-[1600px] px-4 py-16 sm:px-8 md:py-24">
           <div className="space-y-4 mb-12">
-            <h2 className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+            <h2 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
               Catálogo de Ejemplares
             </h2>
             <div className="h-1 w-20 bg-primary rounded-full"></div>

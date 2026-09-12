@@ -151,11 +151,14 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
         </div>
 
         {/* Panel de nav para mobile/tablet — lista vertical, se cierra solo
-            al navegar (ver effect de arriba) o al tocar de nuevo el botón. */}
+            al navegar (ver effect de arriba) o al tocar de nuevo el botón.
+            `bg-background` sólido (no el `/95 backdrop-blur` translúcido del
+            header) — si no, el contenido de la página se transparenta detrás
+            de los links y se ve como texto fantasma superpuesto. */}
         <div
           id="menu-movil"
           className={cn(
-            "md:hidden overflow-hidden border-t border-border transition-[max-height] duration-300 ease-in-out",
+            "md:hidden overflow-hidden border-t border-border bg-background shadow-lg transition-[max-height] duration-300 ease-in-out",
             menuOpen ? "max-h-96" : "max-h-0 border-t-0",
           )}
         >
