@@ -14,11 +14,12 @@ export default async function GeneticaPage() {
 
   return (
     <div className="w-full flex flex-col">
-      <PageHero 
+      <PageHero
         title="Genética"
         subtitle="Conoce a nuestros toros, donadoras y futuras promesas."
+        backgroundImage="/hero/hacienda-sophia-genetica-ecuador.png"
       />
-      
+
       <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-screen">
         <div className="mx-auto w-full max-w-[1600px] px-4 py-16 sm:px-8 md:py-24">
           <div className="space-y-4 mb-12">
