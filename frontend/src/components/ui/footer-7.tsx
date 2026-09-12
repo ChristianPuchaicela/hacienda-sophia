@@ -114,8 +114,8 @@ export const Footer7 = ({
     // El componente original usa <section> — pero esto ES el pie de página
     // de quien lo use, así que corresponde el landmark <footer> (lectores
     // de pantalla, estructura semántica), no un <section> genérico.
-    <footer className="py-32">
-      <div className="container mx-auto">
+    <footer className="py-12 md:py-16">
+      <div className="mx-auto w-full container px-4 sm:px-6">
         <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
           <div className="flex w-full flex-col justify-between gap-6 lg:items-start">
             {/* Logo */}
@@ -126,7 +126,7 @@ export const Footer7 = ({
                   src={logo.src}
                   alt={logo.alt}
                   title={logo.title}
-                  className="h-8"
+                  className="h-8 w-auto"
                 />
               </a>
               <h2 className="text-xl font-semibold">{logo.title}</h2>

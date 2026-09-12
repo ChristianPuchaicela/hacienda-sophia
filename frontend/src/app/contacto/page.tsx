@@ -7,6 +7,7 @@ import { WhatsAppButton } from "@/components/social/whatsapp-button";
 import { getInstitucional } from "@/lib/cms/institucional";
 import { getFaqs } from "@/lib/cms/faq";
 import { FaqList } from "@/components/institucional/faq-list";
+import { PageHero } from "@/components/layout/page-hero";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -19,17 +20,16 @@ export default async function ContactoPage() {
   const whatsapp = institucional?.redes_sociales?.whatsapp;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Contacto</h1>
-        <p className="text-muted-foreground">
-          Escríbenos por el formulario, por WhatsApp o visítanos.
-        </p>
-      </header>
-
-      <div className="grid gap-12 lg:grid-cols-2">
+    <div className="w-full">
+      <PageHero 
+        title="Contacto"
+        subtitle="Escríbenos por el formulario, por WhatsApp o visítanos."
+      />
+      
+      <div className="mx-auto w-full container space-y-12 px-4 py-12 sm:px-6 sm:py-16">
+        <div className="grid gap-12 lg:grid-cols-2">
         <section aria-labelledby="formulario-heading" className="space-y-4">
-          <h2 id="formulario-heading" className="text-2xl font-semibold tracking-tight">
+          <h2 id="formulario-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
             Envíanos un mensaje
           </h2>
           <ContactoForm />
@@ -37,7 +37,7 @@ export default async function ContactoPage() {
 
         <div className="space-y-12">
           <section aria-labelledby="whatsapp-heading" className="space-y-4">
-            <h2 id="whatsapp-heading" className="text-2xl font-semibold tracking-tight">
+            <h2 id="whatsapp-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
               WhatsApp directo
             </h2>
             {whatsapp ? (
@@ -56,7 +56,7 @@ export default async function ContactoPage() {
           </section>
 
           <section aria-labelledby="ubicacion-heading" className="space-y-4">
-            <h2 id="ubicacion-heading" className="text-2xl font-semibold tracking-tight">
+            <h2 id="ubicacion-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
               Ubicación
             </h2>
             <UbicacionMapa ubicacion={institucional?.ubicacion} />
@@ -65,7 +65,7 @@ export default async function ContactoPage() {
       </div>
 
       <section aria-labelledby="faq-heading" className="space-y-4 mt-16 pt-12 border-t border-border">
-        <h2 id="faq-heading" className="text-2xl font-semibold tracking-tight">
+        <h2 id="faq-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
           Preguntas Frecuentes
         </h2>
         <p className="text-muted-foreground mb-6">
@@ -73,6 +73,7 @@ export default async function ContactoPage() {
         </p>
         <FaqList faqs={faqs} />
       </section>
+    </div>
     </div>
   );
 }

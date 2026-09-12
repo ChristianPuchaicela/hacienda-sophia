@@ -46,7 +46,7 @@ export function CookieConsentBanner() {
       aria-label="Aviso de cookies"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-4 py-4 shadow-lg sm:px-6"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex w-full container flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           Usamos cookies analíticas para entender cómo se usa el sitio. Puedes aceptarlas o
           rechazarlas — el resto del contenido funciona igual.

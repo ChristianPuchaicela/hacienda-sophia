@@ -17,16 +17,16 @@ export default async function Home() {
     <div className="w-full">
       <ElegantCarousel />
 
-      <div className="mx-auto w-full max-w-6xl space-y-16 px-4 py-16 sm:px-6 sm:py-24">
+      <div className="mx-auto w-full container space-y-16 px-4 py-16 sm:px-6 sm:py-24">
         <section aria-labelledby="historia-heading" className="max-w-2xl space-y-4">
-          <h2 id="historia-heading" className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight">
+          <h2 id="historia-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
             Nuestra historia
           </h2>
           <HistoriaPreview historia={institucional?.historia} />
         </section>
 
         <section aria-labelledby="ubicacion-heading" className="max-w-2xl space-y-4">
-          <h2 id="ubicacion-heading" className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight">
+          <h2 id="ubicacion-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
             Ubicación
           </h2>
           <UbicacionMapa ubicacion={institucional?.ubicacion} />
@@ -34,7 +34,7 @@ export default async function Home() {
 
         {testimonios.length > 0 && (
           <section aria-labelledby="testimonios-heading" className="space-y-6 pt-8">
-            <h2 id="testimonios-heading" className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-center">
+            <h2 id="testimonios-heading" className="text-3xl font-bold tracking-tight sm:text-4xl text-center">
               Lo que dicen de nosotros
             </h2>
             <TestimoniosGrid testimonios={testimonios} />
@@ -42,7 +42,7 @@ export default async function Home() {
         )}
 
         <section aria-labelledby="instagram-heading" className="space-y-4 pt-8">
-          <h2 id="instagram-heading" className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight">
+          <h2 id="instagram-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
             Síguenos en Instagram
           </h2>
           {/* Sin `max-w-2xl` (a diferencia de las secciones de arriba): la

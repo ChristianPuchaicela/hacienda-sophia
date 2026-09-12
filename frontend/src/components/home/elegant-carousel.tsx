@@ -75,7 +75,7 @@ export function ElegantCarousel() {
           className="relative h-40 w-64 sm:h-52 sm:w-96 flex items-center justify-center overflow-hidden"
         >
           <Image
-            src="hacienda-sophia-isotipo.svg"
+            src="/hacienda-sophia-isotipo.svg"
             alt="Logo Hacienda Sophia"
             fill
             className="object-contain p-2"

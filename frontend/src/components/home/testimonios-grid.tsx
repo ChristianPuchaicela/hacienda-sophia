@@ -24,6 +24,7 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
                     src={testimonio.foto.url}
                     alt={testimonio.nombre_cliente}
                     fill
+                    sizes="48px"
                     className="object-cover"
                   />
                 </div>

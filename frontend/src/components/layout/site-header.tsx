@@ -35,14 +35,8 @@ const NAV_LINKS = [
 export function SiteHeader({ institucional }: { institucional: Institucional | null }) {
   const redes = institucional?.redes_sociales;
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  // Solo hace falta rastrear el scroll en la home (el header ahí empieza
-  // transparente, sobre el hero). En cualquier otra página el header debe
-  // verse siempre — eso se resuelve en `headerVisible` (derivado en cada
-  // render) en vez de forzar `isScrolled` a `true` con un setState dentro
-  // del effect, que dispara el lint react-hooks/set-state-in-effect.
   const [isScrolled, setIsScrolled] = useState(false);
-  const headerVisible = !isHome || isScrolled;
+  const headerVisible = isScrolled;
   const [menuOpen, setMenuOpen] = useState(false);
   // Cerrar el menú móvil al navegar — los <Link> de Next hacen ruteo en el
   // cliente, así que sin esto el panel quedaría abierto sobre la página
@@ -58,9 +52,7 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
   }
 
   useEffect(() => {
-    if (!isHome) return;
-
-    // Si estamos en la home, el header aparece cuando se scrollea un poco (ej. 100px)
+    // El header aparece cuando se scrollea un poco (ej. 100px)
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 100);
     };
@@ -70,19 +62,18 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
     handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [isHome]);
+  }, []);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
 
   return (
     <>
-      {/* Espaciador para páginas internas para que el contenido no quede debajo del header fixed */}
-      {!isHome && <div className="h-[65px] sm:h-[73px] w-full" aria-hidden="true" />}
+
       <header className={cn(
         "fixed top-0 inset-x-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 transition-all duration-500",
         headerVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
       )}>
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-x-6 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex w-full container items-center justify-between gap-x-6 px-4 py-2.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
             <Image
               src="/hero/hacienda-sophia-logotipo-ecuador.png"
@@ -98,7 +89,7 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
               de hamburguesa de abajo. Antes de esto, los 6 enlaces envolvían
               a 2 líneas en mobile y el spacer fijo de arriba (pensado para
               una sola línea) dejaba el header tapando el contenido. */}
-          <nav aria-label="Principal" className="hidden md:flex items-center gap-x-5 text-sm font-medium">
+          <nav aria-label="Principal" className="hidden md:flex items-center gap-x-5 text-base font-medium">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
