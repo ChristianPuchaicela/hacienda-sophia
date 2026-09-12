@@ -1,68 +1,94 @@
+"use client";
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: funcionales/galeria
 // @spec-anchor: funcionales/redes-sociales
 // @spec-anchor: funcionales/catalogo-genetica
-import Link from "next/link";
+// @spec-anchor: funcionales/catalogo-experiencias
+// @spec-anchor: analytics/ga4-eventos
+import { Footer7 } from "@/components/ui/footer-7";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import { TikTokIcon } from "@/components/icons/tiktok-icon";
-import { SocialLink } from "@/components/social/social-link";
+import { FacebookIcon } from "@/components/icons/facebook-icon";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { trackEvent } from "@/lib/analytics/track";
 import type { Institucional } from "@/lib/cms/types";
 
+/**
+ * Footer del sitio — reemplaza la fila simple anterior por el bloque de 3
+ * columnas de `Footer7` (components/ui/), con datos reales del contenido
+ * institucional en vez de los placeholders de ejemplo del componente
+ * original (logo/descripción "Shadcnblocks.com", secciones
+ * "Product/Company/Resources" a `#`).
+ */
 export function SiteFooter({ institucional }: { institucional: Institucional | null }) {
-  const direccion = institucional?.ubicacion?.direccion;
   const redes = institucional?.redes_sociales;
+  const whatsapp = redes?.whatsapp;
   const year = new Date().getFullYear();
 
+  const socialLinks = [
+    redes?.instagram
+      ? {
+          icon: <InstagramIcon className="size-5" />,
+          href: redes.instagram,
+          label: "Instagram de Hacienda Sophia",
+          onClick: () => trackEvent("social_click", { platform: "instagram" }),
+        }
+      : null,
+    redes?.tiktok
+      ? {
+          icon: <TikTokIcon className="size-5" />,
+          href: redes.tiktok,
+          label: "TikTok de Hacienda Sophia",
+          onClick: () => trackEvent("social_click", { platform: "tiktok" }),
+        }
+      : null,
+    redes?.facebook
+      ? {
+          icon: <FacebookIcon className="size-5" />,
+          href: redes.facebook,
+          label: "Facebook de Hacienda Sophia",
+          onClick: () => trackEvent("social_click", { platform: "facebook" }),
+        }
+      : null,
+  ].filter((link) => link !== null);
+
   return (
-    <footer className="border-t border-border bg-muted/20">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div>
-          <p className="font-medium text-foreground">Hacienda Sophia</p>
-          {direccion ? <p>{direccion}</p> : null}
-        </div>
-
-        <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-x-4 gap-y-1">
-          <Link href="/nosotros" className="hover:text-foreground">
-            Nosotros
-          </Link>
-          <Link href="/genetica" className="hover:text-foreground">
-            Genética
-          </Link>
-          <Link href="/galeria" className="hover:text-foreground">
-            Galería
-          </Link>
-          <Link href="/contacto" className="hover:text-foreground">
-            Contacto
-          </Link>
-        </nav>
-
-        {redes?.instagram || redes?.tiktok ? (
-          <div className="flex items-center gap-3">
-            {redes.instagram ? (
-              <SocialLink
-                href={redes.instagram}
-                platform="instagram"
-                label="Instagram de Hacienda Sophia"
-                className="hover:text-foreground"
-              >
-                <InstagramIcon className="size-5" />
-              </SocialLink>
-            ) : null}
-            {redes.tiktok ? (
-              <SocialLink
-                href={redes.tiktok}
-                platform="tiktok"
-                label="TikTok de Hacienda Sophia"
-                className="hover:text-foreground"
-              >
-                <TikTokIcon className="size-5" />
-              </SocialLink>
-            ) : null}
-          </div>
-        ) : null}
-
-        <p>© {year} Hacienda Sophia. Todos los derechos reservados.</p>
-      </div>
-    </footer>
+    <Footer7
+      logo={{
+        url: "/",
+        src: "/hero/hacienda-sophia-logotipo-ecuador.png",
+        alt: "Hacienda Sophia",
+        title: "Hacienda Sophia",
+      }}
+      description="Genética Brahman, experiencias de agroturismo y eventos."
+      socialLinks={socialLinks}
+      sections={[
+        {
+          title: "Explora",
+          links: [
+            { name: "Inicio", href: "/" },
+            { name: "Nosotros", href: "/nosotros" },
+            { name: "Genética", href: "/genetica" },
+            { name: "Experiencias", href: "/experiencias" },
+            { name: "Galería", href: "/galeria" },
+          ],
+        },
+        {
+          title: "Contacto",
+          links: [
+            { name: "Escríbenos", href: "/contacto" },
+            { name: "Ubicación", href: "/contacto#ubicacion-heading" },
+            // WhatsApp directo — solo si Strapi ya tiene el número
+            // publicado (ver funcionales/redes-sociales), nunca inventado.
+            ...(whatsapp ? [{ name: "WhatsApp directo", href: buildWhatsAppLink(whatsapp.numero, whatsapp.mensaje) }] : []),
+          ],
+        },
+      ]}
+      copyright={`© ${year} Hacienda Sophia. Todos los derechos reservados.`}
+      // Sin páginas legales propias todavía (términos/privacidad) — un
+      // arreglo vacío hace que Footer7 no muestre esa fila, en vez de
+      // enlazar a "#" o inventar una página que no existe.
+      legalLinks={[]}
+    />
   );
 }
