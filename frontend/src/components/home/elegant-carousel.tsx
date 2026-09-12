@@ -54,17 +54,17 @@ export function ElegantCarousel() {
   return (
     <section className="relative h-screen min-h-[600px] w-full flex flex-col items-center justify-center overflow-hidden bg-zinc-950">
       {/* Imagen de fondo */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 bg-black">
         <Image
           // src="/hero/hacienda-sophia-nosotros-ecuador.jpg"
           src="/hero/hacienda-sophia-ejemplo-ecuador.png"
           alt="Hacienda Sophia Background"
           fill
-          className="object-cover opacity-60"
+          className="object-cover"
           priority
         />
         {/* Overlay sutil para asegurar el contraste del texto sin oscurecer demasiado */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
       </div>
 
       {/* Logo / Isotipo en la parte superior izquierda */}

@@ -43,8 +43,26 @@ services:
     environment:
       PORT: 4000
       DATABASE_URL: postgresql://${POSTGRES_USER:-hacienda}:${POSTGRES_PASSWORD:-hacienda_dev_password}@postgres:5432/${POSTGRES_DB:-hacienda_sophia}?schema=backend
+      # Nombre del servicio "cms" en la red interna — funcionales/motor-reservas
+      # lo necesita para leer capacidad/precio de Experiencia/Evento.
+      STRAPI_URL: http://cms:1337
+      # Origen público del frontend, para CORS (pagos/kushki postea el
+      # token de tarjeta directamente desde el navegador) — puerto host
+      # 3100 (ver servicio "frontend" más abajo), no el nombre interno
+      # "frontend", porque el navegador nunca resuelve nombres de la red
+      # de docker-compose.
+      FRONTEND_URL: http://localhost:3100
+      # KUSHKI_*/TRANSFERENCIA_*/SMTP_* no tienen valores reales todavía
+      # (ver backend/.env.example) — sin ellos acá, esos flujos quedan
+      # inactivos dentro de este stack de docker-compose hasta que se
+      # complete un mecanismo de secrets para producción.
     ports:
       - "4000:4000"
+    volumes:
+      # Comprobantes de transferencia (pagos/transferencia-bancaria,
+      # PAG-006) — sin este volumen se pierden en cada recreación del
+      # contenedor, igual que "cms_uploads" para Strapi más abajo.
+      - backend_uploads:/app/uploads
 
   cms:
     build: ./cms
@@ -92,3 +110,4 @@ services:
 volumes:
   pgdata:
   cms_uploads:
+  backend_uploads:

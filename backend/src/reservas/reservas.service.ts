@@ -1,0 +1,252 @@
+// @spec-anchor: funcionales/motor-reservas
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import { CapacidadCms, StrapiService } from '../cms/strapi.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { CrearReservaDto } from './dto/crear-reserva.dto.js';
+import { ConfirmacionEmailService } from './email/confirmacion-email.service.js';
+import { efectosPorDefecto, transicionar } from './reserva.fsm.js';
+import type { EfectosReserva, ReservaContext, ReservaEstado } from './reserva.types.js';
+import type { ReservaModel as Reserva } from '../generated/prisma/models.js';
+
+/** Estados en los que una reserva sigue "ocupando" un cupo de la
+ * capacidad total — todo lo demás (rechazada, cancelada, expirada,
+ * reembolsada, no-show) lo libera. */
+const ESTADOS_QUE_OCUPAN_CUPO: ReservaEstado[] = [
+  'INICIADA',
+  'PENDIENTE_PAGO',
+  'PENDIENTE_VERIFICACION',
+  'CONFIRMADA',
+  'COMPLETADA',
+];
+
+export interface DisponibilidadResultado {
+  disponible: boolean;
+  cuposRestantes: number;
+}
+
+@Injectable()
+export class ReservasService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly strapi: StrapiService,
+    private readonly confirmacionEmail: ConfirmacionEmailService,
+  ) {}
+
+  /**
+   * RF-007 — Verificación de disponibilidad en tiempo real. `fecha` se
+   * compara por igualdad exacta (fecha+hora): no existe todavía un
+   * content type de "horarios/slots" en Strapi — cada experiencia/evento
+   * se reserva para un instante puntual que el cliente elige libremente.
+   */
+  async verificarDisponibilidad(params: {
+    experienciaId?: string;
+    eventoId?: string;
+    fecha: Date;
+    personas: number;
+  }): Promise<DisponibilidadResultado> {
+    const cms = await this.obtenerCmsOFallar(params);
+    return this.calcularDisponibilidad(params, cms);
+  }
+
+  /**
+   * RF-007 — Crea la reserva (INICIADA) y de inmediato aplica la
+   * transición de método de pago (PENDIENTE_PAGO) — el formulario de
+   * reserva es un único submit con el método de pago ya elegido (el
+   * criterio de aceptación "sin método de pago no se permite avanzar" ya
+   * lo garantiza `validarCrearReservaDto`, campo requerido).
+   *
+   * El monto se calcula acá (precio de Strapi × personas), nunca a partir
+   * de lo que mande el cliente.
+   */
+  async crear(dto: CrearReservaDto): Promise<Reserva> {
+    const fecha = new Date(dto.fecha);
+    const cms = await this.obtenerCmsOFallar(dto);
+
+    const disponibilidad = await this.calcularDisponibilidad(
+      { experienciaId: dto.experienciaId, eventoId: dto.eventoId, fecha, personas: dto.personas },
+      cms,
+    );
+    if (!disponibilidad.disponible) {
+      throw new ConflictException(
+        `No hay cupo para esa fecha (quedan ${disponibilidad.cuposRestantes}). Prueba con otra fecha u horario.`,
+      );
+    }
+
+    const reserva = await this.prisma.reserva.create({
+      data: {
+        experienciaId: dto.experienciaId,
+        eventoId: dto.eventoId,
+        fecha,
+        personas: dto.personas,
+        clienteNombre: dto.clienteNombre,
+        clienteEmail: dto.clienteEmail,
+        clienteTelefono: dto.clienteTelefono,
+        montoCentavos: Math.round(cms.precioUsd * 100) * dto.personas,
+      },
+    });
+
+    return this.aplicarTransicion(
+      reserva,
+      dto.metodoPago === 'kushki' ? 'SELECCIONAR_PAGO_KUSHKI' : 'SELECCIONAR_TRANSFERENCIA',
+      { metodoPago: dto.metodoPago === 'kushki' ? 'KUSHKI' : 'TRANSFERENCIA' },
+    );
+  }
+
+  async obtenerPorId(id: string): Promise<Reserva> {
+    return this.obtenerOFallar(id);
+  }
+
+  /** PAG-002 (webhook de Kushki) — aprueba el pago. */
+  async marcarPagoAprobado(id: string, kushkiTicketNumber?: string): Promise<Reserva> {
+    const reserva = await this.obtenerOFallar(id);
+    return this.aplicarTransicion(reserva, 'PAGO_APROBADO', { kushkiTicketNumber });
+  }
+
+  /** PAG-002 (webhook de Kushki) — rechaza el pago. */
+  async marcarPagoRechazado(id: string): Promise<Reserva> {
+    const reserva = await this.obtenerOFallar(id);
+    return this.aplicarTransicion(reserva, 'PAGO_RECHAZADO', {});
+  }
+
+  /** PAG-006 (subida de comprobante) — pasa a PENDIENTE_VERIFICACION. */
+  async marcarComprobanteSubido(id: string, comprobanteArchivo: string): Promise<Reserva> {
+    const reserva = await this.obtenerOFallar(id);
+    return this.aplicarTransicion(reserva, 'COMPROBANTE_SUBIDO', { comprobanteArchivo });
+  }
+
+  /** PAG-007 — acción manual del Gestor de Reservas. */
+  async verificarComprobante(id: string, aprobado: boolean): Promise<Reserva> {
+    const reserva = await this.obtenerOFallar(id);
+    return this.aplicarTransicion(
+      reserva,
+      aprobado ? 'COMPROBANTE_VERIFICADO' : 'COMPROBANTE_RECHAZADO',
+      {},
+    );
+  }
+
+  /**
+   * PAG-008 / fsm-reserva — vence reservas sin acción a tiempo. La
+   * "24 horas hábiles" de PAG-008 se simplifica acá a 24 horas de reloj
+   * corrido (no hay calendario de días/horas hábiles implementado
+   * todavía) — dejar constancia si se ajusta más adelante.
+   */
+  @Cron(CronExpression.EVERY_HOUR)
+  async expirarReservasVencidas(): Promise<void> {
+    const ahora = Date.now();
+    const limitePendientePago = new Date(ahora - 48 * 60 * 60 * 1000);
+    const limitePendienteVerificacion = new Date(ahora - 24 * 60 * 60 * 1000);
+
+    const vencidas = await this.prisma.reserva.findMany({
+      where: {
+        OR: [
+          { estado: 'PENDIENTE_PAGO', createdAt: { lt: limitePendientePago } },
+          { estado: 'PENDIENTE_VERIFICACION', createdAt: { lt: limitePendienteVerificacion } },
+        ],
+      },
+    });
+
+    for (const reserva of vencidas) {
+      await this.aplicarTransicion(reserva, 'TIEMPO_EXPIRADO', {});
+    }
+  }
+
+  private async obtenerCmsOFallar(params: {
+    experienciaId?: string;
+    eventoId?: string;
+  }): Promise<CapacidadCms> {
+    const cms = params.experienciaId
+      ? await this.strapi.getCapacidadExperiencia(params.experienciaId)
+      : await this.strapi.getCapacidadEvento(params.eventoId!);
+    if (!cms) {
+      throw new NotFoundException('Experiencia/Evento no encontrado en el CMS');
+    }
+    return cms;
+  }
+
+  private async calcularDisponibilidad(
+    params: { experienciaId?: string; eventoId?: string; fecha: Date; personas: number },
+    cms: CapacidadCms,
+  ): Promise<DisponibilidadResultado> {
+    if (!cms.disponible) {
+      return { disponible: false, cuposRestantes: 0 };
+    }
+
+    const { _sum } = await this.prisma.reserva.aggregate({
+      _sum: { personas: true },
+      where: {
+        ...(params.experienciaId
+          ? { experienciaId: params.experienciaId }
+          : { eventoId: params.eventoId }),
+        fecha: params.fecha,
+        estado: { in: ESTADOS_QUE_OCUPAN_CUPO },
+      },
+    });
+
+    const cuposRestantes = cms.capacidad - (_sum.personas ?? 0);
+    return {
+      disponible: cuposRestantes >= params.personas,
+      cuposRestantes: Math.max(cuposRestantes, 0),
+    };
+  }
+
+  private async obtenerOFallar(id: string): Promise<Reserva> {
+    const reserva = await this.prisma.reserva.findUnique({ where: { id } });
+    if (!reserva) throw new NotFoundException(`Reserva ${id} no encontrada`);
+    return reserva;
+  }
+
+  /** Aplica la transición de la FSM y persiste el resultado en una sola
+   * operación — ningún otro lugar del código debe mutar `estado` a mano
+   * (criterio de aceptación de pagos/fsm-reserva). */
+  private async aplicarTransicion(
+    reserva: Reserva,
+    evento: Parameters<typeof transicionar>[1],
+    datosAdicionales: Partial<
+      Pick<Reserva, 'metodoPago' | 'kushkiTicketNumber' | 'comprobanteArchivo'>
+    >,
+  ): Promise<Reserva> {
+    const reservaConDatos = { ...reserva, ...datosAdicionales };
+    const nuevoEstado = transicionar(
+      reserva.estado,
+      evento,
+      this.construirContexto(reservaConDatos),
+      this.construirEfectos(reservaConDatos),
+    );
+
+    return this.prisma.reserva.update({
+      where: { id: reserva.id },
+      data: { estado: nuevoEstado, ...datosAdicionales },
+    });
+  }
+
+  private construirContexto(reserva: Reserva): ReservaContext {
+    return {
+      metodoPago: reserva.metodoPago ? (reserva.metodoPago.toLowerCase() as 'kushki' | 'transferencia') : null,
+      horasHastaExperiencia: (reserva.fecha.getTime() - Date.now()) / (60 * 60 * 1000),
+      asistenciaRegistrada: reserva.asistenciaRegistrada ?? undefined,
+    };
+  }
+
+  private construirEfectos(reserva: Reserva): EfectosReserva {
+    return {
+      ...efectosPorDefecto,
+      enviarConfirmacion: () =>
+        this.confirmacionEmail.enviarConfirmacion({
+          id: reserva.id,
+          clienteNombre: reserva.clienteNombre,
+          clienteEmail: reserva.clienteEmail,
+          fecha: reserva.fecha,
+          personas: reserva.personas,
+          montoCentavos: reserva.montoCentavos,
+        }),
+      notificarClienteRechazo: () =>
+        this.confirmacionEmail.notificarRechazo(
+          reserva,
+          'El comprobante de transferencia fue rechazado por el equipo de reservas.',
+        ),
+      notificarGestorReservas: () =>
+        this.confirmacionEmail.notificarGestorNuevoComprobante(reserva.id),
+    };
+  }
+}

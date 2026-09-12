@@ -3,3 +3,6 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# Comprobantes de transferencia subidos localmente (pagos/transferencia-bancaria)
+/uploads/

@@ -19,3 +19,70 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// @spec-anchor: funcionales/motor-reservas
+// @spec-anchor: pagos/fsm-reserva
+//
+// Estados y eventos calcan exactamente specs/04-pagos-y-reservas/fsm-reserva.md
+// — reserva.fsm.ts (pagos/fsm-reserva) es quien decide las transiciones entre
+// estos valores; este modelo solo persiste el estado actual.
+enum ReservaEstado {
+  INICIADA
+  PENDIENTE_PAGO
+  PENDIENTE_VERIFICACION
+  CONFIRMADA
+  RECHAZADA
+  CANCELADA_CLIENTE
+  CANCELADA_HACIENDA
+  REEMBOLSO_PENDIENTE
+  REEMBOLSADA
+  COMPLETADA
+  EXPIRADA
+  NO_SHOW
+}
+
+enum MetodoPago {
+  KUSHKI
+  TRANSFERENCIA
+}
+
+/// Reserva de una Experiencia o Evento (RF-007/RF-008). `experienciaId`/
+/// `eventoId` guardan el `documentId` (string) del content type en
+/// Strapi — **no** el `id` numérico: Strapi v5 (Document Service) solo
+/// resuelve `GET /api/<tipo>/:id` por `documentId`; el `id` numérico
+/// devuelve 404 en esa ruta (confirmado en vivo contra un Strapi real al
+/// implementar este spec). Son strings sueltos, no relaciones de Prisma,
+/// porque viven en el esquema "strapi" de otra base/servicio (ver la nota
+/// de cms/content-types sobre por qué Reserva no se modela también ahí).
+/// Exactamente uno de los dos debe estar presente; eso se valida en
+/// ReservasService, no a nivel de base de datos (Prisma no soporta CHECK
+/// constraints declarativos).
+model Reserva {
+  id                 String        @id @default(cuid())
+  experienciaId      String?
+  eventoId           String?
+  fecha              DateTime
+  personas           Int
+  clienteNombre      String
+  clienteEmail       String
+  clienteTelefono    String?
+  estado             ReservaEstado @default(INICIADA)
+  metodoPago         MetodoPago?
+  /// Monto en centavos de USD (evita errores de punto flotante — mismo
+  /// patrón que CreateChargeDto de pagos/kushki).
+  montoCentavos      Int
+  /// Nombre del archivo guardado por TransferenciaController al subir el
+  /// comprobante (PAG-006) — la carpeta real vive fuera de git.
+  comprobanteArchivo String?
+  /// `ticketNumber` que devuelve Kushki al aprobar el cargo (PAG-002).
+  kushkiTicketNumber String?
+  /// Null hasta que el staff la registre manualmente; alimenta las
+  /// guardias de CLIENTE_NO_SHOW / FECHA_EXPERIENCIA_ALCANZADA.
+  asistenciaRegistrada Boolean?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([experienciaId, fecha])
+  @@index([eventoId, fecha])
+  @@index([estado])
+}

@@ -2,7 +2,7 @@
 id: N/A
 anchor: pagos/fsm-reserva
 title: Máquina de Estados Finitos (FSM) de la Reserva
-status: draft
+status: en-progreso
 domain: pagos
 depends_on: [SP-005, pagos/kushki, pagos/transferencia-bancaria, pagos/cancelacion-y-reembolsos]
 code_paths: ["backend/src/reservas/reserva.fsm.ts", "backend/src/reservas/reserva.types.ts"]
@@ -98,3 +98,36 @@ function transicionar(estado: ReservaEstado, evento: ReservaEvento, ctx: Reserva
 
 - Toda transición no listada en la tabla lanza un error explícito (`transicionar` nunca falla en silencio).
 - El archivo `reserva.fsm.ts` es el **único** lugar del código donde se decide a qué estado pasa una reserva — ningún controlador o servicio muta `estado` directamente.
+
+## Nota de implementación
+
+- `transicionar` quedó implementado como módulo puro (sin NestJS ni
+  persistencia), tal como lo esqueleta este spec — recibe estado+evento+
+  contexto y devuelve el siguiente estado.
+- Los efectos secundarios (`enviarConfirmacion`, `liberarCupo`, etc.) se
+  inyectan como un objeto `EfectosReserva` opcional (por defecto, stubs
+  que solo loguean) — permite testear la FSM en aislamiento y que un
+  servicio real inyecte las implementaciones reales sin tocar este archivo.
+- **Actualización — `funcionales/motor-reservas`:** ya implementado.
+  `ReservasService` es quien invoca `transicionar`, lee/guarda el
+  `estado` real de cada `Reserva` (Postgres vía Prisma) y le inyecta
+  efectos reales (`ConfirmacionEmailService` para `enviarConfirmacion`/
+  `notificarClienteRechazo`, notificación al Gestor de Reservas para
+  `notificarGestorReservas`) — el resto de los efectos (reembolsos,
+  datos bancarios) siguen en los stubs por defecto porque
+  `pagos/cancelacion-y-reembolsos` y el resto de `pagos/transferencia-bancaria`
+  todavía no tienen esa lógica de negocio implementada. `efecto` ahora
+  también acepta `Promise<void>` (el envío de email es async);
+  `transicionar` no la espera, solo loguea si rechaza.
+- **Ambigüedad resuelta al implementar:** la tabla tiene dos filas para
+  `CONFIRMADA + CLIENTE_CANCELA` (≥24h → `REEMBOLSO_PENDIENTE`, <24h →
+  `CANCELADA_CLIENTE`) pero el tipo `Transicion` del esqueleto de
+  referencia solo admite un destino por `(estado, evento)`. Se extendió
+  para aceptar también un arreglo de transiciones evaluado en orden (gana
+  la primera cuya guardia se cumpla, o la última sin guardia como
+  fallback) — ver `reserva.fsm.ts`.
+- **Gap detectado, no resuelto:** `CANCELADA_HACIENDA` está en la lista de
+  estados finales pero ninguna fila de la tabla lo produce (`HACIENDA_CANCELA`
+  siempre va a `REEMBOLSO_PENDIENTE`). El tipo lo conserva; falta que el
+  spec defina cuándo se llega a `CANCELADA_HACIENDA` directamente (¿una
+  cancelación de Hacienda sobre una reserva sin pago que reembolsar?).

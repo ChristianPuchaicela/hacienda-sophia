@@ -28,3 +28,18 @@ El Backend API maneja todo lo transaccional (reservas, pagos, la FSM) que no viv
 
 - Ningún módulo de negocio (reservas, pagos) vive dentro del proyecto Next.js — todo pasa por el Backend API vía HTTP/REST.
 - El esquema `backend` de Prisma no referencia tablas del esquema `strapi` directamente (comunicación solo vía API, nunca vía SQL cruzado).
+
+## Nota técnica
+
+**Bug real encontrado y corregido al implementar `funcionales/motor-reservas`**
+(el primer spec en usar un modelo de Prisma de verdad — antes de eso,
+`PrismaModule` conectaba pero nada consultaba ninguna tabla): el
+`?schema=backend` de `DATABASE_URL` es una convención del motor de
+consultas clásico de Prisma. El adaptador `@prisma/adapter-pg` (que este
+proyecto usa porque el generador `prisma-client` de Prisma 7 ya no trae
+motor embebido — ver `prisma.service.ts`) le pasa la connection string
+tal cual a `pg.Pool`, que no la interpreta — todas las consultas caían en
+el esquema `public` (sin tablas) en vez de `backend`. Se corrigió pasando
+`schema` como segunda opción del constructor de `PrismaPg`, parseada de
+la URL. Cualquier proyecto que adopte este mismo patrón (Prisma 7 +
+`@prisma/adapter-pg` + esquema no-`public`) debe tenerlo presente.

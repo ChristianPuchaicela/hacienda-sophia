@@ -2,7 +2,7 @@
 id: PAG-005, PAG-006, PAG-007, PAG-008
 anchor: pagos/transferencia-bancaria
 title: Transferencia bancaria con comprobante
-status: draft
+status: en-progreso
 domain: pagos
 depends_on: [SP-007]
 code_paths: ["backend/src/payments/transferencia/"]
@@ -23,3 +23,34 @@ test_paths: ["backend/src/payments/transferencia/transferencia.service.spec.ts"]
 
 - Si el archivo excede el tamaño o formato permitido, se rechaza con un mensaje claro antes de intentar subirlo (validación en el cliente).
 - Comprobantes almacenados con acceso restringido (solo roles Gestor de Reservas y Super Admin).
+
+## Nota de implementación
+
+- **PAG-005 (datos bancarios):** el cliente todavía no entregó los datos
+  reales de su cuenta bancaria. `backend/src/payments/transferencia/transferencia.config.ts`
+  usa placeholders explícitos (`"PENDIENTE"`) vía variables de entorno —
+  ver `backend/.env.example` — nunca un banco/cuenta inventado que pudiera
+  confundirse con datos reales. La referencia (`HS-<reservaId>`) es
+  determinística a partir del id de la reserva, sin necesitar contador propio.
+- **PAG-006 (comprobante):** implementado con `multer` (`diskStorage`),
+  guardando en `backend/uploads/comprobantes/` (fuera de git). El tipo se
+  filtra *antes* de escribir a disco (`fileFilter`); el tamaño se valida
+  después (no se puede saber `file.size` hasta terminar de recibir el
+  archivo) y, si excede 5MB, se borra el archivo ya escrito — verificado
+  en vivo con curl que ni un tipo inválido ni un archivo sobre el límite
+  quedan huérfanos en disco.
+- **Gap conocido (criterio "acceso restringido"):** el backend no tiene
+  autenticación/RBAC implementado todavía — no existe ningún spec de auth
+  en `specs/`. Este criterio de aceptación no se puede cumplir hasta que
+  exista un spec de autenticación/roles; por ahora el endpoint de subida
+  no tiene ningún control de acceso.
+- **Actualización — `funcionales/motor-reservas`:** PAG-007/PAG-008 ya
+  están conectados. `POST /payments/transferencia/comprobante` dispara
+  `COMPROBANTE_SUBIDO` sobre la Reserva real vía `ReservasService`
+  (`PENDIENTE_PAGO` → `PENDIENTE_VERIFICACION`, notifica al Gestor); un
+  nuevo endpoint `POST /reservas/:id/verificar-comprobante` dispara
+  `COMPROBANTE_VERIFICADO`/`COMPROBANTE_RECHAZADO`. El cron de PAG-008
+  usa 24h de reloj corrido, no "horas hábiles" (sin calendario de días
+  hábiles implementado) — ver nota en `funcionales/motor-reservas`.
+  Verificado en vivo (subir comprobante → verificar → `CONFIRMADA` →
+  email real de confirmación).

@@ -47,15 +47,19 @@ export default async function NosotrosPage() {
           <VisionMision vision={institucional?.vision} mision={institucional?.mision} />
         </section>
 
-        {/* 3. Valores corporativos (Fondo oscuro o grid) */}
-        <section aria-labelledby="valores-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 px-4 sm:px-6">
-          <div className="mx-auto max-w-7xl space-y-12">
-            <div className="space-y-4">
-              <h2 id="valores-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
+        {/* 3. Valores corporativos (Fondo Claro) */}
+        <section aria-labelledby="valores-heading" className="w-full bg-zinc-50/50 py-24 sm:py-32 px-4 sm:px-6 relative overflow-hidden border-y border-border/50">
+          <div className="mx-auto max-w-7xl space-y-16 relative z-10">
+            <div className="flex flex-col items-center text-center space-y-6 max-w-2xl mx-auto">
+              <h2 id="valores-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary">
                 Valores corporativos
               </h2>
               <div className="h-1 w-20 bg-primary rounded-full"></div>
+              <p className="text-xl text-muted-foreground font-light">
+                Los principios inquebrantables que guían cada uno de nuestros pasos en Hacienda Sophia.
+              </p>
             </div>
+            
             <ValoresGrid valores={institucional?.valores} />
           </div>
         </section>
@@ -86,7 +90,7 @@ export default async function NosotrosPage() {
 
         {/* 6. Certificaciones */}
         {certificaciones.length > 0 && (
-          <section aria-labelledby="certificaciones-heading" className="w-full bg-zinc-950 text-white py-24 px-4 sm:px-6">
+          <section aria-labelledby="certificaciones-heading" className="w-full bg-zinc-50/50 border-t border-border/50 py-24 px-4 sm:px-6">
             <div className="mx-auto max-w-7xl space-y-12 text-center">
               <div className="space-y-4">
                 <h2 id="certificaciones-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">

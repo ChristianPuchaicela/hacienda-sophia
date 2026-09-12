@@ -18,7 +18,7 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
         return (
           <li
             key={testimonio.id}
-            className="break-inside-avoid flex flex-col rounded-3xl border border-zinc-800 p-8 shadow-xl transition-transform hover:-translate-y-1 duration-500"
+            className="break-inside-avoid flex flex-col rounded-3xl bg-background border border-border/50 p-8 shadow-xl transition-transform hover:-translate-y-1 duration-500"
           >
             <div className="flex text-yellow-500 mb-6 gap-1">
               {stars.map((filled, index) => (
@@ -29,13 +29,13 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
               ))}
             </div>
 
-            <blockquote className="mb-8 text-lg font-light leading-relaxed text-zinc-800">
+            <blockquote className="mb-8 text-lg font-light leading-relaxed text-foreground/90">
               &ldquo;{testimonio.texto}&rdquo;
             </blockquote>
 
-            <div className="flex items-center gap-4 mt-auto pt-4 border-t border-zinc-800/50">
+            <div className="flex items-center gap-4 mt-auto pt-4 border-t border-border/50">
               {testimonio.foto ? (
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-zinc-800">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-background shadow-sm">
                   <Image
                     src={testimonio.foto.url}
                     alt={testimonio.nombre_cliente}
@@ -45,13 +45,13 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
                   />
                 </div>
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-zinc-800 font-serif text-xl">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-serif text-xl">
                   {testimonio.nombre_cliente.charAt(0).toUpperCase()}
                 </div>
               )}
               <div>
-                <h3 className="font-semibold text-zinc-800">{testimonio.nombre_cliente}</h3>
-                <p className="text-sm text-zinc-500 uppercase tracking-widest mt-0.5">Visitante</p>
+                <h3 className="font-semibold text-foreground">{testimonio.nombre_cliente}</h3>
+                <p className="text-sm text-muted-foreground uppercase tracking-widest mt-0.5">Visitante</p>
               </div>
             </div>
           </li>

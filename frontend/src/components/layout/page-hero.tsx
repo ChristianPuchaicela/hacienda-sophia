@@ -23,11 +23,11 @@ export function PageHero({
           alt={title}
           fill
           sizes="100vw"
-          className="object-cover opacity-60"
+          className="object-cover"
           priority
         />
         {/* Overlay sutil para asegurar el contraste del texto sin oscurecer demasiado */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
       </div>
 
       {/* Logo / Isotipo en la parte superior izquierda */}

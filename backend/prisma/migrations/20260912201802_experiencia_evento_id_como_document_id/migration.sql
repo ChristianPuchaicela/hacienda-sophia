@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Reserva" ALTER COLUMN "experienciaId" SET DATA TYPE TEXT,
+ALTER COLUMN "eventoId" SET DATA TYPE TEXT;

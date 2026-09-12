@@ -4,6 +4,8 @@
 // @spec-anchor: diseno/sistema-tipografico
 import { getInstitucional } from "@/lib/cms/institucional";
 import { ElegantCarousel } from "@/components/home/elegant-carousel";
+import { ArrowRight, MapPin } from "lucide-react";
+import Link from "next/link";
 import { HistoriaPreview } from "@/components/home/historia-preview";
 import { TestimoniosGrid } from "@/components/home/testimonios-grid";
 import { getTestimonios } from "@/lib/cms/testimonio";
@@ -38,18 +40,41 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 4. Ubicación (Inmersivo) */}
-        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6 space-y-12">
-          <div className="flex flex-col items-center text-center space-y-4">
-            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
-              Encuéntranos
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl">
-              Descubre dónde nace la mejor genética y dónde vivirás experiencias inolvidables.
-            </p>
-          </div>
-          <div className="w-full max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl border border-border/50">
-            <UbicacionMapa ubicacion={institucional?.ubicacion} />
+        {/* 4. Ubicación (Diseño Editorial 2 Columnas) */}
+        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            
+            {/* Columna Izquierda: Textos */}
+            <div className="space-y-8 lg:pr-8 order-2 lg:order-1">
+              <div className="space-y-6">
+                <h2 id="ubicacion-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary leading-tight">
+                  Encuéntranos
+                </h2>
+                <div className="h-1 w-20 bg-primary rounded-full"></div>
+              </div>
+              
+              <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
+                {institucional?.ubicacion?.direccion || "Descubre dónde nace la mejor genética y dónde vivirás experiencias inolvidables."}
+              </p>
+
+              <div className="pt-4">
+                <Link 
+                  href="/contacto" 
+                  className="group inline-flex items-center gap-3 text-lg font-medium text-foreground hover:text-primary transition-colors"
+                >
+                  Planifica tu visita 
+                  <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Columna Derecha: Mapa */}
+            <div className="relative h-[300px] sm:h-[400px] lg:h-[500px] w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50 group order-1 lg:order-2">
+              <div className="w-full h-full [&>div]:h-full [&>div>p]:hidden [&_.aspect-video]:aspect-auto [&_.aspect-video]:h-full [&_.rounded-lg]:rounded-none [&_.border]:border-none [&_iframe]:h-full [&_iframe]:min-h-full">
+                <UbicacionMapa ubicacion={institucional?.ubicacion} />
+              </div>
+            </div>
+
           </div>
         </section>
 
@@ -67,12 +92,12 @@ export default async function Home() {
               </div>
 
               <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
-                Genética, pasión y excelencia en el corazón de Ecuador. Descubre por qué nuestros ejemplares Brahman son referentes a nivel nacional e internacional.
+                Genética, pasión y excelencia en el corazón de Ecuador. Descubre por qué nuestros ejemplares Brahman son referentes a nivel nacional.
               </p>
             </div>
 
             {/* Columna Derecha: Video */}
-            <div className="relative h-[400px] sm:h-[500px] lg:h-[650px] w-full rounded-3xl overflow-hidden group order-1 lg:order-2">
+            <div className="relative h-[300px] sm:h-[400px] lg:h-[500px] w-full rounded-3xl overflow-hidden group order-1 lg:order-2">
               <video
                 src="/home/hacienda-sophia-brahman-rojo-ecuador.mp4"
                 autoPlay
@@ -81,7 +106,6 @@ export default async function Home() {
                 playsInline
                 className="w-full h-full object-contain scale-100 group-hover:scale-[1.02] transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-black/5 pointer-events-none"></div>
             </div>
 
           </div>
