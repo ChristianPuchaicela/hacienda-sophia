@@ -22,54 +22,51 @@ export default async function NosotrosPage() {
 
   return (
     <div className="w-full">
-      <PageHero 
+      <PageHero
         title="Nosotros"
         subtitle="La historia, la visión y los valores detrás de Hacienda Sophia."
       />
-      
+
       <div className="mx-auto w-full container space-y-16 px-4 py-12 sm:px-6 sm:py-16">
         <section aria-labelledby="historia-heading" className="space-y-4">
-        <h2 id="historia-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Nuestra historia
-        </h2>
-        <HistoriaSection historia={institucional?.historia} />
-      </section>
+          <h2 id="historia-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Nuestra historia
+          </h2>
+          <HistoriaSection historia={institucional?.historia} />
+        </section>
 
-      <section aria-labelledby="vision-mision-heading" className="space-y-4">
-        <h2 id="vision-mision-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Visión y misión
-        </h2>
-        <VisionMision vision={institucional?.vision} mision={institucional?.mision} />
-      </section>
+        <section aria-labelledby="vision-mision-heading" className="space-y-4">
+          <VisionMision vision={institucional?.vision} mision={institucional?.mision} />
+        </section>
 
-      <section aria-labelledby="valores-heading" className="space-y-4">
-        <h2 id="valores-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Valores corporativos
-        </h2>
-        <ValoresGrid valores={institucional?.valores} />
-      </section>
+        <section aria-labelledby="valores-heading" className="space-y-4">
+          <h2 id="valores-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Valores corporativos
+          </h2>
+          <ValoresGrid valores={institucional?.valores} />
+        </section>
 
-      <section aria-labelledby="hitos-heading" className="space-y-4">
-        <h2 id="hitos-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Trayectoria
-        </h2>
-        <HitosTimeline hitos={institucional?.hitos} />
-      </section>
+        <section aria-labelledby="hitos-heading" className="space-y-4">
+          <h2 id="hitos-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Trayectoria
+          </h2>
+          <HitosTimeline hitos={institucional?.hitos} />
+        </section>
 
-      <section aria-labelledby="ubicacion-heading" className="space-y-4">
-        <h2 id="ubicacion-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Ubicación
-        </h2>
-        <UbicacionMapa ubicacion={institucional?.ubicacion} />
-      </section>
+        <section aria-labelledby="ubicacion-heading" className="space-y-4">
+          <h2 id="ubicacion-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Ubicación
+          </h2>
+          <UbicacionMapa ubicacion={institucional?.ubicacion} />
+        </section>
 
-      <section aria-labelledby="certificaciones-heading" className="space-y-4">
-        <h2 id="certificaciones-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Certificaciones y Sellos
-        </h2>
-        <CertificacionesGrid certificaciones={certificaciones} />
-      </section>
-    </div>
+        <section aria-labelledby="certificaciones-heading" className="space-y-4">
+          <h2 id="certificaciones-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Certificaciones y Sellos
+          </h2>
+          <CertificacionesGrid certificaciones={certificaciones} />
+        </section>
+      </div>
     </div>
   );
 }
