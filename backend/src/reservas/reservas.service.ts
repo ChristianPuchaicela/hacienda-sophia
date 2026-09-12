@@ -126,16 +126,23 @@ export class ReservasService {
   }
 
   /**
-   * PAG-008 / fsm-reserva — vence reservas sin acción a tiempo. La
-   * "24 horas hábiles" de PAG-008 se simplifica acá a 24 horas de reloj
-   * corrido (no hay calendario de días/horas hábiles implementado
-   * todavía) — dejar constancia si se ajusta más adelante.
+   * PAG-008 / fsm-reserva — vence reservas sin acción a tiempo. El plazo
+   * de `PENDIENTE_VERIFICACION` sale de `PoliticaCancelacion.plazos_horas`
+   * en Strapi (`verificacion_sla_horas_habiles`, criterio de aceptación:
+   * no hardcodear estos valores) y se trata como horas de reloj corrido,
+   * no horas hábiles — no hay calendario de días/horas hábiles
+   * implementado todavía. El plazo de `PENDIENTE_PAGO` (48h) no está en
+   * ningún campo del CMS — es una constante fija del spec, no de
+   * negocio — así que se mantiene hardcodeado.
    */
   @Cron(CronExpression.EVERY_HOUR)
   async expirarReservasVencidas(): Promise<void> {
+    const politica = await this.strapi.getPoliticaCancelacion();
+    const slaVerificacionHoras = politica?.verificacionSlaHorasHabiles ?? 24;
+
     const ahora = Date.now();
     const limitePendientePago = new Date(ahora - 48 * 60 * 60 * 1000);
-    const limitePendienteVerificacion = new Date(ahora - 24 * 60 * 60 * 1000);
+    const limitePendienteVerificacion = new Date(ahora - slaVerificacionHoras * 60 * 60 * 1000);
 
     const vencidas = await this.prisma.reserva.findMany({
       where: {
@@ -196,21 +203,37 @@ export class ReservasService {
     return reserva;
   }
 
-  /** Aplica la transición de la FSM y persiste el resultado en una sola
+  /**
+   * Aplica la transición de la FSM y persiste el resultado en una sola
    * operación — ningún otro lugar del código debe mutar `estado` a mano
-   * (criterio de aceptación de pagos/fsm-reserva). */
-  private async aplicarTransicion(
+   * (criterio de aceptación de pagos/fsm-reserva). Pública porque
+   * `CancelacionService` (pagos/cancelacion-y-reembolsos) también la usa
+   * — evita reimplementar la construcción de contexto/efectos ahí.
+   *
+   * @param ctxOverrides - Para datos que no vienen de la propia Reserva,
+   *   como el umbral de reembolso parcial (viene de Strapi, lo resuelve
+   *   quien llame — ver `CancelacionService`).
+   */
+  async aplicarTransicion(
     reserva: Reserva,
     evento: Parameters<typeof transicionar>[1],
     datosAdicionales: Partial<
-      Pick<Reserva, 'metodoPago' | 'kushkiTicketNumber' | 'comprobanteArchivo'>
+      Pick<
+        Reserva,
+        | 'metodoPago'
+        | 'kushkiTicketNumber'
+        | 'comprobanteArchivo'
+        | 'motivoCancelacion'
+        | 'porcentajeReembolso'
+      >
     >,
+    ctxOverrides: Partial<ReservaContext> = {},
   ): Promise<Reserva> {
     const reservaConDatos = { ...reserva, ...datosAdicionales };
     const nuevoEstado = transicionar(
       reserva.estado,
       evento,
-      this.construirContexto(reservaConDatos),
+      { ...this.construirContexto(reservaConDatos), ...ctxOverrides },
       this.construirEfectos(reservaConDatos),
     );
 

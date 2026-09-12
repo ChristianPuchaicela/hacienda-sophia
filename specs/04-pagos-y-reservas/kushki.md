@@ -57,6 +57,12 @@ implementar y probar PAG-001..004 de punta a punta sin bloquear el proyecto.
   manda en el webhook (no encontré esa confirmación en su documentación);
   probar con un webhook real de sandbox y ajustar el parseo de
   `metadata.reservaId`/`event` en `kushki.controller.ts` si hace falta.
+- **Actualización — `pagos/cancelacion-y-reembolsos` (POL-006):**
+  `KushkiService.refund(ticketNumber, amountCentsParcial?)` — verificado
+  contra la documentación oficial: `DELETE /v1/refund/{ticketNumber}`,
+  header `Private-Merchant-Id`, `amount` en el body solo para reembolsos
+  parciales (sin body = reembolso total). Kushki solo permite **un**
+  reembolso parcial por transacción en Ecuador.
 
 ## Descripción
 

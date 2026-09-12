@@ -50,7 +50,7 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | CMS-001..003 | `cms/content-types` | `03-cms/content-types.md` | `cms/src/api/` | implementado |
 | PAG-001..004 | `pagos/kushki` | `04-pagos-y-reservas/kushki.md` | `backend/src/payments/kushki/`, `frontend/src/components/pagos/` | en-progreso |
 | PAG-005..008 | `pagos/transferencia-bancaria` | `04-pagos-y-reservas/transferencia-bancaria.md` | `backend/src/payments/transferencia/` | en-progreso |
-| POL-001..007 | `pagos/cancelacion-y-reembolsos` | `04-pagos-y-reservas/cancelacion-y-reembolsos.md` | `backend/src/reservas/cancelacion.service.ts` | draft |
+| POL-001..007 | `pagos/cancelacion-y-reembolsos` | `04-pagos-y-reservas/cancelacion-y-reembolsos.md` | `backend/src/reservas/cancelacion.service.ts` | en-progreso |
 | FSM | `pagos/fsm-reserva` | `04-pagos-y-reservas/fsm-reserva.md` | `backend/src/reservas/reserva.fsm.ts` | en-progreso |
 | ANL-001..003 | `analytics/ga4-eventos` | `05-analytics/ga4-eventos.md` | `frontend/src/lib/analytics/` | implementado |
 | NFR | `no-funcionales/rendimiento-seo-seguridad` | `06-no-funcionales/rendimiento-seo-seguridad.md` | `frontend/next.config.ts` (transversal) | en-progreso |

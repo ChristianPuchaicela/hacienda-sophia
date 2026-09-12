@@ -49,6 +49,24 @@ export class StrapiService {
     };
   }
 
+  /**
+   * pagos/cancelacion-y-reembolsos (POL-001..003, PAG-008) — plazos
+   * configurables por el Gestor de Reservas vía Strapi (single type
+   * `PoliticaCancelacion`, componente `plazos_horas`), nunca hardcodeados
+   * en el Backend (criterio de aceptación del spec).
+   */
+  async getPoliticaCancelacion(): Promise<PoliticaCancelacionCms | null> {
+    const data = await this.fetchOne('/api/politica-cancelacion?populate=plazos_horas');
+    const plazos = data?.plazos_horas as Record<string, unknown> | undefined;
+    if (!plazos) return null;
+    return {
+      reembolsoCompletoHoras: plazos.reembolso_completo_horas as number,
+      reembolsoParcialHoras: plazos.reembolso_parcial_horas as number,
+      reembolsoParcialPorcentaje: plazos.reembolso_parcial_porcentaje as number,
+      verificacionSlaHorasHabiles: plazos.verificacion_sla_horas_habiles as number,
+    };
+  }
+
   private async fetchOne(path: string): Promise<Record<string, unknown> | null> {
     try {
       const res = await fetch(`${this.baseUrl}${path}`, {
@@ -71,4 +89,11 @@ export interface CapacidadCms {
   capacidad: number;
   disponible: boolean;
   precioUsd: number;
+}
+
+export interface PoliticaCancelacionCms {
+  reembolsoCompletoHoras: number;
+  reembolsoParcialHoras: number;
+  reembolsoParcialPorcentaje: number;
+  verificacionSlaHorasHabiles: number;
 }

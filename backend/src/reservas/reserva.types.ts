@@ -57,6 +57,16 @@ export interface ReservaContext {
   horasHastaExperiencia: number;
   /** Solo relevante para CLIENTE_NO_SHOW / FECHA_EXPERIENCIA_ALCANZADA. */
   asistenciaRegistrada?: boolean;
+  /**
+   * pagos/cancelacion-y-reembolsos (POL-002) — a partir de cuántas horas
+   * de anticipación una cancelación todavía da algún reembolso (por
+   * debajo, POL-003: sin reembolso). Viene de
+   * `PoliticaCancelacion.plazos_horas.reembolso_parcial_horas` en Strapi
+   * — el criterio de aceptación exige leerlo en tiempo de ejecución, no
+   * hardcodearlo. Por defecto 24 (mismo valor que trae Strapi) para no
+   * romper llamadas existentes que no lo pasan.
+   */
+  umbralReembolsoParcialHoras?: number;
 }
 
 /**

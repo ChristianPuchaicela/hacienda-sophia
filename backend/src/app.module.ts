@@ -8,6 +8,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { KushkiModule } from './payments/kushki/kushki.module.js';
 import { TransferenciaModule } from './payments/transferencia/transferencia.module.js';
 import { ReservasModule } from './reservas/reservas.module.js';
+import { CancelacionModule } from './reservas/cancelacion.module.js';
 
 @Module({
   imports: [
@@ -29,6 +30,8 @@ import { ReservasModule } from './reservas/reservas.module.js';
     // Reserva real que pagos/kushki y pagos/transferencia-bancaria
     // actualizan a través de pagos/fsm-reserva.
     ReservasModule,
+    // Cancelaciones y reembolsos (pagos/cancelacion-y-reembolsos).
+    CancelacionModule,
   ],
   controllers: [AppController],
   providers: [AppService],

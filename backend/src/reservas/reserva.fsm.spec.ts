@@ -122,6 +122,23 @@ describe("reserva.fsm — transiciones válidas de la tabla del spec", () => {
     expect(efectos.calcularReembolsoParcial).not.toHaveBeenCalled();
   });
 
+  it("POL-002: el umbral de reembolso parcial es configurable (no hardcodeado a 24)", () => {
+    // Con un umbral de 48h (vendría de PoliticaCancelacion en Strapi),
+    // 30h ya no alcanza para reembolso.
+    const c = ctx({ horasHastaExperiencia: 30, umbralReembolsoParcialHoras: 48 });
+    expect(transicionar("CONFIRMADA", "CLIENTE_CANCELA", c)).toBe("CANCELADA_CLIENTE");
+  });
+
+  it("PENDIENTE_PAGO + CLIENTE_CANCELA -> CANCELADA_CLIENTE (POL-004, sin cargo)", () => {
+    expect(transicionar("PENDIENTE_PAGO", "CLIENTE_CANCELA", ctx())).toBe("CANCELADA_CLIENTE");
+  });
+
+  it("PENDIENTE_VERIFICACION + CLIENTE_CANCELA -> CANCELADA_CLIENTE (POL-004, sin cargo)", () => {
+    expect(transicionar("PENDIENTE_VERIFICACION", "CLIENTE_CANCELA", ctx())).toBe(
+      "CANCELADA_CLIENTE",
+    );
+  });
+
   it("CONFIRMADA + HACIENDA_CANCELA -> REEMBOLSO_PENDIENTE (100% o reprogramación)", () => {
     const efectos = efectosEspia();
     expect(transicionar("CONFIRMADA", "HACIENDA_CANCELA", ctx(), efectos)).toBe(

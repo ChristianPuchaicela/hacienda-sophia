@@ -65,6 +65,7 @@ function crearStrapiFalso(capacidad: Partial<CapacidadCms> = {}) {
   return {
     getCapacidadExperiencia: vi.fn(async () => cms),
     getCapacidadEvento: vi.fn(async () => cms),
+    getPoliticaCancelacion: vi.fn(async () => null),
   };
 }
 

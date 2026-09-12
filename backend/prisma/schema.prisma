@@ -46,6 +46,17 @@ enum MetodoPago {
   TRANSFERENCIA
 }
 
+/// @spec-anchor: pagos/cancelacion-y-reembolsos
+/// Quién disparó la cancelación — el estado `REEMBOLSO_PENDIENTE` es el
+/// mismo para ambos casos (ver fsm-reserva.md), así que sin este campo se
+/// pierde esa distinción una vez la reserva sale de `CONFIRMADA`. Existe
+/// para el criterio de aceptación "toda cancelación queda registrada con
+/// el motivo... para auditoría".
+enum MotivoCancelacion {
+  CLIENTE_CANCELA
+  HACIENDA_CANCELA
+}
+
 /// Reserva de una Experiencia o Evento (RF-007/RF-008). `experienciaId`/
 /// `eventoId` guardan el `documentId` (string) del content type en
 /// Strapi — **no** el `id` numérico: Strapi v5 (Document Service) solo
@@ -79,6 +90,13 @@ model Reserva {
   /// Null hasta que el staff la registre manualmente; alimenta las
   /// guardias de CLIENTE_NO_SHOW / FECHA_EXPERIENCIA_ALCANZADA.
   asistenciaRegistrada Boolean?
+  /// pagos/cancelacion-y-reembolsos (POL-001..007) — null hasta que se
+  /// cancela. `porcentajeReembolso` es 0-100; `motivoCancelacion`
+  /// distingue CLIENTE_CANCELA de HACIENDA_CANCELA una vez la reserva
+  /// está en REEMBOLSO_PENDIENTE/REEMBOLSADA (ambos casos llegan al mismo
+  /// estado, ver fsm-reserva.md).
+  motivoCancelacion   MotivoCancelacion?
+  porcentajeReembolso Int?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 

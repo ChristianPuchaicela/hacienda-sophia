@@ -82,6 +82,12 @@ const transiciones: Record<ReservaEstado, Partial<Record<ReservaEvento, Transici
     // Sin guardia acá: el job que dispara este evento ya filtró las
     // reservas con >48h sin acción (ver PAG-008 / criterio del spec).
     TIEMPO_EXPIRADO: { destino: "EXPIRADA", efecto: (ctx, ef) => ef.liberarCupo(ctx) },
+    // POL-004 (pagos/cancelacion-y-reembolsos): cancelable sin cargo en
+    // cualquier momento porque todavía no hay pago confirmado. Añadido al
+    // implementar ese spec — la tabla original de fsm-reserva.md no traía
+    // una fila para CLIENTE_CANCELA desde este estado (solo desde
+    // CONFIRMADA); ver nota de implementación.
+    CLIENTE_CANCELA: { destino: "CANCELADA_CLIENTE" },
   },
   PENDIENTE_VERIFICACION: {
     COMPROBANTE_VERIFICADO: {
@@ -99,6 +105,8 @@ const transiciones: Record<ReservaEstado, Partial<Record<ReservaEvento, Transici
         ef.liberarCupo(ctx);
       },
     },
+    // POL-004 — mismo caso que en PENDIENTE_PAGO, ver comentario arriba.
+    CLIENTE_CANCELA: { destino: "CANCELADA_CLIENTE" },
   },
   RECHAZADA: {
     // Reintento sobre el mismo registro (ver spec) — mismas transiciones
@@ -113,7 +121,10 @@ const transiciones: Record<ReservaEstado, Partial<Record<ReservaEvento, Transici
     CLIENTE_CANCELA: [
       {
         destino: "REEMBOLSO_PENDIENTE",
-        guard: (ctx) => ctx.horasHastaExperiencia >= 24,
+        // POL-002: el umbral (24h por defecto) viene de
+        // PoliticaCancelacion.plazos_horas en Strapi, no hardcodeado —
+        // ver ctx.umbralReembolsoParcialHoras.
+        guard: (ctx) => ctx.horasHastaExperiencia >= (ctx.umbralReembolsoParcialHoras ?? 24),
         efecto: (ctx, ef) => ef.calcularReembolsoParcial(ctx),
       },
       {

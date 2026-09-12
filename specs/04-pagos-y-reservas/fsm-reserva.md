@@ -33,12 +33,14 @@ COMPLETADA · EXPIRADA · NO_SHOW
 | `PENDIENTE_PAGO` | `PAGO_RECHAZADO` | `RECHAZADA` | `metodoPago == 'kushki'` | Notificar al cliente, permitir reintento |
 | `PENDIENTE_PAGO` | `COMPROBANTE_SUBIDO` | `PENDIENTE_VERIFICACION` | `metodoPago == 'transferencia'` | Notificar al Gestor de Reservas |
 | `PENDIENTE_PAGO` | `TIEMPO_EXPIRADO` | `EXPIRADA` | >48h sin acción (job) | Liberar cupo |
+| `PENDIENTE_PAGO` | `CLIENTE_CANCELA` | `CANCELADA_CLIENTE` | — | Sin reembolso, no hay pago confirmado (POL-004) |
 | `PENDIENTE_VERIFICACION` | `COMPROBANTE_VERIFICADO` | `CONFIRMADA` | acción manual del Gestor | Enviar confirmación |
 | `PENDIENTE_VERIFICACION` | `COMPROBANTE_RECHAZADO` | `RECHAZADA` | acción manual del Gestor | Notificar al cliente |
 | `PENDIENTE_VERIFICACION` | `TIEMPO_EXPIRADO` | `EXPIRADA` | >24h hábiles sin revisión (PAG-008) | Alertar internamente, liberar cupo |
+| `PENDIENTE_VERIFICACION` | `CLIENTE_CANCELA` | `CANCELADA_CLIENTE` | — | Sin reembolso, no hay pago confirmado (POL-004) |
 | `RECHAZADA` | `SELECCIONAR_PAGO_KUSHKI` / `SELECCIONAR_TRANSFERENCIA` | `PENDIENTE_PAGO` | — | Reintento sobre el mismo registro |
-| `CONFIRMADA` | `CLIENTE_CANCELA` | `REEMBOLSO_PENDIENTE` | faltan ≥24h (POL-001/002) | Calcular % de reembolso |
-| `CONFIRMADA` | `CLIENTE_CANCELA` | `CANCELADA_CLIENTE` | faltan <24h (POL-003) | Sin reembolso |
+| `CONFIRMADA` | `CLIENTE_CANCELA` | `REEMBOLSO_PENDIENTE` | faltan ≥ el umbral de POL-002 (configurable, 24h por defecto) | Calcular % de reembolso |
+| `CONFIRMADA` | `CLIENTE_CANCELA` | `CANCELADA_CLIENTE` | faltan menos que ese umbral (POL-003) | Sin reembolso |
 | `CONFIRMADA` | `HACIENDA_CANCELA` | `REEMBOLSO_PENDIENTE` | — | Reembolso 100% u oferta de reprogramación (POL-005) |
 | `CONFIRMADA` | `CLIENTE_NO_SHOW` | `NO_SHOW` | fecha ya pasada, sin asistencia registrada | Sin reembolso (POL-003) |
 | `CONFIRMADA` | `FECHA_EXPERIENCIA_ALCANZADA` | `COMPLETADA` | asistencia confirmada por el staff | Cierre del ciclo de vida |
@@ -131,3 +133,14 @@ function transicionar(estado: ReservaEstado, evento: ReservaEvento, ctx: Reserva
   siempre va a `REEMBOLSO_PENDIENTE`). El tipo lo conserva; falta que el
   spec defina cuándo se llega a `CANCELADA_HACIENDA` directamente (¿una
   cancelación de Hacienda sobre una reserva sin pago que reembolsar?).
+- **Actualización — `pagos/cancelacion-y-reembolsos`:** dos cambios al
+  implementar ese spec:
+  1. Se agregaron `PENDIENTE_PAGO`/`PENDIENTE_VERIFICACION` +
+     `CLIENTE_CANCELA` → `CANCELADA_CLIENTE` (ver tabla arriba) — la
+     tabla original no traía ninguna fila para cancelar antes de
+     `CONFIRMADA`, pero POL-004 lo exige explícitamente.
+  2. El umbral de `CONFIRMADA + CLIENTE_CANCELA` (antes hardcodeado a
+     `24`) ahora se lee de `ReservaContext.umbralReembolsoParcialHoras`
+     (`PoliticaCancelacion.plazos_horas` en Strapi, con `24` como
+     fallback) — el criterio de aceptación de cancelacion-y-reembolsos
+     exige no hardcodear estos valores.

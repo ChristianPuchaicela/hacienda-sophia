@@ -103,6 +103,57 @@ export class KushkiService {
   }
 
   /**
+   * POL-006 (pagos/cancelacion-y-reembolsos) — Reembolsa un cargo ya
+   * aprobado, a la misma tarjeta. Confirmado contra la documentación
+   * oficial de Kushki: `DELETE /v1/refund/{ticketNumber}`, header
+   * `Private-Merchant-Id`; un reembolso parcial se pide mandando `amount`
+   * en el body (si no se pasa `amountCentsParcial`, es reembolso total,
+   * sin body). Kushki advierte que en Ecuador **solo admite un reembolso
+   * parcial por transacción** — un segundo intento se rechaza aunque
+   * quede saldo.
+   */
+  async refund(ticketNumber: string, amountCentsParcial?: number): Promise<KushkiChargeResult> {
+    if (!this.config.privateMerchantId) {
+      throw new Error(
+        'KUSHKI_PRIVATE_MERCHANT_ID no configurado. Ver backend/.env.example ' +
+          'para credenciales de sandbox mientras el cliente entrega las reales.',
+      );
+    }
+
+    const esParcial = amountCentsParcial !== undefined;
+    const response = await fetch(`${this.config.baseUrl}/v1/refund/${ticketNumber}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Private-Merchant-Id': this.config.privateMerchantId,
+      },
+      ...(esParcial && {
+        body: JSON.stringify({
+          amount: {
+            subtotalIva: 0,
+            subtotalIva0: amountCentsParcial / 100,
+            iva: 0,
+            currency: 'USD',
+          },
+        }),
+      }),
+    });
+
+    const body = (await response.json()) as {
+      ticketNumber?: string;
+      code?: string;
+      message?: string;
+    };
+
+    if (!response.ok) {
+      this.logger.warn(`Reembolso Kushki fallido para ticket ${ticketNumber}: ${body.code} ${body.message}`);
+      return { approved: false, responseCode: body.code, responseText: body.message };
+    }
+
+    return { approved: true, ticketNumber: body.ticketNumber ?? ticketNumber };
+  }
+
+  /**
    * PAG-003 — Verifica que la notificación del webhook viene de Kushki.
    *
    * A diferencia de otros proveedores, Kushki no firma este webhook con
