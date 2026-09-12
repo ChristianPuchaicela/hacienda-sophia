@@ -68,19 +68,18 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
 
   return (
     <>
-
       <header className={cn(
-        "fixed top-0 inset-x-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 transition-all duration-500",
+        "fixed top-0 inset-x-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 transition-all duration-400",
         headerVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
       )}>
-        <div className="mx-auto flex w-full container items-center justify-between gap-x-6 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-x-8 px-4 py-2">
           <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
             <Image
               src="/hero/hacienda-sophia-logotipo-ecuador.png"
               alt="Hacienda Sophia"
-              width={140}
-              height={48}
-              className="h-10 w-auto object-contain sm:h-12"
+              width={150}
+              height={44}
+              className="h-12 w-auto object-contain sm:h-16 lg:h-20"
               priority
             />
           </Link>
@@ -89,7 +88,7 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
               de hamburguesa de abajo. Antes de esto, los 6 enlaces envolvían
               a 2 líneas en mobile y el spacer fijo de arriba (pensado para
               una sola línea) dejaba el header tapando el contenido. */}
-          <nav aria-label="Principal" className="hidden md:flex items-center gap-x-5 text-base font-medium">
+          <nav aria-label="Principal" className="hidden md:flex items-center gap-x-8 text-lg font-medium">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}

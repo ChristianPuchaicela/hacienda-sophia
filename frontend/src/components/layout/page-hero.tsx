@@ -30,19 +30,19 @@ export function PageHero({
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/90" />
       </div>
 
-      {/* Logo / Isotipo en la parte superior (nav area) */}
-      <div className="absolute top-6 sm:top-12 inset-x-0 flex justify-center z-20 pointer-events-none">
+      {/* Logo / Isotipo en la parte superior izquierda */}
+      <div className="absolute top-6 sm:top-10 left-6 sm:left-12 z-20 pointer-events-none">
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative h-40 w-64 sm:h-52 sm:w-96 flex items-center justify-center overflow-hidden"
+          className="relative h-24 w-24 sm:h-32 sm:w-32 lg:h-40 lg:w-40 flex items-center justify-start overflow-hidden"
         >
           <Image
             src="/hacienda-sophia-isotipo.svg"
             alt="Logo Hacienda Sophia"
             fill
-            className="object-contain p-2"
+            className="object-contain object-left"
           />
         </motion.div>
       </div>

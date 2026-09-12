@@ -8,7 +8,7 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
   }
 
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
       {testimonios.map((testimonio) => {
         // Calculate stars (default to 5 if not provided)
         const rating = testimonio.calificacion ?? 5;
@@ -16,38 +16,44 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
         const stars = Array.from({ length: 5 }).map((_, i) => i < validRating);
 
         return (
-          <li key={testimonio.id} className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-4 mb-4">
+          <li
+            key={testimonio.id}
+            className="break-inside-avoid flex flex-col rounded-3xl border border-zinc-800 p-8 shadow-xl transition-transform hover:-translate-y-1 duration-500"
+          >
+            <div className="flex text-yellow-500 mb-6 gap-1">
+              {stars.map((filled, index) => (
+                <Star
+                  key={index}
+                  className={`h-5 w-5 ${filled ? "fill-current" : "text-zinc-800"}`}
+                />
+              ))}
+            </div>
+
+            <blockquote className="mb-8 text-lg font-light leading-relaxed text-zinc-800">
+              "{testimonio.texto}"
+            </blockquote>
+
+            <div className="flex items-center gap-4 mt-auto pt-4 border-t border-zinc-800/50">
               {testimonio.foto ? (
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-border">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-zinc-800">
                   <Image
                     src={testimonio.foto.url}
                     alt={testimonio.nombre_cliente}
                     fill
-                    sizes="48px"
+                    sizes="56px"
                     className="object-cover"
                   />
                 </div>
               ) : (
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-zinc-800 font-serif text-xl">
                   {testimonio.nombre_cliente.charAt(0).toUpperCase()}
                 </div>
               )}
               <div>
-                <h3 className="font-semibold text-card-foreground">{testimonio.nombre_cliente}</h3>
-                <div className="flex text-yellow-500 mt-1">
-                  {stars.map((filled, index) => (
-                    <Star
-                      key={index}
-                      className={`h-4 w-4 ${filled ? "fill-current" : "text-muted-foreground opacity-30"}`}
-                    />
-                  ))}
-                </div>
+                <h3 className="font-semibold text-zinc-800">{testimonio.nombre_cliente}</h3>
+                <p className="text-sm text-zinc-500 uppercase tracking-widest mt-0.5">Visitante</p>
               </div>
             </div>
-            <blockquote className="mt-2 text-muted-foreground italic">
-              "{testimonio.texto}"
-            </blockquote>
           </li>
         );
       })}

@@ -21,51 +21,82 @@ export default async function NosotrosPage() {
   const certificaciones = await getCertificaciones();
 
   return (
-    <div className="w-full">
+    <div className="w-full flex flex-col">
       <PageHero
         title="Nosotros"
         subtitle="La historia, la visión y los valores detrás de Hacienda Sophia."
       />
 
-      <div className="mx-auto w-full container space-y-16 px-4 py-12 sm:px-6 sm:py-16">
-        <section aria-labelledby="historia-heading" className="space-y-4">
-          <h2 id="historia-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Nuestra historia
-          </h2>
+      <div className="flex flex-col gap-24 md:gap-32 pb-24 md:pb-32 pt-16 md:pt-24">
+        
+        {/* 1. Nuestra historia */}
+        <section aria-labelledby="historia-heading" className="mx-auto w-full max-w-7xl px-4 sm:px-6 space-y-8">
+          <div className="text-center space-y-4 max-w-3xl mx-auto mb-12">
+            <h2 id="historia-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-foreground">
+              Nuestra historia
+            </h2>
+            <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+          </div>
           <HistoriaSection historia={institucional?.historia} />
         </section>
 
-        <section aria-labelledby="vision-mision-heading" className="space-y-4">
+        {/* 2. Visión y Misión (Ya tiene su propio diseño interno) */}
+        <section aria-labelledby="vision-mision-heading" className="mx-auto w-full container px-4 sm:px-6">
           <VisionMision vision={institucional?.vision} mision={institucional?.mision} />
         </section>
 
-        <section aria-labelledby="valores-heading" className="space-y-4">
-          <h2 id="valores-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Valores corporativos
-          </h2>
-          <ValoresGrid valores={institucional?.valores} />
+        {/* 3. Valores corporativos (Fondo oscuro o grid) */}
+        <section aria-labelledby="valores-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 px-4 sm:px-6">
+          <div className="mx-auto max-w-7xl space-y-12">
+            <div className="space-y-4">
+              <h2 id="valores-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+                Valores corporativos
+              </h2>
+              <div className="h-1 w-20 bg-primary rounded-full"></div>
+            </div>
+            <ValoresGrid valores={institucional?.valores} />
+          </div>
         </section>
 
-        <section aria-labelledby="hitos-heading" className="space-y-4">
-          <h2 id="hitos-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Trayectoria
-          </h2>
+        {/* 4. Trayectoria */}
+        <section aria-labelledby="hitos-heading" className="mx-auto w-full max-w-5xl px-4 sm:px-6 space-y-12">
+          <div className="text-center space-y-4 mb-16">
+            <h2 id="hitos-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+              Trayectoria
+            </h2>
+            <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+          </div>
           <HitosTimeline hitos={institucional?.hitos} />
         </section>
 
-        <section aria-labelledby="ubicacion-heading" className="space-y-4">
-          <h2 id="ubicacion-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Ubicación
-          </h2>
-          <UbicacionMapa ubicacion={institucional?.ubicacion} />
+        {/* 5. Ubicación */}
+        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6 space-y-12">
+          <div className="text-center space-y-4">
+            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+              Ubicación
+            </h2>
+            <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+          </div>
+          <div className="w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50">
+            <UbicacionMapa ubicacion={institucional?.ubicacion} />
+          </div>
         </section>
 
-        <section aria-labelledby="certificaciones-heading" className="space-y-4">
-          <h2 id="certificaciones-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Certificaciones y Sellos
-          </h2>
-          <CertificacionesGrid certificaciones={certificaciones} />
-        </section>
+        {/* 6. Certificaciones */}
+        {certificaciones.length > 0 && (
+          <section aria-labelledby="certificaciones-heading" className="w-full bg-zinc-950 text-white py-24 px-4 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-12 text-center">
+              <div className="space-y-4">
+                <h2 id="certificaciones-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+                  Certificaciones y Sellos
+                </h2>
+                <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+              </div>
+              <CertificacionesGrid certificaciones={certificaciones} />
+            </div>
+          </section>
+        )}
+
       </div>
     </div>
   );

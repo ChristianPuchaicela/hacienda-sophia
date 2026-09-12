@@ -13,14 +13,22 @@ export default async function ExperienciasPage() {
   const experiencias = await getExperiencias();
 
   return (
-    <div className="w-full">
+    <div className="w-full flex flex-col">
       <PageHero 
         title="Experiencias"
         subtitle="Vive de cerca nuestra pasión por la genética en un entorno único."
       />
       
-      <div className="mx-auto w-full container space-y-8 px-4 py-12 sm:px-6 sm:py-16">
-        <ExperienciasListado experiencias={experiencias} />
+      <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-screen">
+        <div className="mx-auto w-full max-w-[1600px] px-4 py-16 sm:px-8 md:py-24">
+          <div className="space-y-4 mb-12">
+            <h2 className="text-4xl md:text-5xl font-serif font-bold tracking-tight">
+              Nuestros Tours
+            </h2>
+            <div className="h-1 w-20 bg-primary rounded-full"></div>
+          </div>
+          <ExperienciasListado experiencias={experiencias} />
+        </div>
       </div>
     </div>
   );
