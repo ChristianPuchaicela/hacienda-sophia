@@ -96,9 +96,9 @@ instancia real, con un registro de prueba creado y borrado después):
   hitos, ubicación, botón de WhatsApp con el número real) sin cambios de
   código adicionales — solo el fix de populate de arriba.
 
-**Pendiente para quien siga con `catalogo-experiencias`/`catalogo-genetica`:**
-CMS-001 y CMS-002 dependen de que exista una página pública que consuma
-`Experiencia`/`Ejemplar` respectivamente — el content type y sus permisos
-públicos ya están listos, pero esos criterios no se pueden verificar
-extremo a extremo hasta que esas specs (siguen en `draft`) tengan su propio
-frontend.
+**Actualización — `catalogo-genetica` y `catalogo-experiencias`:** ambas
+specs ya tienen su propio frontend público (`/genetica`, `/experiencias`),
+así que CMS-001 y CMS-002 quedan verificables extremo a extremo en cuanto
+haya contenido real publicado. `catalogo-experiencias` sigue en
+`en-progreso` (no `implementado`) solo porque falta la lista concreta de
+experiencias del cliente — ver sus propias notas técnicas.

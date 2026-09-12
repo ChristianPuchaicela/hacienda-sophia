@@ -40,7 +40,8 @@ por el que pasan todos los eventos — `window.dataLayer.push(...)`. Ya
 conectado en: `social_click`/`whatsapp_click` (header, footer, botón de
 WhatsApp — `funcionales/redes-sociales`/`funcionales/institucional`),
 `gallery_view`/`share` (lightbox de galería — `funcionales/galeria`),
-`view_experience` (ficha de ejemplar — `funcionales/catalogo-genetica`),
+`view_experience` (ficha de ejemplar — `funcionales/catalogo-genetica` — y
+ficha de experiencia — `funcionales/catalogo-experiencias`),
 `generate_lead` (envío exitoso del formulario de contacto —
 `funcionales/institucional`). `begin_checkout`, `select_payment_method`,
 `purchase` y `cancel_reservation` quedan sin conectar todavía porque no

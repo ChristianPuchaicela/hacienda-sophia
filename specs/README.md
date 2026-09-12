@@ -37,7 +37,7 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | — | `arquitectura/stack-y-hosting` | `01-arquitectura/stack-y-hosting.md` | `infra/`, `docker-compose.yml` | implementado |
 | — | `arquitectura/backend-api-eleccion` | `01-arquitectura/backend-api-eleccion.md` | `backend/` (NestJS) | implementado |
 | RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/src/app/nosotros/`, `frontend/src/app/contacto/` | implementado |
-| RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/app/experiencias/` | draft |
+| RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/src/app/experiencias/` | en-progreso |
 | RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/src/app/genetica/` | implementado |
 | RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/src/app/galeria/` | implementado |
 | RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/src/components/social/` | implementado |

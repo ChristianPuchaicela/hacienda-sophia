@@ -2,6 +2,7 @@
 import { SITE_URL } from "./site";
 import type { Institucional } from "@/lib/cms/types";
 import type { Ejemplar } from "@/lib/cms/ejemplar";
+import { puedeReservarse, type Experiencia } from "@/lib/cms/experiencia";
 
 /** Elimina claves `undefined`/vacías — JSON-LD no debería declarar
  * propiedades sin valor real. */
@@ -57,6 +58,31 @@ export function buildEjemplarProductJsonLd(ejemplar: Ejemplar) {
       "@type": "Offer",
       availability: ESTADO_VENTA_A_DISPONIBILIDAD[ejemplar.estado_venta],
       url: `${SITE_URL}/genetica/${ejemplar.slug}`,
+    }),
+  });
+}
+
+/**
+ * `Product` para la ficha de una Experiencia (`/experiencias/[slug]`). A
+ * diferencia de `Ejemplar` (cotización, sin precio de lista), acá sí hay un
+ * `offers.price` real (`precio` es obligatorio en el content type).
+ */
+export function buildExperienciaProductJsonLd(experiencia: Experiencia) {
+  return prune({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: experiencia.nombre,
+    category: "experiencia",
+    image: experiencia.imagenes.length > 0 ? experiencia.imagenes.map((img) => img.url) : undefined,
+    brand: { "@type": "Brand", name: "Hacienda Sophia" },
+    offers: prune({
+      "@type": "Offer",
+      price: experiencia.precio,
+      priceCurrency: "USD",
+      availability: puedeReservarse(experiencia)
+        ? "https://schema.org/InStock"
+        : "https://schema.org/SoldOut",
+      url: `${SITE_URL}/experiencias/${experiencia.slug}`,
     }),
   });
 }

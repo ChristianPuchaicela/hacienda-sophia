@@ -2,6 +2,7 @@
 // @spec-anchor: funcionales/galeria
 // @spec-anchor: funcionales/redes-sociales
 // @spec-anchor: funcionales/catalogo-genetica
+// @spec-anchor: funcionales/catalogo-experiencias
 import Link from "next/link";
 import Image from "next/image";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
@@ -14,6 +15,7 @@ const NAV_LINKS = [
   { href: "/", label: "Inicio" },
   { href: "/nosotros", label: "Nosotros" },
   { href: "/genetica", label: "Genética" },
+  { href: "/experiencias", label: "Experiencias" },
   { href: "/galeria", label: "Galería" },
   { href: "/contacto", label: "Contacto" },
 ] as const;
