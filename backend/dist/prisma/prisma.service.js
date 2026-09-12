@@ -12,7 +12,11 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 let PrismaService = class PrismaService extends PrismaClient {
     constructor() {
-        const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+        const connectionString = process.env.DATABASE_URL;
+        const schema = connectionString
+            ? new URL(connectionString).searchParams.get('schema') ?? undefined
+            : undefined;
+        const adapter = new PrismaPg({ connectionString }, { schema });
         super({ adapter });
     }
     async onModuleInit() {

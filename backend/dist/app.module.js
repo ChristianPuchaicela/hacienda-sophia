@@ -10,6 +10,10 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { KushkiModule } from './payments/kushki/kushki.module.js';
+import { TransferenciaModule } from './payments/transferencia/transferencia.module.js';
+import { ReservasModule } from './reservas/reservas.module.js';
+import { CancelacionModule } from './reservas/cancelacion.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -18,6 +22,10 @@ AppModule = __decorate([
             ConfigModule.forRoot({ isGlobal: true }),
             ScheduleModule.forRoot(),
             PrismaModule,
+            KushkiModule,
+            TransferenciaModule,
+            ReservasModule,
+            CancelacionModule,
         ],
         controllers: [AppController],
         providers: [AppService],

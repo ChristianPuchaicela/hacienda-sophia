@@ -144,36 +144,71 @@ export function KushkiCardForm({ amountUsd, reservaId, className }: KushkiCardFo
     estado.paso === "cargando-sdk" || estado.paso === "procesando" || estado.paso === "aprobado";
 
   return (
-    <form onSubmit={handleSubmit} className={cn("flex flex-col gap-4", className)}>
-      <CampoHosted label="Nombre del titular" containerId={cardholderNameId} />
-      <CampoHosted label="Número de tarjeta" containerId={cardNumberId} />
-      <div className="grid grid-cols-2 gap-4">
-        <CampoHosted label="Vencimiento (MM/AA)" containerId={expirationDateId} />
-        <CampoHosted label="CVV" containerId={cvvId} />
+    <form onSubmit={handleSubmit} className={cn("flex flex-col gap-6", className)}>
+      <div className="space-y-4">
+        <CampoHosted label="Nombre del titular" containerId={cardholderNameId} />
+        <CampoHosted label="Número de tarjeta" containerId={cardNumberId} />
+        <div className="grid grid-cols-2 gap-4">
+          <CampoHosted label="Vencimiento (MM/AA)" containerId={expirationDateId} />
+          <CampoHosted label="CVV" containerId={cvvId} />
+        </div>
       </div>
 
       {estado.paso === "rechazado" && (
-        <p className="text-sm text-destructive" role="alert">
-          {estado.mensaje}
-        </p>
+        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex gap-3 text-destructive items-start">
+          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p className="text-sm font-medium leading-relaxed">{estado.mensaje}</p>
+        </div>
       )}
       {estado.paso === "error" && (
-        <p className="text-sm text-destructive" role="alert">
-          {estado.mensaje}
-        </p>
+        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex gap-3 text-destructive items-start">
+          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p className="text-sm font-medium leading-relaxed">{estado.mensaje}</p>
+        </div>
       )}
       {estado.paso === "aprobado" && (
-        <p className="text-sm text-emerald-600" role="status">
-          Pago aprobado{estado.ticketNumber ? ` — ticket ${estado.ticketNumber}` : ""}.
-        </p>
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex gap-3 text-emerald-600 items-start">
+          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p className="text-sm font-medium leading-relaxed">
+            Pago aprobado exitosamente.{estado.ticketNumber ? ` Ticket: ${estado.ticketNumber}` : ""}
+          </p>
+        </div>
       )}
 
-      <Button type="submit" disabled={botonDeshabilitado}>
-        {estado.paso === "cargando-sdk" && "Cargando formulario…"}
+      <Button 
+        type="submit" 
+        disabled={botonDeshabilitado}
+        className={cn(
+          "w-full h-12 text-base font-semibold shadow-md transition-all rounded-xl",
+          estado.paso === "aprobado" && "bg-emerald-600 hover:bg-emerald-600 text-white"
+        )}
+      >
+        {estado.paso === "cargando-sdk" && (
+          <span className="flex items-center gap-2">
+            <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            Iniciando pago seguro...
+          </span>
+        )}
         {estado.paso === "listo" && `Pagar $${amountUsd.toFixed(2)}`}
-        {estado.paso === "procesando" && "Procesando…"}
-        {estado.paso === "aprobado" && "Pago realizado"}
-        {(estado.paso === "rechazado" || estado.paso === "error") && "Reintentar"}
+        {estado.paso === "procesando" && (
+          <span className="flex items-center gap-2">
+            <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            Procesando...
+          </span>
+        )}
+        {estado.paso === "aprobado" && (
+          <span className="flex items-center gap-2">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+            Pago Exitoso
+          </span>
+        )}
+        {(estado.paso === "rechazado" || estado.paso === "error") && "Reintentar Pago"}
       </Button>
     </form>
   );
@@ -181,13 +216,13 @@ export function KushkiCardForm({ amountUsd, reservaId, className }: KushkiCardFo
 
 function CampoHosted({ label, containerId }: { label: string; containerId: string }) {
   return (
-    <label className="flex flex-col gap-1 text-sm text-foreground">
+    <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
       <span>{label}</span>
       {/* Este div lo llena Kushki con un iframe (Hosted Fields) — no
           renderizamos nosotros el input real. */}
       <div
         id={containerId}
-        className="h-9 overflow-hidden rounded-lg border border-border bg-background px-2.5 [&_iframe]:!h-full [&_iframe]:!w-full"
+        className="h-11 overflow-hidden rounded-xl border border-border bg-muted/30 focus-within:bg-background focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all px-3 [&_iframe]:!h-full [&_iframe]:!w-full [&_iframe]:!bg-transparent"
       />
     </label>
   );
