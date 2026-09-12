@@ -4,6 +4,7 @@
 // @spec-anchor: funcionales/redes-sociales
 // @spec-anchor: funcionales/catalogo-genetica
 // @spec-anchor: funcionales/catalogo-experiencias
+// @spec-anchor: diseno/sistema-tipografico
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";

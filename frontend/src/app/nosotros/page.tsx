@@ -1,4 +1,6 @@
 // @spec-anchor: funcionales/institucional
+// @spec-anchor: diseno/sistema-tipografico
+// @spec-anchor: diseno/sistema-de-color-y-espaciado
 import type { Metadata } from "next";
 import { getInstitucional } from "@/lib/cms/institucional";
 import { HistoriaSection } from "@/components/institucional/historia-section";

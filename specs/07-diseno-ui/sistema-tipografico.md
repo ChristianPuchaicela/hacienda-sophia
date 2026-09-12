@@ -1,33 +1,65 @@
 ---
 id: DIS-003
 anchor: diseno/sistema-tipografico
-title: Sistema Tipográfico Monumental
+title: Sistema Tipográfico Monumental y Editorial
 status: implementado
 domain: diseno
 depends_on: []
-code_paths: ["frontend/src/components/layout/page-hero.tsx", "frontend/src/components/home/elegant-carousel.tsx", "frontend/src/components/institucional/vision-mision.tsx"]
+code_paths: ["frontend/src/components/layout/page-hero.tsx", "frontend/src/components/home/elegant-carousel.tsx", "frontend/src/components/home/historia-preview.tsx", "frontend/src/components/institucional/vision-mision.tsx", "frontend/src/components/layout/site-header.tsx", "frontend/src/app/page.tsx", "frontend/src/app/nosotros/page.tsx", "frontend/src/app/contacto/page.tsx", "frontend/src/app/genetica/[slug]/page.tsx", "frontend/src/app/experiencias/[slug]/page.tsx"]
 test_paths: []
 ---
 
 ## Descripción
 
-Especificación de los tamaños y pesos tipográficos para mantener el aspecto "premium", monumental y editorial en Hacienda Sophia. Estos valores rompen deliberadamente la escala por defecto de Tailwind para lograr un impacto visual inmersivo.
+Especificación de los tamaños y pesos tipográficos para mantener el aspecto "premium", monumental y editorial en Hacienda Sophia. Estos valores rompen deliberadamente la escala por defecto de Tailwind para lograr un impacto visual inmersivo. **Esta es una regla vinculante**: cualquier página o bloque nuevo que agregue un título, subtítulo o cuerpo de texto debe reutilizar una de las escalas de abajo — no inventar un tamaño nuevo ad-hoc.
 
-## Escala de Encabezados Hero (Portadas completas)
+`font-serif` no está redefinido en `globals.css` (no hay `--font-serif` propio en el `@theme inline`) — usa la pila serif por defecto de Tailwind v4 (`ui-serif, Georgia, ...`). El resto del sitio (nav, cuerpo, UI) usa `font-sans` (Geist), definido como `--font-heading` y `--font-sans` en `globals.css`.
 
-Se utiliza en el `ElegantCarousel` de inicio y en el `PageHero` de cada página interna.
+## 1. Escala de Encabezados Hero (Portadas completas, `font-sans`)
 
-- **Título Principal (H1):** `text-5xl sm:text-7xl md:text-8xl lg:text-[100px] font-medium tracking-tighter drop-shadow-xl`.
-- **Subtítulo / Eslogan:** `text-xl sm:text-3xl md:text-4xl font-light tracking-wide drop-shadow-md`.
+Se usa en el `ElegantCarousel` de inicio y en el `PageHero` de cada página interna (Nosotros, Genética, Galería, Experiencias, Contacto) — ambos comparten estructura: imagen de fondo a pantalla completa + overlay + logo/isotipo superior + título y subtítulo centrados.
 
-## Escala Editorial (Diseños asimétricos y póster)
+- **Título Principal (H1):** `text-5xl sm:text-7xl md:text-8xl lg:text-[100px] font-medium tracking-tighter text-white drop-shadow-xl`.
+- **Subtítulo / Eslogan:** `text-xl sm:text-3xl md:text-4xl text-white/90 font-light tracking-wide drop-shadow-md`.
+- **Contraste:** overlay `bg-gradient-to-b from-black/40 via-black/10 to-black/90` sobre la imagen con `opacity-60`.
 
-Se utiliza en componentes que requieren un estilo de revista o póster, como la sección de **Misión y Visión**.
+## 2. Escala Editorial (Encabezados de sección, `font-serif`)
 
-- **Títulos Decorativos (Ej: "Misión"):** `text-4xl md:text-5xl font-bold tracking-tight font-serif`.
-- **Cuerpo de texto acompañante:** `text-base md:text-lg leading-relaxed text-foreground/80`.
+Títulos "premium" de sección — deliberadamente en serif para contrastar con el sans del resto del sitio. Siempre `font-bold tracking-tight`. Dos variantes según el layout:
+
+- **Centrado** (secciones apiladas verticalmente: historia, valores, trayectoria, ubicación, certificaciones, FAQ, testimonios): `text-4xl md:text-5xl font-serif font-bold tracking-tight` (la primera sección de una página puede subir a `text-4xl md:text-5xl lg:text-6xl`, ej. "Nuestra historia" en `/nosotros`) + un divisor decorativo centrado debajo: `<div className="h-1 w-20 bg-primary mx-auto rounded-full" />`.
+- **Alineado a la izquierda** (columnas asimétricas de 2, ej. formulario de contacto, WhatsApp directo): `text-3xl md:text-4xl font-serif font-bold tracking-tight` + divisor más chico: `<div className="h-1 w-12 bg-primary rounded-full" />` (sin `mx-auto`, queda a la izquierda).
+- **Título editorial grande** (ej. "El Legado Sophia" en la home): puede llegar a `text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight font-serif leading-tight`.
+
+## 3. Fichas de detalle (Ejemplar / Experiencia)
+
+Mismo patrón en `/genetica/[slug]` y `/experiencias/[slug]`:
+
+- **Nombre del ítem (H1):** `text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground font-serif`.
+- **Eyebrow / etiqueta sobre el H1** (tipo de producto, "Tour / Experiencia"): `text-xs sm:text-sm font-semibold uppercase tracking-widest text-muted-foreground`.
+- **Subtítulo de línea** (raza · categoría, duración · precio): `text-lg md:text-xl text-foreground/80 leading-relaxed`.
+- **Encabezado de subsección inline** (Palmarés, Genealogía, Descripción del recorrido) con regla flexible al lado: `text-3xl font-serif font-bold tracking-tight flex items-center gap-4` + `<div className="h-[1px] flex-1 bg-border mt-2" />` como separador que ocupa el espacio restante.
+- **Caja de compra/reserva (buy box):** título `text-xl font-semibold tracking-tight` (sans, no serif — es UI transaccional, no editorial); descripción `text-sm md:text-base text-muted-foreground`.
+
+## 4. Cuerpo de texto
+
+| Uso | Clases |
+|---|---|
+| Párrafo editorial destacado (lead, ej. primer párrafo de historia en home) | `text-xl md:text-2xl leading-relaxed text-foreground/80 font-light` |
+| Cuerpo estándar acompañando un título editorial (ej. columna de Visión/Misión) | `text-base md:text-lg leading-relaxed text-foreground/80` |
+| Texto introductorio bajo un encabezado centrado (ej. intro de FAQ, Ubicación) | `text-lg text-muted-foreground max-w-2xl` (centrado: sumar `mx-auto` y `pt-4`) |
+| Contenido de CMS vía `RichText` en fichas de detalle | envolver en `prose prose-zinc dark:prose-invert max-w-none text-foreground/80` |
+
+## 5. Navegación
+
+El nav de escritorio de `SiteHeader` usa `text-lg font-medium` (subido desde el `text-sm` original) para que combine con el resto de la escala "premium"; el enlace activo suma `font-semibold text-foreground` contra `text-muted-foreground` de los inactivos.
+
+## 6. Excepción deliberada — grillas y tarjetas densas
+
+`ValoresGrid`, `CertificacionesGrid` y `HitosTimeline` (`/nosotros`) **no** usan esta escala editorial — se mantienen en tipografía utilitaria compacta (`font-medium`, `font-semibold text-lg`, `text-sm`) porque muestran varios ítems repetidos a la vez y la escala monumental los haría ilegibles/desproporcionados en grilla. Esto es una decisión, no un olvido: si se rediseña alguno de estos componentes a futuro, evaluar si conviene una escala intermedia propia en vez de heredar la editorial tal cual.
 
 ## Notas técnicas
 
-- En los `Hero`, el contraste se garantiza mediante overlays oscuros (`bg-gradient-to-b from-black/40 via-black/10 to-black/90` y opacidad base `60%`).
-- Se ancla a estos estilos para asegurar que nuevas páginas internas o nuevos bloques de contenido mantengan esta estética.
+- En los `Hero`, el contraste se garantiza mediante overlays oscuros y opacidad base `60%` (ver sección 1).
+- El componente `Timeline`/`TimelineItem` (`funcionales/timeline-scroll-reveal`) es un anchor aparte — no forma parte de este sistema tipográfico.
+- Se ancla a estos estilos para asegurar que nuevas páginas internas o nuevos bloques de contenido mantengan esta estética; cualquier página nueva con un H1/H2 de sección debe tomar una de las escalas de arriba en vez de definir tamaños propios.

@@ -30,7 +30,7 @@ export function TestimoniosGrid({ testimonios }: { testimonios?: Testimonio[] })
             </div>
 
             <blockquote className="mb-8 text-lg font-light leading-relaxed text-zinc-800">
-              "{testimonio.texto}"
+              &ldquo;{testimonio.texto}&rdquo;
             </blockquote>
 
             <div className="flex items-center gap-4 mt-auto pt-4 border-t border-zinc-800/50">

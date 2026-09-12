@@ -1,4 +1,6 @@
 // @spec-anchor: funcionales/institucional
+// @spec-anchor: diseno/sistema-tipografico
+// @spec-anchor: diseno/sistema-de-color-y-espaciado
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/empty-state";
 import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";

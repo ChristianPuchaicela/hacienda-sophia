@@ -1,3 +1,4 @@
+/* @spec-anchor: diseno/sistema-de-color-y-espaciado */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -55,7 +56,10 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  /* Verde de marca (ver specs/07-diseno-ui/sistema-de-color.md) — CMYK
+     91/48/83/64, hex #073724, el mismo verde del isotipo/logotipo. Antes
+     --primary era gris genérico sin relación con la marca. */
+  --primary: #073724;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -90,8 +94,10 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  /* Mismo verde de marca que en :root — no se invierte en modo oscuro, es
+     un color de marca fijo, no un neutro. */
+  --primary: #073724;
+  --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);

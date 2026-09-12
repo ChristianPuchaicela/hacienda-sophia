@@ -1,4 +1,5 @@
 // @spec-anchor: funcionales/institucional
+// @spec-anchor: diseno/sistema-tipografico
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ArrowRight } from "lucide-react";

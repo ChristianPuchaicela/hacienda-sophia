@@ -1,5 +1,6 @@
 "use client";
 // @spec-anchor: diseno/hero-carousel
+// @spec-anchor: diseno/sistema-tipografico
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";

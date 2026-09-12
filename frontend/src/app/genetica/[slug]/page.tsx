@@ -1,6 +1,8 @@
 // @spec-anchor: funcionales/catalogo-genetica
 // @spec-anchor: analytics/ga4-eventos
 // @spec-anchor: funcionales/seo-tecnico
+// @spec-anchor: diseno/sistema-tipografico
+// @spec-anchor: diseno/sistema-de-color-y-espaciado
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -8,7 +10,6 @@ import { getEjemplarBySlug } from "@/lib/cms/ejemplar";
 import { getInstitucional } from "@/lib/cms/institucional";
 import { EstadoVentaBadge } from "@/components/genetica/estado-venta-badge";
 import { RichText } from "@/components/ui/rich-text";
-import { EmptyState } from "@/components/ui/empty-state";
 import { WhatsAppButton } from "@/components/social/whatsapp-button";
 import { ViewExperienceTracker } from "@/components/analytics/view-experience-tracker";
 import { JsonLd } from "@/components/seo/json-ld";

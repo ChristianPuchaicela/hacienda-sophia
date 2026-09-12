@@ -1,6 +1,7 @@
 // @spec-anchor: diseno/hero-carousel
 // @spec-anchor: funcionales/redes-sociales
 // @spec-anchor: funcionales/institucional
+// @spec-anchor: diseno/sistema-tipografico
 import { getInstitucional } from "@/lib/cms/institucional";
 import { InstagramFeed } from "@/components/social/instagram-feed";
 import { ElegantCarousel } from "@/components/home/elegant-carousel";

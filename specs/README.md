@@ -55,7 +55,8 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | ANL-001..003 | `analytics/ga4-eventos` | `05-analytics/ga4-eventos.md` | `frontend/src/lib/analytics/` | implementado |
 | NFR | `no-funcionales/rendimiento-seo-seguridad` | `06-no-funcionales/rendimiento-seo-seguridad.md` | `frontend/next.config.ts` (transversal) | en-progreso |
 | RF-017 | `diseno/hero-carousel` | `07-diseno-ui/hero-carousel.md` | `frontend/src/components/home/elegant-carousel.tsx` | implementado |
-| DIS-003 | `diseno/sistema-tipografico` | `07-diseno-ui/sistema-tipografico.md` | `frontend/src/components/layout/page-hero.tsx` | implementado |
+| DIS-003 | `diseno/sistema-tipografico` | `07-diseno-ui/sistema-tipografico.md` | `frontend/src/components/layout/page-hero.tsx` (+ páginas y componentes editoriales) | implementado |
+| DIS-004 | `diseno/sistema-de-color-y-espaciado` | `07-diseno-ui/sistema-de-color-y-espaciado.md` | `frontend/src/app/globals.css` (+ páginas y componentes) | implementado |
 | — | `diseno/carousel-3d-experiencias` | `07-diseno-ui/carousel-3d-experiencias.md` | `frontend/components/ui/carousel.tsx` | draft |
 
 ## Verificar el anclaje
