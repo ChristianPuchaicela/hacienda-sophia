@@ -11,6 +11,7 @@ export declare class ConfirmacionEmailService {
     private transporterPromise;
     private get remitente();
     enviarConfirmacion(reserva: ReservaEmailData): Promise<void>;
+    private urlMiReserva;
     notificarRechazo(reserva: Pick<ReservaEmailData, 'id' | 'clienteNombre' | 'clienteEmail'>, motivo: string): Promise<void>;
     notificarGestorNuevoComprobante(reservaId: string): Promise<void>;
     private enviar;

@@ -57,6 +57,11 @@ let ReservasService = class ReservasService {
     async obtenerPorId(id) {
         return this.obtenerOFallar(id);
     }
+    async listar() {
+        return this.prisma.reserva.findMany({
+            orderBy: { createdAt: 'desc' },
+        });
+    }
     async marcarPagoAprobado(id, kushkiTicketNumber) {
         const reserva = await this.obtenerOFallar(id);
         return this.aplicarTransicion(reserva, 'PAGO_APROBADO', { kushkiTicketNumber });

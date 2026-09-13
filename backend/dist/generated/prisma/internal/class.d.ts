@@ -30,6 +30,9 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     $extends: runtime.Types.Extensions.ExtendsHook<"extends", Prisma.TypeMapCb<OmitOpts>, ExtArgs, runtime.Types.Utils.Call<Prisma.TypeMapCb<OmitOpts>, {
         extArgs: ExtArgs;
     }>>;
+    get usuario(): Prisma.UsuarioDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
     get reserva(): Prisma.ReservaDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;

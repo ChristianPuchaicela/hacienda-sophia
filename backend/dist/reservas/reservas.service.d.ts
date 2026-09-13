@@ -22,6 +22,7 @@ export declare class ReservasService {
     }): Promise<DisponibilidadResultado>;
     crear(dto: CrearReservaDto): Promise<Reserva>;
     obtenerPorId(id: string): Promise<Reserva>;
+    listar(): Promise<Reserva[]>;
     marcarPagoAprobado(id: string, kushkiTicketNumber?: string): Promise<Reserva>;
     marcarPagoRechazado(id: string): Promise<Reserva>;
     marcarComprobanteSubido(id: string, comprobanteArchivo: string): Promise<Reserva>;

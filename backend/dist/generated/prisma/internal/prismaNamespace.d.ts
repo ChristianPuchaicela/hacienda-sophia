@@ -160,6 +160,7 @@ export type ExcludeUnderscoreKeys<T extends string> = T extends `_${string}` ? n
 export type FieldRef<Model, FieldType> = runtime.FieldRef<Model, FieldType>;
 type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRef<Model, FieldType>;
 export declare const ModelName: {
+    readonly Usuario: "Usuario";
     readonly Reserva: "Reserva";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -173,10 +174,84 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "reserva";
+        modelProps: "usuario" | "reserva";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
+        Usuario: {
+            payload: Prisma.$UsuarioPayload<ExtArgs>;
+            fields: Prisma.UsuarioFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.UsuarioFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.UsuarioFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>;
+                };
+                findFirst: {
+                    args: Prisma.UsuarioFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.UsuarioFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>;
+                };
+                findMany: {
+                    args: Prisma.UsuarioFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>[];
+                };
+                create: {
+                    args: Prisma.UsuarioCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>;
+                };
+                createMany: {
+                    args: Prisma.UsuarioCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.UsuarioCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>[];
+                };
+                delete: {
+                    args: Prisma.UsuarioDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>;
+                };
+                update: {
+                    args: Prisma.UsuarioUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.UsuarioDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.UsuarioUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.UsuarioUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>[];
+                };
+                upsert: {
+                    args: Prisma.UsuarioUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$UsuarioPayload>;
+                };
+                aggregate: {
+                    args: Prisma.UsuarioAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateUsuario>;
+                };
+                groupBy: {
+                    args: Prisma.UsuarioGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.UsuarioGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.UsuarioCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.UsuarioCountAggregateOutputType> | number;
+                };
+            };
+        };
         Reserva: {
             payload: Prisma.$ReservaPayload<ExtArgs>;
             fields: Prisma.ReservaFieldRefs;
@@ -282,6 +357,15 @@ export declare const TransactionIsolationLevel: {
     readonly Serializable: "Serializable";
 };
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel];
+export declare const UsuarioScalarFieldEnum: {
+    readonly id: "id";
+    readonly email: "email";
+    readonly passwordHash: "passwordHash";
+    readonly rol: "rol";
+    readonly createdAt: "createdAt";
+    readonly updatedAt: "updatedAt";
+};
+export type UsuarioScalarFieldEnum = (typeof UsuarioScalarFieldEnum)[keyof typeof UsuarioScalarFieldEnum];
 export declare const ReservaScalarFieldEnum: {
     readonly id: "id";
     readonly experienciaId: "experienciaId";
@@ -320,6 +404,8 @@ export declare const NullsOrder: {
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder];
 export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>;
 export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>;
+export type EnumRolUsuarioFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RolUsuario'>;
+export type ListEnumRolUsuarioFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RolUsuario[]'>;
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>;
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>;
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>;
@@ -361,6 +447,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 }
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter;
 export type GlobalOmitConfig = {
+    usuario?: Prisma.UsuarioOmit;
     reserva?: Prisma.ReservaOmit;
 };
 export type LogLevel = 'info' | 'query' | 'warn' | 'error';

@@ -18,6 +18,11 @@ export declare const MetodoPago: {
     readonly TRANSFERENCIA: "TRANSFERENCIA";
 };
 export type MetodoPago = (typeof MetodoPago)[keyof typeof MetodoPago];
+export declare const RolUsuario: {
+    readonly SUPER_ADMIN: "SUPER_ADMIN";
+    readonly GESTOR_RESERVAS: "GESTOR_RESERVAS";
+};
+export type RolUsuario = (typeof RolUsuario)[keyof typeof RolUsuario];
 export declare const MotivoCancelacion: {
     readonly CLIENTE_CANCELA: "CLIENTE_CANCELA";
     readonly HACIENDA_CANCELA: "HACIENDA_CANCELA";

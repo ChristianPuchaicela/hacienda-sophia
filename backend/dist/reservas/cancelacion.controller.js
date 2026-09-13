@@ -10,7 +10,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { BadRequestException, Body, Controller, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { CancelacionService } from './cancelacion.service.js';
 let CancelacionController = class CancelacionController {
     cancelacionService;
@@ -18,13 +21,14 @@ let CancelacionController = class CancelacionController {
         this.cancelacionService = cancelacionService;
     }
     async cancelar(id, body) {
-        const motivo = body?.motivo;
-        if (motivo !== 'cliente' && motivo !== 'hacienda') {
-            throw new BadRequestException('motivo es requerido ("cliente" o "hacienda")');
+        const { clienteEmail } = body ?? {};
+        if (typeof clienteEmail !== 'string' || !clienteEmail.includes('@')) {
+            throw new BadRequestException('clienteEmail es requerido');
         }
-        return motivo === 'cliente'
-            ? this.cancelacionService.cancelarPorCliente(id)
-            : this.cancelacionService.cancelarPorHacienda(id);
+        return this.cancelacionService.cancelarPorCliente(id, clienteEmail);
+    }
+    async cancelarPorHacienda(id) {
+        return this.cancelacionService.cancelarPorHacienda(id);
     }
     async procesarReembolso(id) {
         return this.cancelacionService.procesarReembolso(id);
@@ -39,7 +43,18 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CancelacionController.prototype, "cancelar", null);
 __decorate([
+    Post(':id/cancelar-hacienda'),
+    UseGuards(JwtAuthGuard, RolesGuard),
+    Roles('GESTOR_RESERVAS', 'SUPER_ADMIN'),
+    __param(0, Param('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], CancelacionController.prototype, "cancelarPorHacienda", null);
+__decorate([
     Post(':id/procesar-reembolso'),
+    UseGuards(JwtAuthGuard, RolesGuard),
+    Roles('GESTOR_RESERVAS', 'SUPER_ADMIN'),
     __param(0, Param('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),

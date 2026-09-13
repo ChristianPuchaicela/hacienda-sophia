@@ -26,8 +26,15 @@ let ConfirmacionEmailService = ConfirmacionEmailService_1 = class ConfirmacionEm
                 `Monto pagado: $${(reserva.montoCentavos / 100).toFixed(2)} USD`,
                 '',
                 '¡Te esperamos en Hacienda Sophia!',
+                '',
+                `¿Necesitas cancelarla o pedir un reembolso? Entra a: ${this.urlMiReserva(reserva.id, reserva.clienteEmail)}`,
             ].join('\n'),
         });
+    }
+    urlMiReserva(reservaId, clienteEmail) {
+        const base = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+        const query = new URLSearchParams({ reservaId, email: clienteEmail });
+        return `${base}/mi-reserva?${query}`;
     }
     async notificarRechazo(reserva, motivo) {
         await this.enviar({

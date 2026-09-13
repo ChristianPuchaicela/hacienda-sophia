@@ -97,6 +97,15 @@ export class ReservasService {
     return this.obtenerOFallar(id);
   }
 
+  /**
+   * RF-007 — Listar todas las reservas para el panel de staff.
+   */
+  async listar(): Promise<Reserva[]> {
+    return this.prisma.reserva.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   /** PAG-002 (webhook de Kushki) — aprueba el pago. */
   async marcarPagoAprobado(id: string, kushkiTicketNumber?: string): Promise<Reserva> {
     const reserva = await this.obtenerOFallar(id);

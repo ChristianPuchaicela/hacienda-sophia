@@ -22,8 +22,11 @@ let CancelacionService = CancelacionService_1 = class CancelacionService {
         this.strapi = strapi;
         this.kushki = kushki;
     }
-    async cancelarPorCliente(reservaId) {
+    async cancelarPorCliente(reservaId, clienteEmail) {
         const reserva = await this.reservasService.obtenerPorId(reservaId);
+        if (reserva.clienteEmail.toLowerCase() !== clienteEmail.toLowerCase()) {
+            throw new BadRequestException('El correo no coincide con el de la reserva');
+        }
         if (reserva.estado === 'PENDIENTE_PAGO' || reserva.estado === 'PENDIENTE_VERIFICACION') {
             return this.reservasService.aplicarTransicion(reserva, 'CLIENTE_CANCELA', {
                 motivoCancelacion: 'CLIENTE_CANCELA',

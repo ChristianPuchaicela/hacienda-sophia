@@ -1,29 +1,35 @@
 // @spec-anchor: pagos/transferencia-bancaria
+// @spec-anchor: arquitectura/autenticacion-backend
 import {
   BadRequestException,
   Body,
   Controller,
   Get,
   NotFoundException,
+  Param,
   Post,
   Query,
+  StreamableFile,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { createReadStream, existsSync, mkdirSync, unlink } from 'node:fs';
 import { diskStorage } from 'multer';
-import { existsSync, mkdirSync, unlink } from 'node:fs';
-import { extname, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
+import { Roles } from '../../auth/roles.decorator.js';
+import { RolesGuard } from '../../auth/roles.guard.js';
 import { ReservasService } from '../../reservas/reservas.service.js';
 import { TIPOS_PERMITIDOS, TransferenciaService } from './transferencia.service.js';
 
 // Carpeta local para comprobantes (PAG-006). No hay storage en la nube
 // definido todavía para este proyecto — ver nota de implementación en
 // specs/04-pagos-y-reservas/transferencia-bancaria.md. Queda fuera de git
-// (backend/.gitignore) y, por ahora, sin control de acceso por rol: el
-// backend no tiene autenticación/RBAC implementado todavía (ningún spec
-// de auth existe en specs/), así que el criterio de aceptación "acceso
-// restringido a Gestor de Reservas y Super Admin" no puede cumplirse aún.
+// (backend/.gitignore). El acceso restringido del criterio de aceptación
+// ("solo Gestor de Reservas y Super Admin") ahora sí se cumple —
+// `descargarComprobante` es el único lugar que lee este directorio.
 const CARPETA_COMPROBANTES = join(process.cwd(), 'uploads', 'comprobantes');
 
 @Controller('payments/transferencia')
@@ -123,5 +129,27 @@ export class TransferenciaController {
     }
 
     return { recibido: true, archivo: archivo.filename };
+  }
+
+  /**
+   * PAG-006/PAG-007 — el Gestor de Reservas descarga el comprobante para
+   * verificarlo. Antes de esto no había ninguna forma de servir estos
+   * archivos: quedaban en disco sin que nada los expusiera por HTTP.
+   * Ahora que existe `arquitectura/autenticacion-backend`, el criterio de
+   * aceptación original ("acceso restringido a Gestor de Reservas y
+   * Super Admin") se puede cumplir de verdad — nunca se sirvió como
+   * archivo estático público.
+   */
+  @Get('comprobante/:archivo')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')
+  descargarComprobante(@Param('archivo') archivo: string): StreamableFile {
+    // `basename` descarta cualquier `../` — nunca confiar el path tal
+    // cual venga en la URL.
+    const ruta = join(CARPETA_COMPROBANTES, basename(archivo));
+    if (!existsSync(ruta)) {
+      throw new NotFoundException('Comprobante no encontrado');
+    }
+    return new StreamableFile(createReadStream(ruta));
   }
 }

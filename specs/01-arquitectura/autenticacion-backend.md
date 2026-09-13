@@ -5,7 +5,12 @@ title: Autenticación y roles del Backend API
 status: implementado
 domain: arquitectura
 depends_on: [SP-005, SP-006, SP-007]
-code_paths: ["backend/src/auth/"]
+code_paths:
+  [
+    "backend/src/auth/",
+    "frontend/src/app/staff/",
+    "frontend/src/lib/auth/auth-client.ts",
+  ]
 test_paths: ["backend/src/auth/auth.service.spec.ts", "backend/src/auth/roles.guard.spec.ts"]
 ---
 
@@ -55,9 +60,11 @@ del sitio pueda hacerlo.*
 - **Semilla del primer usuario**: `AuthService.onModuleInit()` crea un Super Admin desde `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD` (variables de entorno) si todavía no existe ningún usuario con ese correo — idempotente, seguro de dejar en cualquier arranque. Sin esas variables, no crea nada (mismo patrón que el resto de los "falta un dato real" de este proyecto, salvo que acá el dato lo define el equipo de desarrollo, no el cliente).
 - **`JWT_SECRET` es obligatorio** — `AuthModule` lanza un error al arrancar si falta, en vez de firmar tokens con un secreto "adivinable" en silencio. `docker-compose.yml` lo toma de `${JWT_SECRET}` (un `.env` en la raíz del repo, nunca versionado) con la sintaxis `${JWT_SECRET:?mensaje}` de Docker Compose, que falla explícitamente si no está seteado.
 - **Endpoints protegidos con `@Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')`:**
+  - `GET /reservas` (listado, panel de staff) y `GET /reservas/:id` (detalle)
   - `POST /reservas/:id/verificar-comprobante` (PAG-007)
   - `POST /reservas/:id/cancelar-hacienda` (POL-005 — antes vivía como una rama `motivo: "hacienda"` dentro de `POST /reservas/:id/cancelar`; se separó a su propio endpoint para poder protegerlo con un guard declarativo sin tener que hacerlo condicional dentro del método)
   - `POST /reservas/:id/procesar-reembolso` (POL-006/007)
+  - `GET /payments/transferencia/comprobante/:archivo` (PAG-006/007 — antes ningún endpoint servía estos archivos por HTTP; el panel de staff enlazaba a un `/uploads/...` estático que nunca existió, un 404 real)
 - **`POST /reservas/:id/cancelar`** (cancelación del cliente) y **`GET /reservas/:id/buscar`** siguen sin login a propósito — son la página pública "Mi reserva" (`pagos/cancelacion-y-reembolsos`), que verifica `clienteEmail` en su lugar (no hay cuentas de cliente en este proyecto).
-- **Gap conocido, no resuelto acá:** `GET /reservas/:id` (sin sufijo `/buscar`) sigue sin ninguna verificación — devuelve los datos completos de la reserva a quien conozca/adivine el id. Es de menor severidad que las acciones de staff (es de solo lectura, y el id es un `cuid()` difícil de adivinar) y no estaba en el alcance de este pedido, pero conviene revisarlo cuando se toque este archivo de nuevo.
-- **Verificado en vivo** (Docker + backend local): login con el Super Admin creado por la semilla, un endpoint de staff sin token → 401, con token pero sin el rol requerido → 403, con token y rol correcto → 200.
+- **Panel de staff (`frontend/src/app/staff/`):** login, listado y detalle de reserva (aprobar/rechazar comprobante), construido en paralelo por otro trabajo de frontend mientras se implementaba este spec. **Bug real encontrado y corregido:** `lib/auth/auth-client.ts` guardaba `data.access_token` (snake_case) pero el Backend devuelve `accessToken` (camelCase) — el login parecía funcionar (200 del Backend) pero guardaba `undefined` como token, así que la siguiente pantalla protegida siempre rechazaba con 401. El texto del login también decía "credenciales de Strapi", lo cual es incorrecto y confunde: son credenciales del `Usuario` del Backend, sin relación con Strapi (ver justificación arriba) — corregido.
+- **Verificado en vivo** (Docker + backend local): login con el Super Admin creado por la semilla y con un segundo usuario `GESTOR_RESERVAS` creado a mano, un endpoint de staff sin token → 401, con contraseña incorrecta → 401, con token y rol correcto → pasa (llega al servicio, 404 sobre un id inexistente en vez de 401/403).

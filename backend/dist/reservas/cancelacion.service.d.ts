@@ -8,7 +8,7 @@ export declare class CancelacionService {
     private readonly kushki;
     private readonly logger;
     constructor(reservasService: ReservasService, strapi: StrapiService, kushki: KushkiService);
-    cancelarPorCliente(reservaId: string): Promise<Reserva>;
+    cancelarPorCliente(reservaId: string, clienteEmail: string): Promise<Reserva>;
     cancelarPorHacienda(reservaId: string): Promise<Reserva>;
     procesarReembolso(reservaId: string): Promise<Reserva>;
     private calcularPorcentajeReembolso;

@@ -39,11 +39,12 @@ test_paths: ["backend/src/payments/transferencia/transferencia.service.spec.ts"]
   archivo) y, si excede 5MB, se borra el archivo ya escrito — verificado
   en vivo con curl que ni un tipo inválido ni un archivo sobre el límite
   quedan huérfanos en disco.
-- **Gap conocido (criterio "acceso restringido"):** el backend no tiene
-  autenticación/RBAC implementado todavía — no existe ningún spec de auth
-  en `specs/`. Este criterio de aceptación no se puede cumplir hasta que
-  exista un spec de autenticación/roles; por ahora el endpoint de subida
-  no tiene ningún control de acceso.
+- **Actualización — `arquitectura/autenticacion-backend`:** el criterio
+  "acceso restringido a Gestor de Reservas y Super Admin" ya se cumple.
+  Antes de esto, además, ningún endpoint servía los comprobantes por HTTP
+  en absoluto (el panel de staff enlazaba a un `/uploads/...` estático
+  que nunca existió, un 404 real) — `GET /payments/transferencia/comprobante/:archivo`,
+  protegido por login, es el único lugar que lee ese directorio.
 - **Actualización — `funcionales/motor-reservas`:** PAG-007/PAG-008 ya
   están conectados. `POST /payments/transferencia/comprobante` dispara
   `COMPROBANTE_SUBIDO` sobre la Reserva real vía `ReservasService`

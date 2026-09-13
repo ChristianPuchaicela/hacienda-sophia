@@ -58,7 +58,17 @@ export class ReservasController {
     return this.reservasService.crear(body as CrearReservaDto);
   }
 
+  /** RF-007 — listado de todas las reservas para el panel de staff. */
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')
+  async listar() {
+    return this.reservasService.listar();
+  }
+
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')
   async obtener(@Param('id') id: string) {
     return this.reservasService.obtenerPorId(id);
   }

@@ -16,6 +16,10 @@ export const MetodoPago = {
     KUSHKI: 'KUSHKI',
     TRANSFERENCIA: 'TRANSFERENCIA'
 };
+export const RolUsuario = {
+    SUPER_ADMIN: 'SUPER_ADMIN',
+    GESTOR_RESERVAS: 'GESTOR_RESERVAS'
+};
 export const MotivoCancelacion = {
     CLIENTE_CANCELA: 'CLIENTE_CANCELA',
     HACIENDA_CANCELA: 'HACIENDA_CANCELA'

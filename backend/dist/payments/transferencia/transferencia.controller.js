@@ -10,11 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Query, UploadedFile, UseInterceptors, } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, StreamableFile, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { createReadStream, existsSync, mkdirSync, unlink } from 'node:fs';
 import { diskStorage } from 'multer';
-import { existsSync, mkdirSync, unlink } from 'node:fs';
-import { extname, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
+import { Roles } from '../../auth/roles.decorator.js';
+import { RolesGuard } from '../../auth/roles.guard.js';
 import { ReservasService } from '../../reservas/reservas.service.js';
 import { TIPOS_PERMITIDOS, TransferenciaService } from './transferencia.service.js';
 const CARPETA_COMPROBANTES = join(process.cwd(), 'uploads', 'comprobantes');
@@ -59,6 +62,13 @@ let TransferenciaController = class TransferenciaController {
         }
         return { recibido: true, archivo: archivo.filename };
     }
+    descargarComprobante(archivo) {
+        const ruta = join(CARPETA_COMPROBANTES, basename(archivo));
+        if (!existsSync(ruta)) {
+            throw new NotFoundException('Comprobante no encontrado');
+        }
+        return new StreamableFile(createReadStream(ruta));
+    }
 };
 __decorate([
     Get('datos-bancarios'),
@@ -98,6 +108,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", Promise)
 ], TransferenciaController.prototype, "subirComprobante", null);
+__decorate([
+    Get('comprobante/:archivo'),
+    UseGuards(JwtAuthGuard, RolesGuard),
+    Roles('GESTOR_RESERVAS', 'SUPER_ADMIN'),
+    __param(0, Param('archivo')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", StreamableFile)
+], TransferenciaController.prototype, "descargarComprobante", null);
 TransferenciaController = __decorate([
     Controller('payments/transferencia'),
     __metadata("design:paramtypes", [TransferenciaService,

@@ -1,3 +1,4 @@
+import { StreamableFile } from '@nestjs/common';
 import { ReservasService } from '../../reservas/reservas.service.js';
 import { TransferenciaService } from './transferencia.service.js';
 export declare class TransferenciaController {
@@ -9,4 +10,5 @@ export declare class TransferenciaController {
         recibido: boolean;
         archivo: string;
     }>;
+    descargarComprobante(archivo: string): StreamableFile;
 }

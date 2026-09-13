@@ -4,8 +4,10 @@ export declare class ReservasController {
     constructor(reservasService: ReservasService);
     disponibilidad(experienciaId: string | undefined, eventoId: string | undefined, fecha: string | undefined, personas: string | undefined): Promise<import("./reservas.service.js").DisponibilidadResultado>;
     crear(body: unknown): Promise<{
-        estado: import("../generated/prisma/enums.js").ReservaEstado;
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        estado: import("../generated/prisma/enums.js").ReservaEstado;
         clienteNombre: string;
         clienteEmail: string;
         fecha: Date;
@@ -20,12 +22,12 @@ export declare class ReservasController {
         asistenciaRegistrada: boolean | null;
         motivoCancelacion: import("../generated/prisma/enums.js").MotivoCancelacion | null;
         porcentajeReembolso: number | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
-    obtener(id: string): Promise<{
-        estado: import("../generated/prisma/enums.js").ReservaEstado;
+    listar(): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        estado: import("../generated/prisma/enums.js").ReservaEstado;
         clienteNombre: string;
         clienteEmail: string;
         fecha: Date;
@@ -40,12 +42,52 @@ export declare class ReservasController {
         asistenciaRegistrada: boolean | null;
         motivoCancelacion: import("../generated/prisma/enums.js").MotivoCancelacion | null;
         porcentajeReembolso: number | null;
+    }[]>;
+    obtener(id: string): Promise<{
+        id: string;
         createdAt: Date;
         updatedAt: Date;
+        estado: import("../generated/prisma/enums.js").ReservaEstado;
+        clienteNombre: string;
+        clienteEmail: string;
+        fecha: Date;
+        personas: number;
+        montoCentavos: number;
+        experienciaId: string | null;
+        eventoId: string | null;
+        clienteTelefono: string | null;
+        metodoPago: import("../generated/prisma/enums.js").MetodoPago | null;
+        comprobanteArchivo: string | null;
+        kushkiTicketNumber: string | null;
+        asistenciaRegistrada: boolean | null;
+        motivoCancelacion: import("../generated/prisma/enums.js").MotivoCancelacion | null;
+        porcentajeReembolso: number | null;
+    }>;
+    buscar(id: string, clienteEmail: string | undefined): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        estado: import("../generated/prisma/enums.js").ReservaEstado;
+        clienteNombre: string;
+        clienteEmail: string;
+        fecha: Date;
+        personas: number;
+        montoCentavos: number;
+        experienciaId: string | null;
+        eventoId: string | null;
+        clienteTelefono: string | null;
+        metodoPago: import("../generated/prisma/enums.js").MetodoPago | null;
+        comprobanteArchivo: string | null;
+        kushkiTicketNumber: string | null;
+        asistenciaRegistrada: boolean | null;
+        motivoCancelacion: import("../generated/prisma/enums.js").MotivoCancelacion | null;
+        porcentajeReembolso: number | null;
     }>;
     verificarComprobante(id: string, body: unknown): Promise<{
-        estado: import("../generated/prisma/enums.js").ReservaEstado;
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        estado: import("../generated/prisma/enums.js").ReservaEstado;
         clienteNombre: string;
         clienteEmail: string;
         fecha: Date;
@@ -60,7 +102,5 @@ export declare class ReservasController {
         asistenciaRegistrada: boolean | null;
         motivoCancelacion: import("../generated/prisma/enums.js").MotivoCancelacion | null;
         porcentajeReembolso: number | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
 }
