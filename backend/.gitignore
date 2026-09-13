@@ -4,5 +4,11 @@ node_modules
 
 /src/generated/prisma
 
+# Build compilado de `nest build`/`nest --watch` — se regenera con `npm
+# run build`, no tiene por qué versionarse (y cambia en cada recompile
+# local, generando ruido constante en git status).
+/dist/
+*.tsbuildinfo
+
 # Comprobantes de transferencia subidos localmente (pagos/transferencia-bancaria)
 /uploads/
