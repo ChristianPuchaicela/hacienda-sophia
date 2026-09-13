@@ -132,7 +132,7 @@ export default function ReservaDetailPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Reserva #{reserva.id.slice(-8).toUpperCase()}</h1>
             <p className="text-muted-foreground text-sm">
-              Creada el {format(new Date(reserva.createdAt), "dd de MMMM yyyy, HH:mm", { locale: es })}
+              Creada el {format(new Date(reserva.createdAt), "dd 'de' MMMM yyyy, HH:mm", { locale: es })}
             </p>
           </div>
           <EstadoBadge estado={reserva.estado} />

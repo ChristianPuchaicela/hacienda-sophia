@@ -60,7 +60,7 @@ export function ElegantCarousel() {
           loop
           muted
           playsInline
-          poster="/hero/hacienda-sophia-ejemplo-ecuador.png"
+          // poster="/hero/hacienda-sophia-ejemplo-ecuador.png"
           className="absolute inset-0 h-full w-full object-cover"
         >
           <source src="/home/hacienda-sophia-hero-ecuador.mp4" type="video/mp4" />

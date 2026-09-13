@@ -60,10 +60,19 @@ services:
       # docker-compose sí lee automáticamente) — nunca hardcodear un
       # secreto real acá, en un archivo versionado.
       JWT_SECRET: "${JWT_SECRET:?Generar uno con openssl rand -base64 32}"
-      # KUSHKI_*/TRANSFERENCIA_*/SMTP_*/SUPER_ADMIN_* no tienen valores
-      # reales todavía (ver backend/.env.example) — sin ellos acá, esos
-      # flujos quedan inactivos dentro de este stack de docker-compose
-      # hasta que se complete un mecanismo de secrets para producción.
+      # Semilla del primer Usuario (arquitectura/autenticacion-backend) —
+      # opcionales a propósito (a diferencia de JWT_SECRET arriba): si
+      # faltan, AuthService.onModuleInit() simplemente no crea a nadie en
+      # vez de fallar el arranque, porque acá el dato lo define el propio
+      # equipo de desarrollo, no el cliente. Sin esto seteado, no hay
+      # forma de obtener el primer login en este stack de docker-compose
+      # (no existe un endpoint de registro a propósito).
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+      # KUSHKI_*/TRANSFERENCIA_*/SMTP_* no tienen valores reales todavía
+      # (ver backend/.env.example) — sin ellos acá, esos flujos quedan
+      # inactivos dentro de este stack de docker-compose hasta que se
+      # complete un mecanismo de secrets para producción.
     ports:
       - "4000:4000"
     volumes:
