@@ -10,6 +10,7 @@ import { HistoriaPreview } from "@/components/home/historia-preview";
 import { TestimoniosGrid } from "@/components/home/testimonios-grid";
 import { getTestimonios } from "@/lib/cms/testimonio";
 import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
+import { ExperienciasDestacadas } from "@/components/home/experiencias-destacadas";
 
 export default async function Home() {
   const institucional = await getInstitucional();
@@ -26,6 +27,9 @@ export default async function Home() {
         <section aria-labelledby="historia-heading" className="mx-auto w-full container px-4 sm:px-6">
           <HistoriaPreview historia={institucional?.historia} />
         </section>
+
+        {/* Experiencias Destacadas (Carousel 3D) */}
+        <ExperienciasDestacadas />
 
         {/* 3. Testimonios (Mampostería/Grid Oscuro Premium) */}
         {testimonios.length > 0 && (

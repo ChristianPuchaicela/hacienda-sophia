@@ -2,7 +2,7 @@
 id: N/A
 anchor: diseno/carousel-3d-experiencias
 title: Carrusel 3D — Experiencias Destacadas / Últimos Logros
-status: draft
+status: implementado
 domain: diseno
 depends_on: [funcionales/catalogo-experiencias]
 code_paths: ["frontend/components/ui/carousel.tsx"]
