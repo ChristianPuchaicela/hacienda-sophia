@@ -83,10 +83,16 @@ Los plazos (72h, 24h, 5-10 días hábiles) son la propuesta inicial de trabajo �
   llamar — `procesarReembolso` solo loguea el monto a transferir
   manualmente y confirma la transición; el Gestor de Reservas hace la
   transferencia real desde su banco.
-- **Gap conocido:** `POST /reservas/:id/procesar-reembolso` sigue sin
-  ningún control de acceso — es una acción de staff (confirma que el
-  Gestor de Reservas ya ejecutó el reembolso), mismo gap de auth/RBAC que
-  el resto de los endpoints de staff en este proyecto.
+- **Actualización — `arquitectura/autenticacion-backend`:** el gap de
+  auth quedó cerrado. `POST /reservas/:id/procesar-reembolso` y la
+  cancelación por Hacienda (POL-005) ahora exigen login con rol
+  `GESTOR_RESERVAS` o `SUPER_ADMIN`. La cancelación por Hacienda se
+  separó a su propio endpoint, `POST /reservas/:id/cancelar-hacienda`
+  (antes era una rama `motivo: "hacienda"` dentro de
+  `POST /reservas/:id/cancelar`) — un guard declarativo no puede proteger
+  solo una rama condicional de un método, así que hacía falta su propia
+  ruta. `POST /reservas/:id/cancelar` (cliente) sigue público, protegido
+  solo por el chequeo de correo (ver más abajo).
 - **Actualización — página pública "Mi reserva"** (`frontend/src/app/mi-reserva/`,
   `MiReservaClient`): antes de esto, `POST /reservas/:id/cancelar` no era
   alcanzable desde ningún lugar del sitio — solo por API directa. Ahora

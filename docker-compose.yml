@@ -52,10 +52,18 @@ services:
       # "frontend", porque el navegador nunca resuelve nombres de la red
       # de docker-compose.
       FRONTEND_URL: http://localhost:3100
-      # KUSHKI_*/TRANSFERENCIA_*/SMTP_* no tienen valores reales todavía
-      # (ver backend/.env.example) — sin ellos acá, esos flujos quedan
-      # inactivos dentro de este stack de docker-compose hasta que se
-      # complete un mecanismo de secrets para producción.
+      # arquitectura/autenticacion-backend: obligatorio, el Backend no
+      # arranca sin esto (firma los JWT de sesión del staff) — a
+      # diferencia de KUSHKI_*/TRANSFERENCIA_*/SMTP_* de abajo, no puede
+      # quedar vacío. ${JWT_SECRET} se toma del entorno donde corra
+      # `docker compose` (o de un .env en la raíz del repo, que
+      # docker-compose sí lee automáticamente) — nunca hardcodear un
+      # secreto real acá, en un archivo versionado.
+      JWT_SECRET: "${JWT_SECRET:?Generar uno con openssl rand -base64 32}"
+      # KUSHKI_*/TRANSFERENCIA_*/SMTP_*/SUPER_ADMIN_* no tienen valores
+      # reales todavía (ver backend/.env.example) — sin ellos acá, esos
+      # flujos quedan inactivos dentro de este stack de docker-compose
+      # hasta que se complete un mecanismo de secrets para producción.
     ports:
       - "4000:4000"
     volumes:

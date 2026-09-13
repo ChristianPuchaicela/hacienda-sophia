@@ -1,4 +1,5 @@
 // @spec-anchor: funcionales/motor-reservas
+// @spec-anchor: arquitectura/autenticacion-backend
 import {
   BadRequestException,
   Body,
@@ -8,7 +9,11 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { validarCrearReservaDto, type CrearReservaDto } from './dto/crear-reserva.dto.js';
 import { ReservasService } from './reservas.service.js';
 
@@ -59,13 +64,14 @@ export class ReservasController {
   }
 
   /**
-   * Consulta pública de "Mi reserva" (sin autenticación en el proyecto
-   * todavía): exige el correo del cliente además del id — el id por sí
-   * solo (un `cuid()`, difícil de adivinar) ya es una barrera razonable,
-   * pero este segundo dato evita que alguien con acceso casual a un id
-   * ajeno (ej. lo vio en la URL de otra persona) vea o cancele esa
-   * reserva. No reemplaza autenticación real — mismo TODO(auth) que el
-   * resto de los endpoints de este archivo.
+   * Consulta pública de "Mi reserva" — a propósito sin login (el cliente
+   * no tiene cuenta en este proyecto): exige el correo del cliente
+   * además del id — el id por sí solo (un `cuid()`, difícil de adivinar)
+   * ya es una barrera razonable, pero este segundo dato evita que alguien
+   * con acceso casual a un id ajeno (ej. lo vio en la URL de otra
+   * persona) vea o cancele esa reserva. No reemplaza autenticación real,
+   * pero es deliberado acá — a diferencia de las acciones de staff de
+   * este archivo, que sí requieren login (ver `verificarComprobante`).
    */
   @Get(':id/buscar')
   async buscar(@Param('id') id: string, @Query('clienteEmail') clienteEmail: string | undefined) {
@@ -82,10 +88,10 @@ export class ReservasController {
   }
 
   /** PAG-007 — el Gestor de Reservas aprueba/rechaza el comprobante.
-   * TODO(auth): sin autenticación/RBAC implementado todavía, este
-   * endpoint no restringe quién puede llamarlo — ver la misma nota en
-   * pagos/transferencia-bancaria. */
+   * Acción de staff — ver specs/01-arquitectura/autenticacion-backend.md. */
   @Post(':id/verificar-comprobante')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')
   async verificarComprobante(@Param('id') id: string, @Body() body: unknown) {
     const aprobado = (body as { aprobado?: unknown })?.aprobado;
     if (typeof aprobado !== 'boolean') {

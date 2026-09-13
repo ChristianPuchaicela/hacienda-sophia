@@ -46,6 +46,30 @@ enum MetodoPago {
   TRANSFERENCIA
 }
 
+/// @spec-anchor: arquitectura/autenticacion-backend
+/// Mismos nombres de rol que `cms/roles-y-permisos` (Strapi) por
+/// consistencia conceptual, pero es una tabla de usuarios **separada**:
+/// el Backend API y el admin de Strapi son paneles distintos, con
+/// audiencias distintas (Gestor de Reservas nunca necesita loguearse a
+/// Strapi) — ver justificación en el spec.
+enum RolUsuario {
+  SUPER_ADMIN
+  GESTOR_RESERVAS
+}
+
+/// Usuarios del Backend API (staff) — no son clientes del sitio, que no
+/// tienen cuenta (ver `pagos/cancelacion-y-reembolsos`, "Mi reserva" usa
+/// id+correo, no login).
+model Usuario {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  /// bcrypt — nunca texto plano.
+  passwordHash String
+  rol          RolUsuario
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
 /// @spec-anchor: pagos/cancelacion-y-reembolsos
 /// Quién disparó la cancelación — el estado `REEMBOLSO_PENDIENTE` es el
 /// mismo para ambos casos (ver fsm-reserva.md), así que sin este campo se

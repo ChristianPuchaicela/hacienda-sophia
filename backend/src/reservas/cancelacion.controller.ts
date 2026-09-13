@@ -1,5 +1,9 @@
 // @spec-anchor: pagos/cancelacion-y-reembolsos
-import { BadRequestException, Body, Controller, Param, Post } from '@nestjs/common';
+// @spec-anchor: arquitectura/autenticacion-backend
+import { BadRequestException, Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { CancelacionService } from './cancelacion.service.js';
 
 @Controller('reservas')
@@ -7,35 +11,37 @@ export class CancelacionController {
   constructor(private readonly cancelacionService: CancelacionService) {}
 
   /**
-   * POL-001..005 — cancela la reserva. `motivo` distingue si la cancela
-   * el cliente o Hacienda (cada uno con su propia regla de reembolso).
-   *
-   * Con `motivo: "cliente"` (la página pública "Mi reserva") se exige
-   * también `clienteEmail`, verificado contra el de la Reserva — mismo
-   * criterio que `GET /reservas/:id/buscar`, no es autenticación real.
-   *
-   * TODO(auth): con `motivo: "hacienda"` no hay ningún control de acceso
-   * — nada impide que cualquiera lo llame así. Mismo gap que
-   * `POST /reservas/:id/verificar-comprobante`.
+   * POL-001..004 — cancelación pública iniciada por el cliente (página
+   * "Mi reserva"). Exige `clienteEmail`, verificado contra el de la
+   * Reserva — mismo criterio que `GET /reservas/:id/buscar`, no es
+   * autenticación real (no hay cuentas de cliente en este proyecto). La
+   * cancelación por Hacienda (POL-005) vive en su propio endpoint
+   * protegido — ver `cancelarPorHacienda` más abajo.
    */
   @Post(':id/cancelar')
   async cancelar(@Param('id') id: string, @Body() body: unknown) {
-    const { motivo, clienteEmail } = body as { motivo?: unknown; clienteEmail?: unknown };
-    if (motivo !== 'cliente' && motivo !== 'hacienda') {
-      throw new BadRequestException('motivo es requerido ("cliente" o "hacienda")');
-    }
-    if (motivo === 'hacienda') {
-      return this.cancelacionService.cancelarPorHacienda(id);
-    }
+    const { clienteEmail } = (body as { clienteEmail?: unknown }) ?? {};
     if (typeof clienteEmail !== 'string' || !clienteEmail.includes('@')) {
-      throw new BadRequestException('clienteEmail es requerido para cancelar como cliente');
+      throw new BadRequestException('clienteEmail es requerido');
     }
     return this.cancelacionService.cancelarPorCliente(id, clienteEmail);
   }
 
+  /** POL-005 — Hacienda cancela la experiencia (fuerza mayor, clima, cupo
+   * mínimo no alcanzado). Acción de staff — reembolso 100% siempre. */
+  @Post(':id/cancelar-hacienda')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')
+  async cancelarPorHacienda(@Param('id') id: string) {
+    return this.cancelacionService.cancelarPorHacienda(id);
+  }
+
   /** POL-006/007 — el Gestor de Reservas confirma que el reembolso ya se
-   * ejecutó (Kushki: se llama a su API; transferencia: manual). */
+   * ejecutó (Kushki: se llama a su API; transferencia: manual). Acción
+   * de staff. */
   @Post(':id/procesar-reembolso')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('GESTOR_RESERVAS', 'SUPER_ADMIN')
   async procesarReembolso(@Param('id') id: string) {
     return this.cancelacionService.procesarReembolso(id);
   }
