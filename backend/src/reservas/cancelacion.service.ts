@@ -31,8 +31,12 @@ export class CancelacionService {
    * anticipación hay, según `PoliticaCancelacion.plazos_horas` (Strapi,
    * leído en tiempo de ejecución — nunca hardcodeado).
    */
-  async cancelarPorCliente(reservaId: string): Promise<Reserva> {
+  async cancelarPorCliente(reservaId: string, clienteEmail: string): Promise<Reserva> {
     const reserva = await this.reservasService.obtenerPorId(reservaId);
+    if (reserva.clienteEmail.toLowerCase() !== clienteEmail.toLowerCase()) {
+      // Mismo mensaje que "no encontrada" — ver GET /reservas/:id/buscar.
+      throw new BadRequestException('El correo no coincide con el de la reserva');
+    }
 
     if (reserva.estado === 'PENDIENTE_PAGO' || reserva.estado === 'PENDIENTE_VERIFICACION') {
       return this.reservasService.aplicarTransicion(reserva, 'CLIENTE_CANCELA', {

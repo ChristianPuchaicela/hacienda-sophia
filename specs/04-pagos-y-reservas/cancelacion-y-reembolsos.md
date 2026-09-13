@@ -2,7 +2,7 @@
 id: POL-001, POL-002, POL-003, POL-004, POL-005, POL-006, POL-007
 anchor: pagos/cancelacion-y-reembolsos
 title: Política de cancelación y reembolsos
-status: en-progreso
+status: implementado
 domain: pagos
 depends_on: [SP-005, SP-006, SP-007]
 code_paths:
@@ -10,6 +10,8 @@ code_paths:
     "backend/src/reservas/cancelacion.service.ts",
     "backend/src/reservas/cancelacion.controller.ts",
     "backend/src/reservas/cancelacion.module.ts",
+    "frontend/src/app/mi-reserva/",
+    "frontend/src/components/reservas/mi-reserva-client.tsx",
   ]
 test_paths: ["backend/src/reservas/cancelacion.service.spec.ts"]
 ---
@@ -81,11 +83,28 @@ Los plazos (72h, 24h, 5-10 días hábiles) son la propuesta inicial de trabajo �
   llamar — `procesarReembolso` solo loguea el monto a transferir
   manualmente y confirma la transición; el Gestor de Reservas hace la
   transferencia real desde su banco.
-- **Gap conocido:** ninguno de los dos endpoints nuevos
-  (`POST /reservas/:id/cancelar`, `POST /reservas/:id/procesar-reembolso`)
-  tiene control de acceso — mismo gap de auth/RBAC que el resto de los
-  endpoints de staff en este proyecto.
-- **Verificado en vivo** (Docker, Postgres + Strapi reales): POL-004
-  (cancelar sin cargo en `PENDIENTE_PAGO`) y POL-001 (cancelar con >72h,
-  100% de reembolso, `REEMBOLSO_PENDIENTE`, motivo registrado)
-  funcionaron correctamente contra una reserva real.
+- **Gap conocido:** `POST /reservas/:id/procesar-reembolso` sigue sin
+  ningún control de acceso — es una acción de staff (confirma que el
+  Gestor de Reservas ya ejecutó el reembolso), mismo gap de auth/RBAC que
+  el resto de los endpoints de staff en este proyecto.
+- **Actualización — página pública "Mi reserva"** (`frontend/src/app/mi-reserva/`,
+  `MiReservaClient`): antes de esto, `POST /reservas/:id/cancelar` no era
+  alcanzable desde ningún lugar del sitio — solo por API directa. Ahora
+  el cliente busca su reserva con el id + el correo con el que reservó
+  (sin cuentas de usuario en el proyecto, es la única verificación
+  disponible — no es autenticación real) y puede cancelarla si sigue en
+  un estado cancelable. El enlace llega:
+  1. Desde el correo de confirmación (`ConfirmacionEmailService.enviarConfirmacion`
+     ahora incluye la URL con `reservaId`/`email` precargados).
+  2. Desde el footer del sitio ("Mi reserva"), para quien no tiene a mano
+     el correo.
+  El endpoint `POST /reservas/:id/cancelar` (con `motivo: "cliente"`) y el
+  nuevo `GET /reservas/:id/buscar` ahora exigen `clienteEmail` y lo
+  comparan contra el de la Reserva — verificado en vivo que un correo
+  equivocado da 404 sin confirmar que el id existe.
+- **Verificado en vivo** (Docker, Postgres + Strapi reales, backend
+  local): POL-004 (cancelar sin cargo en `PENDIENTE_PAGO`, de punta a
+  punta desde `/mi-reserva` con el id/correo precargados por query
+  string) y la protección por correo (id real + correo equivocado → 404)
+  funcionaron correctamente contra una reserva real. POL-001 (>72h → 100%
+  de reembolso) ya se había verificado antes vía API directa.

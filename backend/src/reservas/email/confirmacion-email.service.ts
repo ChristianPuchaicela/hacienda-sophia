@@ -49,8 +49,19 @@ export class ConfirmacionEmailService {
         `Monto pagado: $${(reserva.montoCentavos / 100).toFixed(2)} USD`,
         '',
         '¡Te esperamos en Hacienda Sophia!',
+        '',
+        // Único lugar donde el cliente puede ver/cancelar su reserva
+        // (no hay cuentas de usuario todavía) — sin este link en el
+        // correo, no tiene forma de encontrar esa página en el sitio.
+        `¿Necesitas cancelarla o pedir un reembolso? Entra a: ${this.urlMiReserva(reserva.id, reserva.clienteEmail)}`,
       ].join('\n'),
     });
+  }
+
+  private urlMiReserva(reservaId: string, clienteEmail: string): string {
+    const base = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+    const query = new URLSearchParams({ reservaId, email: clienteEmail });
+    return `${base}/mi-reserva?${query}`;
   }
 
   async notificarRechazo(reserva: Pick<ReservaEmailData, 'id' | 'clienteNombre' | 'clienteEmail'>, motivo: string): Promise<void> {

@@ -58,6 +58,29 @@ export class ReservasController {
     return this.reservasService.obtenerPorId(id);
   }
 
+  /**
+   * Consulta pública de "Mi reserva" (sin autenticación en el proyecto
+   * todavía): exige el correo del cliente además del id — el id por sí
+   * solo (un `cuid()`, difícil de adivinar) ya es una barrera razonable,
+   * pero este segundo dato evita que alguien con acceso casual a un id
+   * ajeno (ej. lo vio en la URL de otra persona) vea o cancele esa
+   * reserva. No reemplaza autenticación real — mismo TODO(auth) que el
+   * resto de los endpoints de este archivo.
+   */
+  @Get(':id/buscar')
+  async buscar(@Param('id') id: string, @Query('clienteEmail') clienteEmail: string | undefined) {
+    if (!clienteEmail) {
+      throw new BadRequestException('clienteEmail es requerido');
+    }
+    const reserva = await this.reservasService.obtenerPorId(id);
+    if (reserva.clienteEmail.toLowerCase() !== clienteEmail.toLowerCase()) {
+      // Mismo mensaje que "no existe" a propósito: no confirmar que el id
+      // es válido cuando el correo no coincide.
+      throw new NotFoundException('Reserva no encontrada');
+    }
+    return reserva;
+  }
+
   /** PAG-007 — el Gestor de Reservas aprueba/rechaza el comprobante.
    * TODO(auth): sin autenticación/RBAC implementado todavía, este
    * endpoint no restringe quién puede llamarlo — ver la misma nota en

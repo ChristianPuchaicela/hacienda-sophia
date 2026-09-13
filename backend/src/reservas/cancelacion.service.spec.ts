@@ -23,6 +23,7 @@ function crearPrismaFalso() {
       filas.set(fila.id as string, {
         experienciaId: 'exp-1',
         eventoId: null,
+        clienteEmail: 'cliente@example.com',
         clienteTelefono: null,
         comprobanteArchivo: null,
         kushkiTicketNumber: null,
@@ -77,10 +78,26 @@ describe('CancelacionService', () => {
 
   beforeEach(() => construir());
 
+  describe('verificación del correo (no es autenticación real, pero evita cancelar por id adivinado)', () => {
+    it('rechaza si el correo no coincide con el de la reserva', async () => {
+      prisma._sembrar({ id: 'r-email', estado: 'PENDIENTE_PAGO', fecha: horasDesdeAhora(1), montoCentavos: 1000 });
+      await expect(service.cancelarPorCliente('r-email', 'otro@example.com')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(prisma._filas.get('r-email').estado).toBe('PENDIENTE_PAGO');
+    });
+
+    it('el correo no distingue mayúsculas/minúsculas', async () => {
+      prisma._sembrar({ id: 'r-email-2', estado: 'PENDIENTE_PAGO', fecha: horasDesdeAhora(1), montoCentavos: 1000 });
+      const resultado = await service.cancelarPorCliente('r-email-2', 'CLIENTE@EXAMPLE.COM');
+      expect(resultado.estado).toBe('CANCELADA_CLIENTE');
+    });
+  });
+
   describe('POL-004 — sin pago confirmado, cancela sin cargo', () => {
     it('PENDIENTE_PAGO -> CANCELADA_CLIENTE con 0% de reembolso', async () => {
       prisma._sembrar({ id: 'r1', estado: 'PENDIENTE_PAGO', fecha: horasDesdeAhora(1), montoCentavos: 1000 });
-      const resultado = await service.cancelarPorCliente('r1');
+      const resultado = await service.cancelarPorCliente('r1', 'cliente@example.com');
       expect(resultado.estado).toBe('CANCELADA_CLIENTE');
       expect(resultado.porcentajeReembolso).toBe(0);
       expect(resultado.motivoCancelacion).toBe('CLIENTE_CANCELA');
@@ -93,7 +110,7 @@ describe('CancelacionService', () => {
         fecha: horasDesdeAhora(1),
         montoCentavos: 1000,
       });
-      const resultado = await service.cancelarPorCliente('r2');
+      const resultado = await service.cancelarPorCliente('r2', 'cliente@example.com');
       expect(resultado.estado).toBe('CANCELADA_CLIENTE');
       expect(resultado.porcentajeReembolso).toBe(0);
     });
@@ -102,21 +119,21 @@ describe('CancelacionService', () => {
   describe('POL-001..003 — CONFIRMADA, según antelación (política leída de Strapi)', () => {
     it('>=72h -> REEMBOLSO_PENDIENTE con 100%', async () => {
       prisma._sembrar({ id: 'r3', estado: 'CONFIRMADA', fecha: horasDesdeAhora(100), montoCentavos: 1000 });
-      const resultado = await service.cancelarPorCliente('r3');
+      const resultado = await service.cancelarPorCliente('r3', 'cliente@example.com');
       expect(resultado.estado).toBe('REEMBOLSO_PENDIENTE');
       expect(resultado.porcentajeReembolso).toBe(100);
     });
 
     it('entre 24h y 72h -> REEMBOLSO_PENDIENTE con el % configurado (50%)', async () => {
       prisma._sembrar({ id: 'r4', estado: 'CONFIRMADA', fecha: horasDesdeAhora(30), montoCentavos: 1000 });
-      const resultado = await service.cancelarPorCliente('r4');
+      const resultado = await service.cancelarPorCliente('r4', 'cliente@example.com');
       expect(resultado.estado).toBe('REEMBOLSO_PENDIENTE');
       expect(resultado.porcentajeReembolso).toBe(50);
     });
 
     it('<24h -> CANCELADA_CLIENTE con 0%', async () => {
       prisma._sembrar({ id: 'r5', estado: 'CONFIRMADA', fecha: horasDesdeAhora(5), montoCentavos: 1000 });
-      const resultado = await service.cancelarPorCliente('r5');
+      const resultado = await service.cancelarPorCliente('r5', 'cliente@example.com');
       expect(resultado.estado).toBe('CANCELADA_CLIENTE');
       expect(resultado.porcentajeReembolso).toBe(0);
     });
@@ -124,7 +141,7 @@ describe('CancelacionService', () => {
     it('usa el umbral de Strapi, no un valor hardcodeado: 30h ya no alcanza con una política de 48h', async () => {
       construir({ ...POLITICA_POR_DEFECTO, reembolsoParcialHoras: 48 });
       prisma._sembrar({ id: 'r6', estado: 'CONFIRMADA', fecha: horasDesdeAhora(30), montoCentavos: 1000 });
-      const resultado = await service.cancelarPorCliente('r6');
+      const resultado = await service.cancelarPorCliente('r6', 'cliente@example.com');
       expect(resultado.estado).toBe('CANCELADA_CLIENTE');
       expect(resultado.porcentajeReembolso).toBe(0);
     });
@@ -132,7 +149,7 @@ describe('CancelacionService', () => {
     it('si Strapi no responde, usa los valores por defecto documentados (72h/24h/50%) en vez de bloquear', async () => {
       construir(null);
       prisma._sembrar({ id: 'r7', estado: 'CONFIRMADA', fecha: horasDesdeAhora(30), montoCentavos: 1000 });
-      const resultado = await service.cancelarPorCliente('r7');
+      const resultado = await service.cancelarPorCliente('r7', 'cliente@example.com');
       expect(resultado.estado).toBe('REEMBOLSO_PENDIENTE');
       expect(resultado.porcentajeReembolso).toBe(50);
     });
