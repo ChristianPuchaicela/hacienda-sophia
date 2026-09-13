@@ -1,3 +1,4 @@
+// @spec-anchor: funcionales/motor-reservas
 "use client";
 
 import { useState } from "react";

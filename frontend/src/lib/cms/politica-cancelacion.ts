@@ -1,3 +1,4 @@
+// @spec-anchor: pagos/cancelacion-y-reembolsos
 import { strapiFetch } from "./client";
 
 export interface PlazosCancelacion {

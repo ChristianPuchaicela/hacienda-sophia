@@ -2,14 +2,16 @@
 id: RF-007, RF-008
 anchor: funcionales/motor-reservas
 title: Motor de reservas y confirmación
-status: en-progreso
+status: implementado
 domain: funcional
 depends_on: [SP-005]
 code_paths:
   [
     "backend/src/reservas/",
     "backend/src/cms/strapi.service.ts",
-    "frontend/src/app/experiencias/[slug]/reservar/",
+    "frontend/src/app/pagos/experiencia/[slug]/",
+    "frontend/src/components/reservas/",
+    "frontend/src/lib/reservas/",
   ]
 test_paths: ["backend/src/reservas/reservas.service.spec.ts"]
 ---
@@ -43,10 +45,35 @@ Este spec crea el registro de `Reserva` que consume `pagos/fsm-reserva` para tod
 
 ## Nota de implementación
 
-Implementado el Backend completo (`ReservasService`/`ReservasController` +
-`StrapiService`), verificado en vivo contra Postgres y Strapi reales (no
-solo con mocks) — ver detalle abajo. **Falta la página de reserva del
-frontend** (`/experiencias/[slug]/reservar/`), que sigue sin código.
+Backend y frontend completos, verificados en vivo contra Postgres, Strapi
+y el Backend reales (no solo con mocks) — ver detalle abajo.
+
+- **La página de reserva quedó en `/pagos/experiencia/[slug]/`, no en
+  `/experiencias/[slug]/reservar/`** como decía este spec originalmente.
+  El enlace "Proceder al Pago" de `/experiencias/[slug]` (agregado en
+  paralelo por otro trabajo de frontend, antes de que esta página
+  existiera) ya apuntaba a esa ruta — se construyó la página ahí para no
+  dejar un enlace roto, en vez de mover el enlace.
+- **`ReservaWizard`** (`frontend/src/components/reservas/reserva-wizard.tsx`)
+  es un único formulario (fecha/hora, personas con chequeo de
+  disponibilidad en tiempo real vía debounce, datos del cliente, método
+  de pago) que al confirmar crea la Reserva real
+  (`frontend/src/lib/reservas/reservas-client.ts` → `POST /reservas`) y
+  recién ahí muestra `KushkiCardForm`/`TransferenciaForm` con el
+  `reservaId`/monto reales — no antes, porque hasta ese momento no existe
+  una Reserva a la que asociar el pago.
+- **Bug real encontrado y corregido de paso:** `TransferenciaForm`
+  (construido por otro trabajo de frontend en paralelo) mostraba un
+  banco/RUC/número de cuenta **inventados** y simulaba la subida del
+  comprobante con un `setTimeout`, sin llamar nunca al Backend real. Se
+  reescribió para pedir los datos reales a
+  `GET /payments/transferencia/datos-bancarios` (hoy "PENDIENTE" — el
+  cliente no los ha entregado, ver `pagos/transferencia-bancaria` — y el
+  componente lo muestra como tal, nunca un dato inventado) y subir el
+  comprobante de verdad a `POST /payments/transferencia/comprobante`.
+- **Varios archivos de este trabajo en paralelo no traían el comentario
+  `@spec-anchor`** que exige `CLAUDE.md` (`payment-selector.tsx`,
+  `politica-cancelacion.ts`) — agregado.
 
 - **`Reserva.experienciaId`/`eventoId` guardan el `documentId` de Strapi
   (string), no el `id` numérico.** Bug real encontrado al probar en vivo:

@@ -1,9 +1,26 @@
+// @spec-anchor: pagos/transferencia-bancaria
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Copy, UploadCloud, CheckCircle2, Building2 } from "lucide-react";
+import { Dialog, DialogPopup, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Copy, UploadCloud, CheckCircle2, Building2, AlertTriangle, XCircle } from "lucide-react";
 import { cn } from "cn";
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
+const TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024;
+
+interface DatosBancarios {
+  titular: string;
+  banco: string;
+  tipoCuenta: string;
+  numeroCuenta: string;
+  cedulaRuc: string;
+  emailComprobante: string;
+  referencia: string;
+  montoUsd: number;
+}
 
 export interface TransferenciaFormProps {
   amountUsd: number;
@@ -11,38 +28,106 @@ export interface TransferenciaFormProps {
   className?: string;
 }
 
+/**
+ * PAG-005/006 — muestra los datos bancarios reales de la Reserva (con su
+ * referencia única) y sube el comprobante al Backend API. Antes este
+ * componente mostraba un banco/RUC/cuenta inventados y simulaba la subida
+ * con un `setTimeout` — nunca llamaba al backend. Corregido: nunca se
+ * debe mostrar un dato bancario que parezca real sin serlo.
+ */
 export function TransferenciaForm({ amountUsd, reservaId, className }: TransferenciaFormProps) {
+  const [datos, setDatos] = useState<DatosBancarios | null>(null);
+  const [cargandoDatos, setCargandoDatos] = useState(true);
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
+  const [estado, setEstado] = useState<"idle" | "subiendo" | "exito" | "error">("idle");
+  const [errorSubida, setErrorSubida] = useState<string | null>(null);
+  const router = useRouter();
 
-  const copyToClipboard = (text: string, field: string) => {
+  useEffect(() => {
+    let cancelado = false;
+    const query = new URLSearchParams({ reservaId, montoUsd: String(amountUsd) });
+
+    fetch(`${BACKEND_URL}/payments/transferencia/datos-bancarios?${query}`)
+      .then(async (res) => {
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.message ?? `Error ${res.status}`);
+        return body as DatosBancarios;
+      })
+      .then((body) => {
+        if (!cancelado) setDatos(body);
+      })
+      .catch(() => {
+        if (!cancelado) setErrorSubida("No se pudieron cargar los datos bancarios.");
+      })
+      .finally(() => {
+        if (!cancelado) setCargandoDatos(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [reservaId, amountUsd]);
+
+  function copyToClipboard(text: string, field: string) {
     navigator.clipboard.writeText(text);
     setCopiedField(field);
     setTimeout(() => setCopiedField(null), 2000);
-  };
-
-  const handleUpload = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsUploading(true);
-    // Simular subida de comprobante
-    setTimeout(() => {
-      setIsUploading(false);
-      setIsSuccess(true);
-    }, 2000);
-  };
-
-  if (isSuccess) {
-    return (
-      <div className={cn("flex flex-col items-center justify-center text-center p-8 bg-emerald-500/10 border border-emerald-500/20 rounded-3xl", className)}>
-        <CheckCircle2 className="w-16 h-16 text-emerald-600 mb-4" />
-        <h3 className="text-xl font-semibold text-emerald-700 mb-2">Comprobante Enviado</h3>
-        <p className="text-sm text-emerald-600/80 max-w-[280px]">
-          Hemos recibido tu comprobante. Tu reserva pasará a estado verificado en las próximas horas.
-        </p>
-      </div>
-    );
   }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setErrorArchivo(null);
+    if (!file) {
+      setArchivo(null);
+      return;
+    }
+    const tiposPermitidos = ["image/jpeg", "image/png", "application/pdf"];
+    if (!tiposPermitidos.includes(file.type)) {
+      setErrorArchivo("Formato no permitido. Usa JPG, PNG o PDF.");
+      setArchivo(null);
+      return;
+    }
+    if (file.size > TAMANO_MAXIMO_BYTES) {
+      setErrorArchivo("El archivo supera el máximo de 5 MB.");
+      setArchivo(null);
+      return;
+    }
+    setArchivo(file);
+  }
+
+  async function handleUpload(e: React.FormEvent) {
+    e.preventDefault();
+    if (!archivo) return;
+
+    setEstado("subiendo");
+    setErrorSubida(null);
+    try {
+      const formData = new FormData();
+      formData.append("reservaId", reservaId);
+      formData.append("comprobante", archivo);
+
+      const res = await fetch(`${BACKEND_URL}/payments/transferencia/comprobante`, {
+        method: "POST",
+        body: formData,
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        setErrorSubida(body.message ?? "No se pudo subir el comprobante.");
+        setEstado("error");
+        return;
+      }
+      setEstado("exito");
+    } catch {
+      setErrorSubida("Error de conexión al subir el comprobante. Intenta de nuevo.");
+      setEstado("error");
+    }
+  }
+
+
+
+  const datosNoConfigurados = datos?.banco === "PENDIENTE";
 
   return (
     <div className={cn("flex flex-col gap-8", className)}>
@@ -53,51 +138,42 @@ export function TransferenciaForm({ amountUsd, reservaId, className }: Transfere
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="font-semibold text-foreground">Datos de la Cuenta</h4>
+            <h4 className="font-semibold text-foreground">Datos de la cuenta</h4>
             <p className="text-xs text-muted-foreground">Transfiere el monto exacto a esta cuenta</p>
           </div>
         </div>
 
-        <dl className="space-y-4 text-sm">
-          <div className="flex justify-between items-center pb-3 border-b border-border/50">
-            <dt className="text-muted-foreground font-medium">Banco</dt>
-            <dd className="font-semibold text-foreground">Banco Pichincha</dd>
+        {cargandoDatos ? (
+          <p className="text-sm text-muted-foreground">Cargando datos bancarios…</p>
+        ) : !datos ? (
+          <p className="text-sm text-destructive">{errorSubida ?? "No se pudieron cargar los datos bancarios."}</p>
+        ) : datosNoConfigurados ? (
+          <div className="flex gap-3 text-sm text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <p>
+              Los datos bancarios todavía no están configurados. Contáctanos por WhatsApp para
+              coordinar el pago por transferencia.
+            </p>
           </div>
-          <div className="flex justify-between items-center pb-3 border-b border-border/50">
-            <dt className="text-muted-foreground font-medium">Tipo</dt>
-            <dd className="font-semibold text-foreground">Cuenta Corriente</dd>
-          </div>
-          
-          <div className="flex justify-between items-center pb-3 border-b border-border/50">
-            <dt className="text-muted-foreground font-medium">Titular</dt>
-            <dd className="flex items-center gap-3">
-              <span className="font-semibold text-foreground text-right max-w-[140px] sm:max-w-none truncate">Hacienda Sophia S.A.</span>
-              <button type="button" onClick={() => copyToClipboard("Hacienda Sophia S.A.", "titular")} className="text-primary hover:text-primary/80 transition-colors shrink-0" title="Copiar titular">
-                {copiedField === "titular" ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-              </button>
-            </dd>
-          </div>
-
-          <div className="flex justify-between items-center pb-3 border-b border-border/50">
-            <dt className="text-muted-foreground font-medium">RUC</dt>
-            <dd className="flex items-center gap-3">
-              <span className="font-mono text-foreground bg-white dark:bg-black/20 px-2 py-0.5 rounded">0991234567001</span>
-              <button type="button" onClick={() => copyToClipboard("0991234567001", "ruc")} className="text-primary hover:text-primary/80 transition-colors shrink-0" title="Copiar RUC">
-                {copiedField === "ruc" ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-              </button>
-            </dd>
-          </div>
-
-          <div className="flex justify-between items-center">
-            <dt className="text-muted-foreground font-medium">No. Cuenta</dt>
-            <dd className="flex items-center gap-3">
-              <span className="font-mono text-foreground font-bold text-lg tracking-wider">2100012345</span>
-              <button type="button" onClick={() => copyToClipboard("2100012345", "cuenta")} className="text-primary hover:text-primary/80 transition-colors shrink-0" title="Copiar cuenta">
-                {copiedField === "cuenta" ? <CheckCircle2 className="w-5 h-5 text-emerald-500" /> : <Copy className="w-5 h-5" />}
-              </button>
-            </dd>
-          </div>
-        </dl>
+        ) : (
+          <dl className="space-y-4 text-sm">
+            <CampoCopiable etiqueta="Banco" valor={datos.banco} campo="banco" copiedField={copiedField} onCopy={copyToClipboard} />
+            <CampoCopiable etiqueta="Tipo" valor={datos.tipoCuenta} campo="tipo" copiedField={copiedField} onCopy={copyToClipboard} />
+            <CampoCopiable etiqueta="Titular" valor={datos.titular} campo="titular" copiedField={copiedField} onCopy={copyToClipboard} />
+            <CampoCopiable etiqueta="RUC/Cédula" valor={datos.cedulaRuc} campo="ruc" copiedField={copiedField} onCopy={copyToClipboard} mono />
+            <CampoCopiable etiqueta="No. Cuenta" valor={datos.numeroCuenta} campo="cuenta" copiedField={copiedField} onCopy={copyToClipboard} mono destacado />
+            <CampoCopiable
+              etiqueta="Referencia (inclúyela en el motivo)"
+              valor={datos.referencia}
+              campo="referencia"
+              copiedField={copiedField}
+              onCopy={copyToClipboard}
+              mono
+              destacado
+              sinBorde
+            />
+          </dl>
+        )}
       </div>
 
       {/* Monto a Transferir */}
@@ -110,7 +186,7 @@ export function TransferenciaForm({ amountUsd, reservaId, className }: Transfere
       </div>
 
       {/* Upload Comprobante */}
-      <form onSubmit={handleUpload} className="space-y-6">
+      <form onSubmit={handleUpload} className="space-y-4">
         <div>
           <span className="block text-sm font-semibold text-foreground mb-3">Sube tu comprobante</span>
           <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-border/80 hover:border-primary/50 hover:bg-primary/5 rounded-2xl cursor-pointer transition-colors group">
@@ -119,29 +195,123 @@ export function TransferenciaForm({ amountUsd, reservaId, className }: Transfere
                 <UploadCloud className="w-6 h-6 text-muted-foreground group-hover:text-primary" />
               </div>
               <p className="mb-1 text-sm text-foreground font-medium">
-                Haz clic para subir o arrastra el archivo
+                {archivo ? archivo.name : "Haz clic para subir o arrastra el archivo"}
               </p>
               <p className="text-xs text-muted-foreground">PDF, PNG o JPG (Máx. 5MB)</p>
             </div>
-            <input type="file" className="hidden" accept=".pdf,.png,.jpg,.jpeg" required />
+            <input
+              type="file"
+              className="hidden"
+              accept=".pdf,.png,.jpg,.jpeg"
+              onChange={handleFileChange}
+              required
+            />
           </label>
+          {errorArchivo && <p className="mt-2 text-sm text-destructive">{errorArchivo}</p>}
         </div>
 
-        <Button 
-          type="submit" 
-          disabled={isUploading}
+        <Dialog open={estado === "exito" || estado === "error"} onOpenChange={(open) => {
+          if (!open && estado !== "exito") {
+            setEstado("idle");
+          }
+        }}>
+          <DialogPopup showClose={estado !== "exito"} className="text-center sm:max-w-md">
+            {estado === "exito" && (
+              <>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 mb-4">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                </div>
+                <DialogTitle className="text-xl">Comprobante enviado</DialogTitle>
+                <DialogDescription className="mt-2 text-base">
+                  Hemos recibido tu comprobante. El equipo de reservas lo revisará y confirmará tu reserva en las próximas horas.
+                </DialogDescription>
+                <div className="mt-6">
+                  <Button className="w-full" onClick={() => router.push("/experiencias")}>
+                    Volver a Experiencias
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {estado === "error" && (
+              <>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 mb-4">
+                  <XCircle className="h-6 w-6 text-destructive" />
+                </div>
+                <DialogTitle className="text-xl">Error al enviar comprobante</DialogTitle>
+                <DialogDescription className="mt-2 text-base">
+                  {errorSubida}
+                </DialogDescription>
+                <div className="mt-6 flex flex-col gap-3">
+                  <Button className="w-full" variant="outline" onClick={() => setEstado("idle")}>
+                    Intentar de nuevo
+                  </Button>
+                  <Button className="w-full" variant="ghost" onClick={() => router.push("/experiencias")}>
+                    Salir y regresar
+                  </Button>
+                </div>
+              </>
+            )}
+          </DialogPopup>
+        </Dialog>
+
+        <Button
+          type="submit"
+          disabled={!archivo || estado === "subiendo"}
           className="w-full h-12 text-base font-semibold shadow-md rounded-xl"
         >
-          {isUploading ? (
-            <span className="flex items-center gap-2">
-              <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              Enviando comprobante...
-            </span>
-          ) : (
-            "Notificar Pago"
-          )}
+          {estado === "subiendo" ? "Enviando comprobante…" : "Notificar pago"}
         </Button>
       </form>
+    </div>
+  );
+}
+
+function CampoCopiable({
+  etiqueta,
+  valor,
+  campo,
+  copiedField,
+  onCopy,
+  mono,
+  destacado,
+  sinBorde,
+}: {
+  etiqueta: string;
+  valor: string;
+  campo: string;
+  copiedField: string | null;
+  onCopy: (valor: string, campo: string) => void;
+  mono?: boolean;
+  destacado?: boolean;
+  sinBorde?: boolean;
+}) {
+  return (
+    <div className={cn("flex justify-between items-center", !sinBorde && "pb-3 border-b border-border/50")}>
+      <dt className="text-muted-foreground font-medium">{etiqueta}</dt>
+      <dd className="flex items-center gap-3">
+        <span
+          className={cn(
+            "text-foreground text-right max-w-[160px] sm:max-w-none truncate",
+            mono && "font-mono",
+            destacado ? "font-bold text-base tracking-wide" : "font-semibold",
+          )}
+        >
+          {valor}
+        </span>
+        <button
+          type="button"
+          onClick={() => onCopy(valor, campo)}
+          className="text-primary hover:text-primary/80 transition-colors shrink-0"
+          title={`Copiar ${etiqueta.toLowerCase()}`}
+        >
+          {copiedField === campo ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+          ) : (
+            <Copy className="w-4 h-4" />
+          )}
+        </button>
+      </dd>
     </div>
   );
 }

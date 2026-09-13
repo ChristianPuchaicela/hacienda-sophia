@@ -87,12 +87,12 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
       <FadeIn direction="up" delay={0.15} className="max-w-4xl mx-auto text-center space-y-4 mb-12">
         <div className="flex items-center justify-center gap-3">
           <DisponibilidadBadge experiencia={experiencia} />
-          <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
+          <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-primary">
             Tour / Experiencia
           </span>
         </div>
         
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight font-serif text-foreground bg-gradient-to-br from-orange-600 to-amber-500 bg-clip-text text-transparent pb-1">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight font-serif text-primary pb-1">
           {experiencia.nombre}
         </h1>
         
@@ -113,7 +113,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
         <div className="lg:col-span-5 space-y-6">
           <ScaleIn>
             {imagenPrincipal ? (
-              <div className="relative aspect-square w-full max-w-md mx-auto overflow-hidden rounded-[2rem] border border-border shadow-xl bg-orange-50/50 dark:bg-orange-950/20">
+              <div className="relative aspect-square w-full max-w-md mx-auto overflow-hidden rounded-[2rem] border border-border shadow-xl bg-primary/5 dark:bg-primary/10">
                 <Image
                   src={imagenPrincipal.url}
                   alt={imagenPrincipal.alternativeText || experiencia.nombre}
@@ -158,9 +158,9 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
           
           {/* Caja de Reserva (Buy Box - Glassmorphism) */}
           <FadeIn direction="left" delay={0.2}>
-            <div className="relative overflow-hidden rounded-2xl border border-orange-500/20 dark:border-orange-400/10 bg-orange-50/40 dark:bg-zinc-900/40 backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
+            <div className="relative overflow-hidden rounded-2xl border border-primary/20 dark:border-primary/10 bg-primary/5 dark:bg-zinc-900/40 backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
               {/* Subtle background glow */}
-              <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
               
               <div className="relative z-10">
                 {disponible ? (
@@ -180,7 +180,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
                       <div className="flex flex-col sm:flex-row gap-3">
                         <Link
                           href={`/pagos/experiencia/${experiencia.slug}`}
-                          className="flex-1 inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold rounded-xl text-white bg-orange-600 hover:bg-orange-700 shadow-lg shadow-orange-600/30 transition-all duration-300"
+                          className="flex-1 inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold rounded-xl text-primary-foreground bg-primary hover:bg-primary/90 shadow-lg shadow-primary/30 transition-all duration-300"
                         >
                           Proceder al Pago
                         </Link>
@@ -189,7 +189,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
                             numero={whatsapp.numero}
                             mensaje={`Hola, quiero información sobre la experiencia: ${experiencia.nombre}`}
                             label="Consultar"
-                            className="flex-1 justify-center py-3.5 text-sm rounded-xl border border-orange-500/30 bg-transparent text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-all duration-300"
+                            className="flex-1 justify-center py-3.5 text-sm rounded-xl border border-primary/30 bg-transparent text-primary hover:bg-primary/5 dark:hover:bg-primary/10 transition-all duration-300"
                           />
                         )}
                       </div>
@@ -212,10 +212,10 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
               <section aria-labelledby="descripcion-heading" className="space-y-4">
                 <h2 id="descripcion-heading" className="text-xl font-serif font-bold tracking-tight flex items-center gap-3 text-foreground">
                   Descripción del recorrido
-                  <div className="h-[1px] flex-1 bg-gradient-to-r from-orange-200 to-transparent dark:from-orange-900/50"></div>
+                  <div className="h-[1px] flex-1 bg-gradient-to-r from-primary/30 to-transparent dark:from-primary/20"></div>
                 </h2>
                 {experiencia.descripcion ? (
-                  <div className="prose prose-sm prose-orange dark:prose-invert max-w-none text-muted-foreground leading-relaxed">
+                  <div className="prose prose-sm prose-zinc dark:prose-invert max-w-none text-muted-foreground leading-relaxed">
                     <RichText text={experiencia.descripcion} />
                   </div>
                 ) : (

@@ -2,7 +2,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogPopup, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "cn";
 import { createKushkiCharge, kushkiPublicConfig } from "@/lib/pagos/kushki-client";
 import type { ICard } from "@kushki/js-sdk/Card";
@@ -46,6 +48,7 @@ export function KushkiCardForm({ amountUsd, reservaId, className }: KushkiCardFo
 
   const cardInstanceRef = useRef<ICard | null>(null);
   const [estado, setEstado] = useState<EstadoPago>({ paso: "cargando-sdk" });
+  const router = useRouter();
 
   useEffect(() => {
     let cancelado = false;
@@ -154,32 +157,50 @@ export function KushkiCardForm({ amountUsd, reservaId, className }: KushkiCardFo
         </div>
       </div>
 
-      {estado.paso === "rechazado" && (
-        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex gap-3 text-destructive items-start">
-          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p className="text-sm font-medium leading-relaxed">{estado.mensaje}</p>
-        </div>
-      )}
-      {estado.paso === "error" && (
-        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex gap-3 text-destructive items-start">
-          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p className="text-sm font-medium leading-relaxed">{estado.mensaje}</p>
-        </div>
-      )}
-      {estado.paso === "aprobado" && (
-        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex gap-3 text-emerald-600 items-start">
-          <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p className="text-sm font-medium leading-relaxed">
-            Pago aprobado exitosamente.{estado.ticketNumber ? ` Ticket: ${estado.ticketNumber}` : ""}
-          </p>
-        </div>
-      )}
+      <Dialog open={estado.paso === "aprobado" || estado.paso === "rechazado" || estado.paso === "error"} onOpenChange={(open) => {
+        if (!open && estado.paso !== "aprobado") {
+          setEstado({ paso: "listo" }); // Permitir reintentar si lo cierran
+        }
+      }}>
+        <DialogPopup showClose={estado.paso !== "aprobado"} className="text-center sm:max-w-md">
+          {estado.paso === "aprobado" && (
+            <>
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 mb-4">
+                <svg className="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+              </div>
+              <DialogTitle className="text-xl">¡Pago Exitoso!</DialogTitle>
+              <DialogDescription className="mt-2 text-base">
+                Tu reserva ha sido confirmada. {estado.ticketNumber ? `Ticket de transacción: ${estado.ticketNumber}` : ""}
+              </DialogDescription>
+              <div className="mt-6">
+                <Button className="w-full" onClick={() => router.push("/experiencias")}>
+                  Volver a Experiencias
+                </Button>
+              </div>
+            </>
+          )}
+
+          {(estado.paso === "rechazado" || estado.paso === "error") && (
+            <>
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 mb-4">
+                <svg className="h-6 w-6 text-destructive" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+              <DialogTitle className="text-xl">Pago no realizado</DialogTitle>
+              <DialogDescription className="mt-2 text-base">
+                {estado.paso === "rechazado" ? estado.mensaje : estado.mensaje}
+              </DialogDescription>
+              <div className="mt-6 flex flex-col gap-3">
+                <Button className="w-full" variant="outline" onClick={() => setEstado({ paso: "listo" })}>
+                  Intentar con otra tarjeta
+                </Button>
+                <Button className="w-full" variant="ghost" onClick={() => router.push("/experiencias")}>
+                  Salir y regresar
+                </Button>
+              </div>
+            </>
+          )}
+        </DialogPopup>
+      </Dialog>
 
       <Button 
         type="submit" 

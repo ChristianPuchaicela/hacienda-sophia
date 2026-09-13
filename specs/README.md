@@ -42,7 +42,7 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | RF-005 | `funcionales/galeria` | `02-funcionales/galeria.md` | `frontend/src/app/galeria/` | implementado |
 | RF-006 | `funcionales/redes-sociales` | `02-funcionales/redes-sociales.md` | `frontend/src/components/social/` | implementado |
 | RF-016 | `funcionales/timeline-scroll-reveal` | `02-funcionales/timeline-scroll-reveal.md` | `frontend/src/components/timeline/` | implementado |
-| RF-007, RF-008 | `funcionales/motor-reservas` | `02-funcionales/motor-reservas.md` | `backend/src/reservas/`, `backend/src/cms/`, `frontend/src/app/experiencias/[slug]/reservar/` | en-progreso |
+| RF-007, RF-008 | `funcionales/motor-reservas` | `02-funcionales/motor-reservas.md` | `backend/src/reservas/`, `backend/src/cms/`, `frontend/src/app/pagos/experiencia/[slug]/` | implementado |
 | RF-013 | `funcionales/seo-tecnico` | `02-funcionales/seo-tecnico.md` | `frontend/src/app/sitemap.ts`, `frontend/src/app/robots.ts` | implementado |
 | RF-014 | `funcionales/responsive` | `02-funcionales/responsive.md` | `frontend/src/app/globals.css` | implementado |
 | RF-015 | `funcionales/arquitectura-extensible` | `02-funcionales/arquitectura-extensible.md` | (transversal) | aprobado |
