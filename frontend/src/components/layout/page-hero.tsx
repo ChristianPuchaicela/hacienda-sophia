@@ -42,6 +42,7 @@ export function PageHero({
             src="/hero/hacienda-sophia-logotipo-ecuador.png"
             alt="Logo Hacienda Sophia"
             fill
+            sizes="(max-width: 640px) 96px, (max-width: 1024px) 128px, 160px"
             className="object-contain object-left"
           />
         </motion.div>

@@ -31,8 +31,8 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
         const bgImage = bgImages[idx % bgImages.length];
 
         return (
-          <div 
-            key={valor.id} 
+          <div
+            key={valor.id}
             onClick={() => setActiveIndex(idx)}
             className={`
               relative flex cursor-pointer overflow-hidden rounded-[2rem] transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group
@@ -52,33 +52,33 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
             <div className={`absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 transition-opacity duration-700 ${isActive ? 'opacity-90' : 'opacity-70'}`}></div>
 
             {/* Contenido Expandido */}
-            <div 
+            <div
               className={`
                 absolute inset-0 p-6 md:p-10 flex flex-col justify-end
                 transition-all duration-500 delay-100
                 ${isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'}
               `}
             >
-               <span className="text-4xl md:text-6xl font-serif font-light text-white/40 mb-3 md:mb-4">
-                 {String(idx + 1).padStart(2, '0')}
-               </span>
-               <h3 className="text-2xl md:text-4xl font-serif font-bold text-white mb-3 md:mb-4 drop-shadow-md">
-                 {valor.titulo}
-               </h3>
-               <p className="text-sm md:text-lg text-zinc-200 leading-relaxed max-w-xl drop-shadow-md">
-                 {valor.descripcion}
-               </p>
+              <span className="text-4xl md:text-6xl font-serif font-light text-white/90 mb-3 md:mb-4">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <h3 className="text-2xl md:text-4xl font-serif font-bold text-white mb-3 md:mb-4 drop-shadow-md">
+                {valor.titulo}
+              </h3>
+              <p className="text-sm md:text-lg text-zinc-200 leading-relaxed max-w-xl drop-shadow-md">
+                {valor.descripcion}
+              </p>
             </div>
 
             {/* Título Colapsado (Vertical en desktop, Horizontal en móvil) */}
-            <div 
+            <div
               className={`
                 absolute inset-0 flex items-center justify-center sm:items-end sm:pb-12
                 transition-opacity duration-300
                 ${isActive ? 'opacity-0 pointer-events-none' : 'opacity-100 delay-300'}
               `}
             >
-              <h3 
+              <h3
                 className="text-xl lg:text-2xl font-serif font-medium text-white tracking-widest hidden sm:block whitespace-nowrap drop-shadow-xl"
                 style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
               >

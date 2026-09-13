@@ -36,6 +36,7 @@ export interface Ejemplar {
   genealogia?: string | null;
   fotos: StrapiMedia[];
   estado_venta: EjemplarEstadoVenta;
+  precio?: number;
 }
 
 const STRAPI_URL = process.env.STRAPI_URL ?? "http://localhost:1337";

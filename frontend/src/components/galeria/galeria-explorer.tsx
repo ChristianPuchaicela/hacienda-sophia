@@ -14,17 +14,12 @@ import {
 import { GaleriaCard } from "./galeria-card";
 import { ShareButton } from "./share-button";
 import { trackEvent } from "@/lib/analytics/track";
+import { motion, AnimatePresence } from "framer-motion";
 
 const TODAS_CATEGORIAS = "todas" as const;
 const TODOS_ANIOS = "todos" as const;
 const TODAS_FERIAS = "todas" as const;
 
-/**
- * Filtros (categoría + año + feria, combinables) + grilla + lightbox — todo
- * en un Client Component porque RF-005 pide que los filtros no recarguen la
- * página; el listado ya se trajo del servidor (ver app/galeria/page.tsx) y
- * acá solo se filtra en memoria.
- */
 export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
   const [categoria, setCategoria] = useState<GaleriaCategoria | typeof TODAS_CATEGORIAS>(
     TODAS_CATEGORIAS,
@@ -58,7 +53,6 @@ export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
 
   function abrirFoto(item: GaleriaItem) {
     setSeleccionado(item);
-    // ANL: `gallery_view` — "Imagen ampliada en galería" (ver specs/05-analytics/ga4-eventos.md).
     trackEvent("gallery_view", { category: item.categoria, year: item.anio });
   }
 
@@ -73,52 +67,65 @@ export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoría">
-        <FiltroChip
-          active={categoria === TODAS_CATEGORIAS}
-          onClick={() => setCategoria(TODAS_CATEGORIAS)}
-        >
-          Todas
-        </FiltroChip>
-        {GALERIA_CATEGORIAS.map((cat) => (
-          <FiltroChip key={cat} active={categoria === cat} onClick={() => setCategoria(cat)}>
-            {GALERIA_CATEGORIA_LABELS[cat]}
+      {/* Filtros */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex flex-wrap gap-2 p-1 bg-muted/50 rounded-[2rem] border border-border/50" role="group" aria-label="Filtrar por categoría">
+          <FiltroChip
+            active={categoria === TODAS_CATEGORIAS}
+            onClick={() => setCategoria(TODAS_CATEGORIAS)}
+          >
+            Todas
           </FiltroChip>
-        ))}
-      </div>
+          {GALERIA_CATEGORIAS.map((cat) => (
+            <FiltroChip key={cat} active={categoria === cat} onClick={() => setCategoria(cat)}>
+              {GALERIA_CATEGORIA_LABELS[cat]}
+            </FiltroChip>
+          ))}
+        </div>
 
-      <div className="flex flex-wrap gap-3">
-        {anios.length > 0 ? (
-          <select
-            value={anio}
-            onChange={(event) => setAnio(event.target.value)}
-            aria-label="Filtrar por año"
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-          >
-            <option value={TODOS_ANIOS}>Todos los años</option>
-            {anios.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        ) : null}
+        <div className="flex flex-wrap gap-3">
+          {anios.length > 0 ? (
+            <div className="relative">
+              <select
+                value={anio}
+                onChange={(event) => setAnio(event.target.value)}
+                aria-label="Filtrar por año"
+                className="appearance-none rounded-full border border-border/50 bg-background/50 backdrop-blur-sm pl-4 pr-10 py-2 text-sm font-medium hover:bg-muted/50 transition-colors focus:ring-2 focus:ring-primary/20 outline-none"
+              >
+                <option value={TODOS_ANIOS}>Todos los años</option>
+                {anios.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+          ) : null}
 
-        {ferias.length > 0 ? (
-          <select
-            value={feria}
-            onChange={(event) => setFeria(event.target.value)}
-            aria-label="Filtrar por feria"
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-          >
-            <option value={TODAS_FERIAS}>Todas las ferias</option>
-            {ferias.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-        ) : null}
+          {ferias.length > 0 ? (
+            <div className="relative">
+              <select
+                value={feria}
+                onChange={(event) => setFeria(event.target.value)}
+                aria-label="Filtrar por feria"
+                className="appearance-none rounded-full border border-border/50 bg-background/50 backdrop-blur-sm pl-4 pr-10 py-2 text-sm font-medium hover:bg-muted/50 transition-colors focus:ring-2 focus:ring-primary/20 outline-none"
+              >
+                <option value={TODAS_FERIAS}>Todas las ferias</option>
+                {ferias.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {filtrados.length === 0 ? (
@@ -127,15 +134,30 @@ export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
           description="Prueba con otra combinación de categoría, año o feria."
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {filtrados.map((item) => (
-            <li key={item.id}>
-              <GaleriaCard item={item} onOpen={() => abrirFoto(item)} />
-            </li>
-          ))}
-        </ul>
+        <motion.ul layout className="columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-4">
+          <AnimatePresence mode="popLayout">
+            {filtrados.map((item) => (
+              <motion.li
+                layout
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: -20 }}
+                transition={{ duration: 0.4, type: "spring", bounce: 0.3 }}
+                key={item.id}
+                className="break-inside-avoid mb-4 group"
+              >
+                <div className="relative rounded-2xl overflow-hidden bg-muted shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1">
+                  <GaleriaCard item={item} onOpen={() => abrirFoto(item)} />
+                  {/* Subtle overlay effect on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                </div>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </motion.ul>
       )}
 
+      {/* Lightbox Premium Glassmorphism */}
       <Dialog
         open={seleccionado !== null}
         onOpenChange={(open) => {
@@ -143,7 +165,7 @@ export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
         }}
       >
         {seleccionado ? (
-          <DialogPopup className="max-w-3xl p-2">
+          <DialogPopup className="max-w-6xl p-4 bg-zinc-950/80 backdrop-blur-2xl border-white/10 shadow-2xl overflow-hidden rounded-3xl">
             <DialogTitle className="sr-only">
               {GALERIA_CATEGORIA_LABELS[seleccionado.categoria]} — {seleccionado.anio}
             </DialogTitle>
@@ -152,27 +174,38 @@ export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
                 `${GALERIA_CATEGORIA_LABELS[seleccionado.categoria]} — ${seleccionado.anio}`}
             </DialogDescription>
 
-            {seleccionado.archivo ? (
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md">
-                <Image
-                  src={seleccionado.archivo.url}
-                  alt={seleccionado.archivo.alternativeText || ""}
-                  fill
-                  sizes="(min-width: 1024px) 768px, 90vw"
-                  className="object-contain"
+            <div className="relative flex flex-col h-[80vh]">
+              {seleccionado.archivo ? (
+                <div className="relative flex-1 w-full overflow-hidden rounded-2xl">
+                  <Image
+                    src={seleccionado.archivo.url}
+                    alt={seleccionado.archivo.alternativeText || ""}
+                    fill
+                    sizes="(min-width: 1024px) 1200px, 95vw"
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+              ) : null}
+
+              <div className="flex items-center justify-between px-6 py-4 mt-4 bg-white/5 rounded-2xl border border-white/10">
+                <div className="flex items-center gap-3 text-sm text-zinc-300 font-medium">
+                  <span className="px-3 py-1 rounded-full bg-white/10 text-white">
+                    {GALERIA_CATEGORIA_LABELS[seleccionado.categoria]}
+                  </span>
+                  <span>{seleccionado.anio}</span>
+                  {seleccionado.feria ? (
+                    <>
+                      <span className="opacity-50">•</span>
+                      <span className="text-zinc-400">{seleccionado.feria}</span>
+                    </>
+                  ) : ""}
+                </div>
+                <ShareButton
+                  title={`${GALERIA_CATEGORIA_LABELS[seleccionado.categoria]} — ${seleccionado.anio}`}
+                  url={typeof window !== "undefined" ? window.location.href : ""}
                 />
               </div>
-            ) : null}
-
-            <div className="flex items-center justify-between px-2 pt-2 text-sm text-muted-foreground">
-              <span>
-                {GALERIA_CATEGORIA_LABELS[seleccionado.categoria]} · {seleccionado.anio}
-                {seleccionado.feria ? ` · ${seleccionado.feria}` : ""}
-              </span>
-              <ShareButton
-                title={`${GALERIA_CATEGORIA_LABELS[seleccionado.categoria]} — ${seleccionado.anio}`}
-                url={typeof window !== "undefined" ? window.location.href : ""}
-              />
             </div>
           </DialogPopup>
         ) : null}
@@ -196,13 +229,21 @@ function FiltroChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+        "relative rounded-[1.5rem] px-5 py-2 text-sm font-medium transition-colors",
         active
-          ? "border-transparent bg-primary text-primary-foreground"
-          : "border-border bg-background text-muted-foreground hover:text-foreground",
+          ? "text-primary-foreground"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
       )}
     >
-      {children}
+      {active && (
+        <motion.div
+          layoutId="activeGaleriaFilter"
+          className="absolute inset-0 bg-primary rounded-[1.5rem] shadow-sm"
+          initial={false}
+          transition={{ type: "spring", stiffness: 500, damping: 30 }}
+        />
+      )}
+      <span className="relative z-10">{children}</span>
     </button>
   );
 }

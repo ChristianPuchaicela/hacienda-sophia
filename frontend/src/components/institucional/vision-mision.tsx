@@ -16,10 +16,11 @@ export function VisionMision({ vision, mision }: { vision?: string; mision?: str
     <div className="flex flex-col gap-12 md:gap-24 my-8 md:my-16">
       {/* Sección Visión */}
       <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-start">
-        <div className="flex justify-start">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight font-serif text-primary">
+        <div className="flex justify-start items-center gap-4 sm:gap-6">
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight font-serif text-primary shrink-0">
             Visión
           </h2>
+          <div className="h-1 w-32 sm:w-34 bg-primary rounded-full"></div>
         </div>
         <div className="text-base md:text-lg text-foreground/80 leading-relaxed pt-2 md:pt-4">
           {vision ?? "—"}
@@ -31,8 +32,9 @@ export function VisionMision({ vision, mision }: { vision?: string; mision?: str
         <div className="order-2 md:order-1 text-base md:text-lg text-foreground/80 leading-relaxed pt-2 md:pt-4">
           {mision ?? "—"}
         </div>
-        <div className="order-1 md:order-2 flex justify-start md:justify-end">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight font-serif text-primary">
+        <div className="order-1 md:order-2 flex justify-start md:justify-end items-center gap-4 sm:gap-6">
+          <div className="h-1 w-32 sm:w-34 bg-primary rounded-full"></div>
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight font-serif text-primary shrink-0">
             Misión
           </h2>
         </div>

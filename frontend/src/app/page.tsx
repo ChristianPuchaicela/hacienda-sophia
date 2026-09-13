@@ -30,11 +30,12 @@ export default async function Home() {
         {/* 3. Testimonios (Mampostería/Grid Oscuro Premium) */}
         {testimonios.length > 0 && (
           <section aria-labelledby="testimonios-heading" className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 space-y-12">
-            <div className="text-center space-y-4">
+            <div className="flex items-center justify-center gap-4 sm:gap-6 text-center max-w-4xl mx-auto mb-8">
+              <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
               <h2 id="testimonios-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
                 Voces de nuestros visitantes
               </h2>
-              <div className="h-1 w-16 bg-primary mx-auto rounded-full"></div>
+              <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
             </div>
             <TestimoniosGrid testimonios={testimonios} />
           </section>

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 
-const AUTO_ADVANCE_MS = 6000;
+const AUTO_ADVANCE_MS = 3500;
 
 interface Slide {
   titulo: string;
@@ -53,16 +53,18 @@ export function ElegantCarousel() {
 
   return (
     <section className="relative h-screen min-h-[600px] w-full flex flex-col items-center justify-center overflow-hidden bg-zinc-950">
-      {/* Imagen de fondo */}
+      {/* Video de fondo */}
       <div className="absolute inset-0 z-0 bg-black">
-        <Image
-          // src="/hero/hacienda-sophia-nosotros-ecuador.jpg"
-          src="/hero/hacienda-sophia-ejemplo-ecuador.png"
-          alt="Hacienda Sophia Background"
-          fill
-          className="object-cover"
-          priority
-        />
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster="/hero/hacienda-sophia-ejemplo-ecuador.png"
+          className="absolute inset-0 h-full w-full object-cover"
+        >
+          <source src="/home/hacienda-sophia-hero-ecuador.mp4" type="video/mp4" />
+        </video>
         {/* Overlay sutil para asegurar el contraste del texto sin oscurecer demasiado */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
       </div>
@@ -79,6 +81,7 @@ export function ElegantCarousel() {
             src="/hacienda-sophia-isotipo.svg"
             alt="Logo Hacienda Sophia"
             fill
+            sizes="(max-width: 640px) 96px, (max-width: 1024px) 128px, 160px"
             className="object-contain object-left"
           />
         </motion.div>
@@ -94,7 +97,7 @@ export function ElegantCarousel() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="text-5xl sm:text-7xl md:text-8xl lg:text-[100px] font-medium tracking-tighter text-white mb-8 drop-shadow-xl"
         >
-          Hacienda Sofía
+          Hacienda Sophia
         </motion.h1>
 
         {/* Eslogan Rotativo (Subtítulos o Títulos de los slides) */}

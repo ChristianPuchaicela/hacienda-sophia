@@ -11,6 +11,7 @@ import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
 import { CertificacionesGrid } from "@/components/institucional/certificaciones-grid";
 import { getCertificaciones } from "@/lib/cms/certificacion";
 import { PageHero } from "@/components/layout/page-hero";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Nosotros",
@@ -30,16 +31,36 @@ export default async function NosotrosPage() {
       />
 
       <div className="flex flex-col gap-24 md:gap-32 pb-24 md:pb-32 pt-16 md:pt-24">
-        
+
         {/* 1. Nuestra historia */}
-        <section aria-labelledby="historia-heading" className="mx-auto w-full max-w-7xl px-4 sm:px-6 space-y-8">
-          <div className="text-center space-y-4 max-w-3xl mx-auto mb-12">
+        <section aria-labelledby="historia-heading" className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <div className="flex items-center justify-center gap-4 sm:gap-6 text-center max-w-4xl mx-auto mb-12">
+            <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
             <h2 id="historia-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary">
               Nuestra historia
             </h2>
-            <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+            <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
           </div>
-          <HistoriaSection historia={institucional?.historia} />
+          
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mt-12">
+            {/* Textos - Izquierda */}
+            <div className="prose prose-zinc dark:prose-invert prose-lg text-muted-foreground leading-relaxed">
+              <HistoriaSection historia={institucional?.historia} />
+            </div>
+            
+            {/* Imagen - Derecha */}
+            <div className="flex justify-center lg:justify-end">
+              <div className="relative aspect-square sm:aspect-[4/3] lg:aspect-square w-full max-w-md overflow-hidden rounded-[2rem] shadow-2xl border border-border">
+                <Image
+                  src="/nosotros/hacienda-sophia-nuestra-historia-ecuador.jpeg"
+                  alt="Nuestra historia"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-1000 hover:scale-105"
+                />
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* 2. Visión y Misión (Ya tiene su propio diseño interno) */}
@@ -50,16 +71,19 @@ export default async function NosotrosPage() {
         {/* 3. Valores corporativos (Fondo Claro) */}
         <section aria-labelledby="valores-heading" className="w-full bg-zinc-50/50 py-24 sm:py-32 px-4 sm:px-6 relative overflow-hidden border-y border-border/50">
           <div className="mx-auto max-w-7xl space-y-16 relative z-10">
-            <div className="flex flex-col items-center text-center space-y-6 max-w-2xl mx-auto">
-              <h2 id="valores-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary">
-                Valores corporativos
-              </h2>
-              <div className="h-1 w-20 bg-primary rounded-full"></div>
-              <p className="text-xl text-muted-foreground font-light">
+            <div className="flex flex-col items-center text-center space-y-6 max-w-4xl mx-auto">
+              <div className="flex items-center justify-center gap-4 sm:gap-6 w-full">
+                <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
+                <h2 id="valores-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary">
+                  Valores corporativos
+                </h2>
+                <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
+              </div>
+              <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
                 Los principios inquebrantables que guían cada uno de nuestros pasos en Hacienda Sophia.
               </p>
             </div>
-            
+
             <ValoresGrid valores={institucional?.valores} />
           </div>
         </section>
@@ -76,15 +100,30 @@ export default async function NosotrosPage() {
         </section>
 
         {/* 5. Ubicación */}
-        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6 space-y-12">
-          <div className="text-center space-y-4">
-            <h2 id="ubicacion-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
-              Ubicación
-            </h2>
-            <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
-          </div>
-          <div className="w-full max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl border border-border/50">
-            <UbicacionMapa ubicacion={institucional?.ubicacion} />
+        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            
+            {/* Columna Izquierda: Mapa */}
+            <div className="relative h-[400px] lg:h-[500px] w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50 group order-2 lg:order-1">
+              <div className="w-full h-full [&>div]:h-full [&>div>p]:hidden [&_.aspect-video]:aspect-auto [&_.aspect-video]:h-full [&_.rounded-lg]:rounded-none [&_.border]:border-none [&_iframe]:h-full [&_iframe]:min-h-full">
+                <UbicacionMapa ubicacion={institucional?.ubicacion} />
+              </div>
+            </div>
+
+            {/* Columna Derecha: Textos */}
+            <div className="space-y-8 lg:pl-8 order-1 lg:order-2">
+              <div className="space-y-6">
+                <h2 id="ubicacion-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary leading-tight">
+                  Nuestra ubicación
+                </h2>
+                <div className="h-1 w-20 bg-primary rounded-full"></div>
+              </div>
+              
+              <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
+                {institucional?.ubicacion?.direccion || "Descubre dónde nace la mejor genética y dónde vivirás experiencias inolvidables."}
+              </p>
+            </div>
+
           </div>
         </section>
 

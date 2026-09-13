@@ -61,6 +61,7 @@ export default async function PruebaPagoKushkiPage() {
                     src="/hero/hacienda-sophia-nosotros-ecuador.jpg" 
                     alt="Experiencia"
                     fill
+                    sizes="96px"
                     className="object-cover"
                   />
                 </div>

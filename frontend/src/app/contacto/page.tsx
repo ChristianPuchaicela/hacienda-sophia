@@ -90,11 +90,14 @@ export default async function ContactoPage() {
         {faqs.length > 0 && (
           <section aria-labelledby="faq-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 px-4 sm:px-6">
             <div className="mx-auto max-w-4xl space-y-12">
-              <div className="text-center space-y-4">
-                <h2 id="faq-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
-                  Preguntas Frecuentes
-                </h2>
-                <div className="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+              <div className="flex flex-col items-center text-center space-y-6 max-w-4xl mx-auto mb-4">
+                <div className="flex items-center justify-center gap-4 sm:gap-6 w-full">
+                  <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
+                  <h2 id="faq-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
+                    Preguntas Frecuentes
+                  </h2>
+                  <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
+                </div>
                 <p className="text-muted-foreground text-lg pt-4 max-w-2xl mx-auto">
                   Respuestas rápidas a las consultas más comunes sobre nuestros ejemplares genéticos y experiencias de agroturismo.
                 </p>
