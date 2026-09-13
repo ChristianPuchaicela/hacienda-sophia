@@ -2,7 +2,7 @@
 id: PAG-001, PAG-002, PAG-003, PAG-004
 anchor: pagos/kushki
 title: Pago en línea con Kushki
-status: en-progreso
+status: implementado
 domain: pagos
 depends_on: [SP-006]
 code_paths:

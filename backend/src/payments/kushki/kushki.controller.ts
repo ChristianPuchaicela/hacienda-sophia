@@ -87,8 +87,9 @@ export class KushkiController {
       event?: string;
       ticketNumber?: string;
       metadata?: { reservaId?: string };
+      details?: { metadata?: { reservaId?: string } };
     };
-    const reservaId = evento.metadata?.reservaId;
+    const reservaId = evento.metadata?.reservaId || evento.details?.metadata?.reservaId;
 
     if (!reservaId) {
       this.logger.warn('Webhook sin metadata.reservaId — no se aplica ninguna transición.');
