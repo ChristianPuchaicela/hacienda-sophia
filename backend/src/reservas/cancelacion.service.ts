@@ -1,5 +1,6 @@
 // @spec-anchor: pagos/cancelacion-y-reembolsos
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+// @spec-anchor: pagos/fsm-reserva
+import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import { StrapiService, type PoliticaCancelacionCms } from '../cms/strapi.service.js';
 import { KushkiService } from '../payments/kushki/kushki.service.js';
 import { ReservasService } from './reservas.service.js';
@@ -57,7 +58,7 @@ export class CancelacionService {
         { umbralReembolsoParcialHoras: politica.reembolsoParcialHoras },
       );
     } catch (error) {
-      throw new BadRequestException((error as Error).message);
+      this.relanzarErrorDeTransicion(error);
     }
   }
 
@@ -76,7 +77,7 @@ export class CancelacionService {
         porcentajeReembolso: 100,
       });
     } catch (error) {
-      throw new BadRequestException((error as Error).message);
+      this.relanzarErrorDeTransicion(error);
     }
   }
 
@@ -125,7 +126,7 @@ export class CancelacionService {
     try {
       return await this.reservasService.aplicarTransicion(reserva, 'REEMBOLSO_PROCESADO', {});
     } catch (error) {
-      throw new BadRequestException((error as Error).message);
+      this.relanzarErrorDeTransicion(error);
     }
   }
 
@@ -138,6 +139,20 @@ export class CancelacionService {
       return politica.reembolsoParcialPorcentaje; // POL-002
     }
     return 0; // POL-003
+  }
+
+  /**
+   * pagos/fsm-reserva — `aplicarTransicion` puede lanzar dos cosas muy
+   * distintas: un `Error` plano de la FSM (transición inválida/guardia no
+   * satisfecha, ej. la reserva ya no está en el estado que este método
+   * asumía) — eso sí es un 400, la request no tenía sentido — o un
+   * `ConflictException` (409, carrera real detectada por el optimistic
+   * locking) — eso NO es un 400, es "reintenta", y degradarlo perdería
+   * esa distinción para quien llama.
+   */
+  private relanzarErrorDeTransicion(error: unknown): never {
+    if (error instanceof ConflictException) throw error;
+    throw new BadRequestException((error as Error).message);
   }
 
   private async obtenerPoliticaOFallback(): Promise<PoliticaCancelacionCms> {

@@ -1,5 +1,6 @@
 // @spec-anchor: funcionales/motor-reservas
-import { NotFoundException } from '@nestjs/common';
+// @spec-anchor: pagos/fsm-reserva
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CapacidadCms } from '../cms/strapi.service.js';
 import { validarCrearReservaDto, type CrearReservaDto } from './dto/crear-reserva.dto.js';
@@ -28,6 +29,7 @@ function crearPrismaFalso() {
           createdAt: new Date(),
           updatedAt: new Date(),
           estado: 'INICIADA',
+          version: 0,
           ...data,
         };
         filas.set(id, fila);
@@ -38,6 +40,24 @@ function crearPrismaFalso() {
         const fila = { ...filas.get(id), ...data, updatedAt: new Date() };
         filas.set(id, fila);
         return fila;
+      }),
+      /** pagos/fsm-reserva / pagos/kushki — optimistic locking: solo
+       * actualiza si TODOS los campos de `where` (version, estado, etc.)
+       * todavía coinciden con la fila en memoria, igual que la
+       * restricción real de Postgres vía Prisma. */
+      updateMany: vi.fn(async ({ where, data }: any) => {
+        const fila = filas.get(where.id);
+        if (!fila) return { count: 0 };
+        for (const [clave, valor] of Object.entries(where)) {
+          if (clave === 'id') continue;
+          if (fila[clave] !== valor) return { count: 0 };
+        }
+        const { version: incremento, ...resto } = data;
+        Object.assign(fila, resto, { updatedAt: new Date() });
+        if (incremento && typeof incremento === 'object' && 'increment' in incremento) {
+          fila.version += incremento.increment;
+        }
+        return { count: 1 };
       }),
       aggregate: vi.fn(async ({ where }: any) => {
         let suma = 0;
@@ -247,6 +267,93 @@ describe('ReservasService', () => {
       await service.expirarReservasVencidas();
 
       expect(prisma._filas.get(reserva.id).estado).toBe('EXPIRADA');
+    });
+  });
+
+  describe('pagos/fsm-reserva — optimistic locking en aplicarTransicion', () => {
+    it('reintento benigno: dos llamadas concurrentes con la misma foto de la reserva y el mismo destino no lanzan la segunda vez', async () => {
+      const reserva = await service.crear(dtoBase); // PENDIENTE_PAGO, version 1
+      // Dos "lecturas" idénticas, como si dos entregas del mismo webhook de
+      // Kushki hubieran leído la fila antes de que cualquiera escribiera.
+      const lectura1 = { ...reserva };
+      const lectura2 = { ...reserva };
+
+      const primera = await service.aplicarTransicion(lectura1, 'PAGO_APROBADO', {
+        kushkiTicketNumber: 'TCK-1',
+      });
+      expect(primera.estado).toBe('CONFIRMADA');
+
+      // La segunda todavía "cree" que la reserva sigue en version 1 — el
+      // mismo evento, mismo destino calculado → no debe lanzar, debe
+      // devolver la fila ya actualizada tal cual.
+      const segunda = await service.aplicarTransicion(lectura2, 'PAGO_APROBADO', {
+        kushkiTicketNumber: 'TCK-1',
+      });
+      expect(segunda.estado).toBe('CONFIRMADA');
+      expect(segunda.id).toBe(reserva.id);
+    });
+
+    it('carrera real: si otra transición ya movió la reserva a un estado distinto, lanza ConflictException sin pisarlo', async () => {
+      const reserva = await service.crear(dtoBase); // PENDIENTE_PAGO, version 1
+      const lecturaVieja = { ...reserva };
+
+      // Alguien más cancela la reserva primero (avanza la version real).
+      await service.aplicarTransicion({ ...reserva }, 'CLIENTE_CANCELA', {});
+
+      // La transición que "veníamos calculando" con la foto vieja intenta
+      // aprobar un pago sobre una reserva que ya no está PENDIENTE_PAGO en
+      // la base — no puede pisar la cancelación en silencio.
+      await expect(
+        service.aplicarTransicion(lecturaVieja, 'PAGO_APROBADO', { kushkiTicketNumber: 'TCK-1' }),
+      ).rejects.toThrow(ConflictException);
+
+      expect(prisma._filas.get(reserva.id).estado).toBe('CANCELADA_CLIENTE');
+    });
+  });
+
+  describe('pagos/kushki — reservarIntentoDeCobro (idempotencia del cobro)', () => {
+    it('reserva el mutex: incrementa version y deja estado/otros campos intactos', async () => {
+      const reserva = await service.crear(dtoBase); // PENDIENTE_PAGO, version 1
+
+      await service.reservarIntentoDeCobro(reserva.id);
+
+      const fila = prisma._filas.get(reserva.id);
+      expect(fila.version).toBe(2);
+      expect(fila.estado).toBe('PENDIENTE_PAGO');
+    });
+
+    it('rechaza si la reserva ya no está PENDIENTE_PAGO (ej. ya se confirmó o se canceló)', async () => {
+      const reserva = await service.crear(dtoBase);
+      await service.marcarPagoAprobado(reserva.id, 'TCK-1'); // → CONFIRMADA
+
+      await expect(service.reservarIntentoDeCobro(reserva.id)).rejects.toThrow(ConflictException);
+    });
+
+    it('carrera real: dos intentos de cobro simultáneos para la misma reserva — solo uno reserva el mutex, el otro nunca llegaría a golpear Kushki', async () => {
+      const reserva = await service.crear(dtoBase); // PENDIENTE_PAGO, version 1
+      // Congela la misma foto (version 1) para las dos lecturas internas
+      // de `reservarIntentoDeCobro`, como si dos requests concurrentes
+      // (doble submit/retry de red) hubieran leído la fila antes de que
+      // cualquiera de los dos escribiera — es la carrera real que este
+      // método existe para cerrar, no un artefacto de timing de test.
+      const fotoConcurrente = { ...prisma._filas.get(reserva.id) };
+      prisma.reserva.findUnique
+        .mockResolvedValueOnce(fotoConcurrente)
+        .mockResolvedValueOnce(fotoConcurrente);
+
+      const resultados = await Promise.allSettled([
+        service.reservarIntentoDeCobro(reserva.id),
+        service.reservarIntentoDeCobro(reserva.id),
+      ]);
+
+      const exitosos = resultados.filter((r) => r.status === 'fulfilled');
+      const fallidos = resultados.filter((r) => r.status === 'rejected');
+      expect(exitosos).toHaveLength(1);
+      expect(fallidos).toHaveLength(1);
+      expect((fallidos[0] as PromiseRejectedResult).reason).toBeInstanceOf(ConflictException);
+      // Solo un incremento real llegó a la fila — el mutex nunca deja
+      // pasar a los dos.
+      expect(prisma._filas.get(reserva.id).version).toBe(2);
     });
   });
 });

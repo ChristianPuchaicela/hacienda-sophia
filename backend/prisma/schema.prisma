@@ -121,10 +121,58 @@ model Reserva {
   /// estado, ver fsm-reserva.md).
   motivoCancelacion   MotivoCancelacion?
   porcentajeReembolso Int?
+  /// @spec-anchor: pagos/fsm-reserva — optimistic locking. Incrementado en
+  /// cada `ReservasService.aplicarTransicion` (y en el mutex de cobro de
+  /// `pagos/kushki`); un `updateMany` que no matchea la `version` leída
+  /// significa que la fila cambió entre la lectura y la escritura —
+  /// nunca se pisa un cambio concurrente en silencio (ver el spec para
+  /// el detalle de qué hace cada caller con esa señal).
+  version            Int           @default(0)
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 
   @@index([experienciaId, fecha])
   @@index([eventoId, fecha])
   @@index([estado])
+}
+
+/// @spec-anchor: pagos/kushki
+/// @spec-anchor: arquitectura/observabilidad-pagos
+/// Auditoría + deduplicación de webhooks de proveedores de pago (hoy solo
+/// Kushki, `proveedor` deja la puerta abierta a otros). El `@@unique` de
+/// abajo es el mecanismo real de dedup: un `create` que choca con esa
+/// restricción (mismo ticketNumber+evento ya recibido) es la señal de que
+/// es una entrega repetida — no depende de un SELECT previo (que sería
+/// una carrera igual a la que se está evitando en el resto de este spec).
+model WebhookEvento {
+  id           String   @id @default(cuid())
+  proveedor    String
+  evento       String
+  /// Puede ser null en eventos que Kushki no manda con ticketNumber (ej.
+  /// un webhook malformado que ni siquiera llega a tener uno) — el
+  /// `@@unique` de abajo permite múltiples null porque Postgres no los
+  /// considera iguales entre sí; esos casos no se dedupan por ticket,
+  /// solo quedan auditados.
+  ticketNumber String?
+  reservaId    String?
+  /// Payload completo tal cual llegó, para poder reconstruir un pago en
+  /// disputa sin depender de que el log del contenedor todavía exista.
+  /// En una entrega duplicada guarda el payload de la PRIMERA entrega —
+  /// el `@@unique` de abajo impide que exista más de una fila por
+  /// ticketNumber+evento, así que no se pisa con el de una repetición.
+  payloadCrudo Json
+  /// "aplicado" | "invalido" | "error" — el resultado de la PRIMERA
+  /// entrega de este webhook (ver arquitectura/observabilidad-pagos).
+  /// Una entrega duplicada no tiene su propio resultado — no reaplica
+  /// nada, ver `vecesRecibido`.
+  resultado    String
+  /// Cuántas veces llegó este mismo webhook (Kushki reintenta si no
+  /// recibe 200). Arranca en 1; cada choque contra el `@@unique` de
+  /// abajo lo incrementa en vez de fallar — así una entrega repetida
+  /// sigue siendo visible en la auditoría aunque no tenga su propia fila.
+  vecesRecibido Int      @default(1)
+  createdAt    DateTime @default(now())
+
+  @@unique([proveedor, ticketNumber, evento])
+  @@index([reservaId])
 }

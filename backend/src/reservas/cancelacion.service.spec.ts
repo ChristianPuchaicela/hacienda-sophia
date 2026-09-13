@@ -18,6 +18,22 @@ function crearPrismaFalso() {
         filas.set(id, fila);
         return fila;
       }),
+      /** pagos/fsm-reserva — optimistic locking, mismo fake que
+       * reservas.service.spec.ts. */
+      updateMany: vi.fn(async ({ where, data }: any) => {
+        const fila = filas.get(where.id);
+        if (!fila) return { count: 0 };
+        for (const [clave, valor] of Object.entries(where)) {
+          if (clave === 'id') continue;
+          if (fila[clave] !== valor) return { count: 0 };
+        }
+        const { version: incremento, ...resto } = data;
+        Object.assign(fila, resto, { updatedAt: new Date() });
+        if (incremento && typeof incremento === 'object' && 'increment' in incremento) {
+          fila.version += incremento.increment;
+        }
+        return { count: 1 };
+      }),
     },
     _sembrar(fila: Record<string, unknown>) {
       filas.set(fila.id as string, {
@@ -32,6 +48,7 @@ function crearPrismaFalso() {
         porcentajeReembolso: null,
         createdAt: new Date(),
         updatedAt: new Date(),
+        version: 0,
         ...fila,
       });
     },

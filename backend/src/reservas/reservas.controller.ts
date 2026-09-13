@@ -3,6 +3,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   NotFoundException,
@@ -110,7 +111,9 @@ export class ReservasController {
     try {
       return await this.reservasService.verificarComprobante(id, aprobado);
     } catch (e) {
-      if (e instanceof NotFoundException) throw e;
+      // ConflictException (pagos/fsm-reserva: carrera detectada por
+      // optimistic locking) es un 409 real, no un 400 — no demotearlo.
+      if (e instanceof NotFoundException || e instanceof ConflictException) throw e;
       throw new BadRequestException((e as Error).message);
     }
   }

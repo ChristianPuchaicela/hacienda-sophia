@@ -9,7 +9,7 @@ WORKDIR /app
 # node:22-alpine trae npm 10.x; el lockfile se genera con npm 11+ y "npm ci"
 # rechaza esa diferencia de versión como "out of sync". Se actualiza npm antes.
 RUN npm install -g npm@11
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 FROM node:22-alpine AS build
@@ -23,7 +23,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 RUN npm install -g npm@11
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma

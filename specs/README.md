@@ -37,6 +37,8 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | — | `arquitectura/stack-y-hosting` | `01-arquitectura/stack-y-hosting.md` | `infra/`, `docker-compose.yml` | implementado |
 | — | `arquitectura/backend-api-eleccion` | `01-arquitectura/backend-api-eleccion.md` | `backend/` (NestJS) | implementado |
 | — | `arquitectura/autenticacion-backend` | `01-arquitectura/autenticacion-backend.md` | `backend/src/auth/` | implementado |
+| — | `arquitectura/rate-limiting` | `01-arquitectura/rate-limiting.md` | `backend/src/app.module.ts` | implementado |
+| — | `arquitectura/observabilidad-pagos` | `01-arquitectura/observabilidad-pagos.md` | `backend/src/payments/kushki/kushki.controller.ts` | implementado |
 | RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/src/app/nosotros/`, `frontend/src/app/contacto/` | implementado |
 | RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/src/app/experiencias/` | en-progreso |
 | RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/src/app/genetica/` | implementado |
@@ -49,7 +51,7 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | RF-015 | `funcionales/arquitectura-extensible` | `02-funcionales/arquitectura-extensible.md` | (transversal) | aprobado |
 | CMS roles | `cms/roles-y-permisos` | `03-cms/roles-y-permisos.md` | `cms/src/bootstrap/admin-roles.ts` | implementado |
 | CMS-001..003 | `cms/content-types` | `03-cms/content-types.md` | `cms/src/api/` | implementado |
-| PAG-001..004 | `pagos/kushki` | `04-pagos-y-reservas/kushki.md` | `backend/src/payments/kushki/`, `frontend/src/components/pagos/` | en-progreso |
+| PAG-001..004 | `pagos/kushki` | `04-pagos-y-reservas/kushki.md` | `backend/src/payments/kushki/`, `frontend/src/components/pagos/` | implementado |
 | PAG-005..008 | `pagos/transferencia-bancaria` | `04-pagos-y-reservas/transferencia-bancaria.md` | `backend/src/payments/transferencia/` | en-progreso |
 | POL-001..007 | `pagos/cancelacion-y-reembolsos` | `04-pagos-y-reservas/cancelacion-y-reembolsos.md` | `backend/src/reservas/cancelacion.service.ts`, `frontend/src/app/mi-reserva/` | implementado |
 | FSM | `pagos/fsm-reserva` | `04-pagos-y-reservas/fsm-reserva.md` | `backend/src/reservas/reserva.fsm.ts` | en-progreso |

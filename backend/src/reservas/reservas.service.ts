@@ -1,5 +1,6 @@
 // @spec-anchor: funcionales/motor-reservas
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+// @spec-anchor: pagos/fsm-reserva
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { CapacidadCms, StrapiService } from '../cms/strapi.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -27,6 +28,8 @@ export interface DisponibilidadResultado {
 
 @Injectable()
 export class ReservasService {
+  private readonly logger = new Logger(ReservasService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly strapi: StrapiService,
@@ -98,6 +101,37 @@ export class ReservasService {
   }
 
   /**
+   * pagos/kushki — reserva el "derecho" a intentar un cobro para esta
+   * Reserva, ANTES de golpear la API de Kushki. Reutiliza el mismo campo
+   * `version` que `aplicarTransicion` (pagos/fsm-reserva) como un mutex
+   * barato: el `updateMany` de abajo solo afecta 1 fila si la reserva
+   * sigue `PENDIENTE_PAGO` y nadie más reclamó esta misma `version`
+   * todavía — un segundo request concurrente para la misma reserva
+   * recibe `ConflictException` sin llegar a generar un cargo real.
+   *
+   * A propósito no aplica ninguna transición de la FSM (`estado` no
+   * cambia acá, solo `version`) — un cargo rechazado por Kushki deja la
+   * reserva en `PENDIENTE_PAGO` hasta que el webhook confirme el
+   * resultado final (o nunca llegue, si Kushki lo rechazó de forma
+   * síncrona), así que un reintento legítimo sigue funcionando: sale de
+   * una lectura fresca con la `version` ya incrementada por el intento
+   * anterior.
+   */
+  async reservarIntentoDeCobro(reservaId: string): Promise<void> {
+    const reserva = await this.obtenerOFallar(reservaId);
+    const resultado = await this.prisma.reserva.updateMany({
+      where: { id: reservaId, estado: 'PENDIENTE_PAGO', version: reserva.version },
+      data: { version: { increment: 1 } },
+    });
+    if (resultado.count === 0) {
+      throw new ConflictException(
+        `La reserva ${reservaId} no admite un nuevo intento de cobro ahora mismo ` +
+          '(ya no está pendiente de pago, o ya hay otro cobro en curso).',
+      );
+    }
+  }
+
+  /**
    * RF-007 — Listar todas las reservas para el panel de staff.
    */
   async listar(): Promise<Reserva[]> {
@@ -163,7 +197,19 @@ export class ReservasService {
     });
 
     for (const reserva of vencidas) {
-      await this.aplicarTransicion(reserva, 'TIEMPO_EXPIRADO', {});
+      try {
+        await this.aplicarTransicion(reserva, 'TIEMPO_EXPIRADO', {});
+      } catch (error) {
+        // pagos/fsm-reserva: una carrera puntual con una acción de staff
+        // sobre esta misma reserva (ej. se verificó el comprobante justo
+        // en este instante) no debe abortar el resto del batch — la
+        // próxima corrida horaria la vuelve a evaluar si sigue vencida.
+        if (error instanceof ConflictException) {
+          this.logger.warn(`Expiración de ${reserva.id} saltada por carrera: ${error.message}`);
+          continue;
+        }
+        throw error;
+      }
     }
   }
 
@@ -219,6 +265,16 @@ export class ReservasService {
    * `CancelacionService` (pagos/cancelacion-y-reembolsos) también la usa
    * — evita reimplementar la construcción de contexto/efectos ahí.
    *
+   * **Optimistic locking (pagos/fsm-reserva):** `reserva` siempre debe
+   * venir de una lectura reciente (ver `obtenerOFallar`) — el `version`
+   * de esa lectura es lo que protege contra dos llamadas concurrentes
+   * pisándose (ej. un webhook duplicado de Kushki llegando casi al mismo
+   * tiempo que el cron de expiración). Si la fila cambió entre la
+   * lectura y esta escritura, `count` da 0: si el estado actual ya es el
+   * que queríamos, es un reintento benigno (no-op); si no, es una
+   * carrera real y se lanza `ConflictException` — nunca se sobrescribe
+   * un cambio concurrente en silencio.
+   *
    * @param ctxOverrides - Para datos que no vienen de la propia Reserva,
    *   como el umbral de reembolso parcial (viene de Strapi, lo resuelve
    *   quien llame — ver `CancelacionService`).
@@ -246,10 +302,28 @@ export class ReservasService {
       this.construirEfectos(reservaConDatos),
     );
 
-    return this.prisma.reserva.update({
-      where: { id: reserva.id },
-      data: { estado: nuevoEstado, ...datosAdicionales },
+    const resultado = await this.prisma.reserva.updateMany({
+      where: { id: reserva.id, version: reserva.version },
+      data: { estado: nuevoEstado, version: { increment: 1 }, ...datosAdicionales },
     });
+
+    if (resultado.count === 0) {
+      const actual = await this.obtenerOFallar(reserva.id);
+      if (actual.estado === nuevoEstado) {
+        // Alguien más ya aplicó exactamente esta transición (ej. un
+        // reintento de webhook) — mismo resultado, no es un error.
+        this.logger.log(
+          `Transición ${reserva.estado}+${evento} para ${reserva.id} ya estaba aplicada (reintento benigno).`,
+        );
+        return actual;
+      }
+      throw new ConflictException(
+        `La reserva ${reserva.id} cambió mientras se procesaba (version esperada ${reserva.version}, ` +
+          `estado actual ${actual.estado}) — reintentar sobre el estado actual.`,
+      );
+    }
+
+    return this.obtenerOFallar(reserva.id);
   }
 
   private construirContexto(reserva: Reserva): ReservaContext {

@@ -1,7 +1,10 @@
 // @spec-anchor: arquitectura/backend-api-eleccion
+// @spec-anchor: arquitectura/rate-limiting
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -15,6 +18,15 @@ import { CancelacionModule } from './reservas/cancelacion.module.js';
   imports: [
     // Variables de entorno (.env) disponibles en toda la app.
     ConfigModule.forRoot({ isGlobal: true }),
+    // arquitectura/rate-limiting — límite global por defecto (60
+    // requests/60s por IP); endpoints sensibles (login, cobro, webhook de
+    // Kushki) tienen su propio límite más estricto vía @Throttle en el
+    // controlador correspondiente. Storage en memoria (default) — alcanza
+    // mientras el Backend corra en una sola instancia (ver
+    // arquitectura/stack-y-hosting); si en el futuro se escala a varias
+    // instancias, el límite por IP deja de ser preciso y hay que migrar a
+    // un storage compartido (Redis) — no bloqueante ahora.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
     // Tareas programadas (@nestjs/schedule) — requeridas por la FSM de
     // reservas para expirar reservas pendientes de pago (pagos/fsm-reserva).
     ScheduleModule.forRoot(),
@@ -38,6 +50,12 @@ import { CancelacionModule } from './reservas/cancelacion.module.js';
     CancelacionModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // arquitectura/rate-limiting — corre en cada request de toda la app;
+    // los controladores solo necesitan @Throttle para AJUSTAR el límite
+    // por defecto, no para activarlo.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}

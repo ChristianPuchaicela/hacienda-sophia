@@ -3,6 +3,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   NotFoundException,
@@ -124,7 +125,9 @@ export class TransferenciaController {
       // se guardó pero no queda enlazado a nada; se borra para no dejarlo
       // huérfano.
       unlink(archivo.path, () => {});
-      if (error instanceof NotFoundException) throw error;
+      // ConflictException (pagos/fsm-reserva: carrera detectada por
+      // optimistic locking) es un 409 real, no un 400 — no demotearlo.
+      if (error instanceof NotFoundException || error instanceof ConflictException) throw error;
       throw new BadRequestException((error as Error).message);
     }
 

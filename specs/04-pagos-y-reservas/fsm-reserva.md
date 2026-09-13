@@ -100,6 +100,12 @@ function transicionar(estado: ReservaEstado, evento: ReservaEvento, ctx: Reserva
 
 - Toda transición no listada en la tabla lanza un error explícito (`transicionar` nunca falla en silencio).
 - El archivo `reserva.fsm.ts` es el **único** lugar del código donde se decide a qué estado pasa una reserva — ningún controlador o servicio muta `estado` directamente.
+- Dos llamadas concurrentes a `ReservasService.aplicarTransicion` sobre la
+  misma Reserva nunca pueden pisarse silenciosamente: si la fila cambió
+  entre la lectura y la escritura, la segunda escritura falla (no
+  sobrescribe con un estado calculado sobre datos ya viejos), salvo que
+  el estado resultante ya sea el mismo que se quería aplicar (retry
+  benigno) — ver nota de implementación.
 
 ## Nota de implementación
 
@@ -144,3 +150,35 @@ function transicionar(estado: ReservaEstado, evento: ReservaEvento, ctx: Reserva
      (`PoliticaCancelacion.plazos_horas` en Strapi, con `24` como
      fallback) — el criterio de aceptación de cancelacion-y-reembolsos
      exige no hardcodear estos valores.
+- **Gap cerrado — optimistic locking en `aplicarTransicion`:** auditoría
+  posterior encontró que `ReservasService.aplicarTransicion` hacía *leer
+  estado → calcular en memoria → `UPDATE` plano*, sin ninguna protección
+  contra que dos llamadas concurrentes (ej. un webhook duplicado de
+  `pagos/kushki` llegando casi al mismo tiempo que el cron de expiración,
+  o dos acciones de staff sobre la misma reserva) leyeran el mismo estado
+  de partida y una de las dos escrituras pisara a la otra sin avisar.
+  Corregido: `Reserva.version` (`Int @default(0)`, migración
+  `20260913151735_concurrencia_idempotencia_webhooks`) + el `update`
+  final de `aplicarTransicion` pasó a ser
+  `updateMany({ where: { id, version }, data: { estado, version: { increment: 1 }, ... } })`.
+  Si `count === 0`, se relee: si el estado actual ya es el destino
+  querido, es un retry benigno (no-op, se devuelve tal cual — mismo
+  espíritu que el dedup de webhooks de `pagos/kushki`); si no, es una
+  carrera real y se lanza `ConflictException` (409).
+  - El cron de expiración (`expirarReservasVencidas`) atrapa
+    `ConflictException` por reserva y sigue con el resto del batch (una
+    carrera puntual con una acción de staff no debe abortarlo entero).
+  - **Bug real encontrado y corregido al implementar:** `CancelacionService`
+    (`cancelarPorCliente`/`cancelarPorHacienda`/`procesarReembolso`) y dos
+    handlers de `ReservasController`/`TransferenciaController`
+    (`verificar-comprobante`, subida de comprobante) atrapaban *cualquier*
+    error de `aplicarTransicion` y lo re-lanzaban como `BadRequestException`
+    (400) — eso habría degradado un `ConflictException` real (409, "reintenta")
+    a un 400 engañoso ("tu request estaba mal"). Corregido en los 5 lugares
+    para dejar pasar `ConflictException` (y `NotFoundException` donde ya
+    aplicaba) sin envolverlo.
+  - Verificado con tests: dos "lecturas" concurrentes de la misma reserva
+    aplicando el mismo evento/destino no lanzan la segunda vez (retry
+    benigno); una tercera lectura vieja que intenta pisar un cambio real
+    ya aplicado por otra transición lanza `ConflictException` sin tocar
+    el estado ya escrito — ver `reservas.service.spec.ts`.
