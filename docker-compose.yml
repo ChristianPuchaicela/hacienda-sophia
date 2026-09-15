@@ -55,8 +55,13 @@ services:
       # token de tarjeta directamente desde el navegador) — puerto host
       # 3100 (ver servicio "frontend" más abajo), no el nombre interno
       # "frontend", porque el navegador nunca resuelve nombres de la red
-      # de docker-compose.
-      FRONTEND_URL: http://localhost:3100
+      # de docker-compose. Parametrizado (antes hardcodeado a
+      # localhost:3100): en el VPS de producción, ${FRONTEND_URL} en el
+      # .env de la raíz debe ser https://haciendasophia.com — sin esto,
+      # CORS solo permite el origen de dev y el navegador bloquea la
+      # llamada real a /payments/kushki/charge desde el dominio público
+      # (arquitectura/operacion-produccion, auditoría 2026-09-15).
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3100}
       # arquitectura/autenticacion-backend: obligatorio, el Backend no
       # arranca sin esto (firma los JWT de sesión del staff) — a
       # diferencia de KUSHKI_*/TRANSFERENCIA_*/SMTP_* de abajo, no puede
