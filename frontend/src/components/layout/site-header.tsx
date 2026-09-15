@@ -99,13 +99,20 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
       <header className={cn(
         "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
         transparente
-          // Degradado oscuro propio (no solo el overlay del Hero, que varía
-          // de foto a foto) para que el texto blanco del nav siempre tenga
-          // contraste, sin volverse una barra sólida que tape el Hero.
-          ? "border-b border-transparent bg-gradient-to-b from-black/50 via-black/25 to-transparent"
+          ? "border-b border-transparent bg-transparent"
           : "border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80"
       )}>
-        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-x-8 px-4 py-2">
+        {transparente ? (
+          // Degradado oscuro propio, más alto que la barra de nav en sí
+          // (no acotado a su altura), para que el texto blanco siempre
+          // tenga contraste sin importar la foto del Hero — se disuelve de
+          // forma gradual en vez de cortar en seco contra el overlay del
+          // Hero (bg-gradient-to-b from-black/30 via-black/10 to-black/60),
+          // que antes dejaba una costura visible justo donde terminaba la
+          // barra del header.
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/60 via-black/25 to-transparent" />
+        ) : null}
+        <div className="relative mx-auto flex w-full max-w-[1600px] items-center justify-between gap-x-8 px-4 py-2">
           <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
             <Image
               src="/hero/hacienda-sophia-logotipo-ecuador.png"
