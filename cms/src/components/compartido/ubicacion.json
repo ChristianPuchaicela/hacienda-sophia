@@ -10,8 +10,8 @@
       "type": "string"
     },
     "mapa_embed_url": {
-      "type": "string",
-      "description": "URL de embed de Google Maps (src del iframe 'Compartir > Insertar un mapa')."
+      "type": "text",
+      "description": "URL de embed de Google Maps (src del iframe 'Compartir > Insertar un mapa'). Antes 'string' (VARCHAR(255) por defecto en Strapi) — una URL real de Google Maps con coordenadas de precisión normal ya supera eso por sí sola (272 caracteres en la de Hacienda Sophia, sin ningún parámetro de más), no es un caso raro."
     }
   }
 }

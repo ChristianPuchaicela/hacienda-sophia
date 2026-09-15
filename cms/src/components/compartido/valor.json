@@ -13,6 +13,12 @@
     "descripcion": {
       "type": "text",
       "required": true
+    },
+    "imagen": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "description": "Foto de fondo de la tarjeta en /nosotros (valores-grid.tsx). Opcional a propósito: mientras no se suba una, la tarjeta usa una foto genérica de respaldo en vez de romperse."
     }
   }
 }

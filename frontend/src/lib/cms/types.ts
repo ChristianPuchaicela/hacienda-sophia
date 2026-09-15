@@ -3,6 +3,7 @@
 // Formas de datos que expone Strapi (CMS) para el content type `Institucional`
 // (ver specs/03-cms/content-types.md). Strapi 5 aplana los atributos
 // directamente sobre `data` (ya no hay `data.attributes` como en Strapi 4).
+import type { StrapiMedia } from "./galeria";
 
 /** Envoltorio genérico de una respuesta REST de Strapi. */
 export interface StrapiResponse<T> {
@@ -14,6 +15,9 @@ export interface InstitucionalValor {
   id: number;
   titulo: string;
   descripcion: string;
+  /** Opcional (ver cms/src/components/compartido/valor.json) — sin ella,
+   * `ValoresGrid` cae a una foto genérica de respaldo. */
+  imagen?: StrapiMedia | null;
 }
 
 export interface InstitucionalHito {

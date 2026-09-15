@@ -2,13 +2,23 @@
 import { strapiFetch } from "./client";
 import type { Institucional } from "./types";
 
+const STRAPI_URL = process.env.STRAPI_URL ?? "http://localhost:1337";
+
+function resolveMediaUrl(url: string): string {
+  return url.startsWith("/") ? `${STRAPI_URL}${url}` : url;
+}
+
 // `redes_sociales.whatsapp` es un componente anidado dentro de otro
 // componente — un populate superficial (`populate=redes_sociales`) NO trae
 // `whatsapp` (Strapi lo omite del todo, sin error). Verificado a mano contra
 // una instancia real de Strapi con el schema de cms/src/api/institucional/:
-// hace falta populate profundo específico en esa rama.
+// hace falta populate profundo específico en esa rama. Mismo motivo para
+// `valores.imagen` (campo media agregado después, ver
+// cms/src/components/compartido/valor.json): `populate[valores]=*` no basta
+// para traer un media anidado dentro del componente, hace falta el
+// populate explícito de esa rama también.
 const POPULATE =
-  "populate[valores]=*" +
+  "populate[valores][populate]=*" +
   "&populate[hitos]=*" +
   "&populate[redes_sociales][populate][whatsapp]=*" +
   "&populate[ubicacion]=*";
@@ -24,5 +34,13 @@ const POPULATE =
  */
 export async function getInstitucional(): Promise<Institucional | null> {
   const { data } = await strapiFetch<Institucional>(`/api/institucional?${POPULATE}`);
-  return data;
+  if (!data) return null;
+
+  return {
+    ...data,
+    valores: (data.valores ?? []).map((valor) => ({
+      ...valor,
+      imagen: valor.imagen ? { ...valor.imagen, url: resolveMediaUrl(valor.imagen.url) } : null,
+    })),
+  };
 }

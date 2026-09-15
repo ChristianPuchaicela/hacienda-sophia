@@ -17,8 +17,10 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
     );
   }
 
-  // Imágenes que tenemos disponibles en el hero para dar el look inmersivo
-  const bgImages = [
+  // Respaldo mientras un valor no tenga imagen propia subida en el CMS
+  // (cms/src/components/compartido/valor.json — campo opcional a propósito,
+  // para no romper valores ya publicados antes de que existiera el campo).
+  const bgImagesRespaldo = [
     "/hero/hacienda-sophia-ejemplo-ecuador.png",
     "/hero/hacienda-sophia-genetica-ecuador.png",
     "/hero/hacienda-sophia-nosotros-ecuador.jpg",
@@ -28,7 +30,7 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
     <div className="flex flex-col sm:flex-row w-full h-[600px] lg:h-[550px] gap-2 sm:gap-4">
       {valores.map((valor, idx) => {
         const isActive = activeIndex === idx;
-        const bgImage = bgImages[idx % bgImages.length];
+        const bgImage = valor.imagen?.url ?? bgImagesRespaldo[idx % bgImagesRespaldo.length];
 
         return (
           <div
@@ -42,7 +44,7 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
             {/* Imagen de fondo */}
             <Image
               src={bgImage}
-              alt={valor.titulo}
+              alt={valor.imagen?.alternativeText || valor.titulo}
               fill
               sizes={isActive ? "(max-width: 1024px) 100vw, 60vw" : "(max-width: 1024px) 30vw, 15vw"}
               className={`object-cover transition-transform duration-1000 ${isActive ? 'scale-100' : 'scale-[1.15] grayscale-[30%]'}`}
