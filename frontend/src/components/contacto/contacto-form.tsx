@@ -39,6 +39,14 @@ export function ContactoForm() {
           name="nombre"
           type="text"
           required
+          minLength={2}
+          maxLength={100}
+          // Mismo criterio que el servidor (contacto/actions.ts) — esto es
+          // solo UX (feedback inmediato), la validación real es la del
+          // Server Action, que un request armado a mano se saltaría esto.
+          pattern="[\p{L}\p{M}][\p{L}\p{M}\s'.-]{1,99}"
+          title="Solo letras, espacios, apóstrofes y guiones — sin números ni símbolos."
+          autoComplete="name"
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.nombre)}
         />
@@ -56,6 +64,8 @@ export function ContactoForm() {
           name="email"
           type="email"
           required
+          maxLength={254}
+          autoComplete="email"
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.email)}
         />
@@ -72,8 +82,18 @@ export function ContactoForm() {
           id="telefono"
           name="telefono"
           type="tel"
+          inputMode="numeric"
+          minLength={7}
+          maxLength={15}
+          pattern="[0-9]{7,15}"
+          title="Solo números — sin espacios, guiones ni símbolos (7 a 15 dígitos)."
+          autoComplete="tel"
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-invalid={Boolean(state.fieldErrors?.telefono)}
         />
+        {state.fieldErrors?.telefono ? (
+          <p className="text-sm text-destructive">{state.fieldErrors.telefono}</p>
+        ) : null}
       </div>
 
       <div className="space-y-1.5">
@@ -85,6 +105,8 @@ export function ContactoForm() {
           name="mensaje"
           rows={5}
           required
+          minLength={10}
+          maxLength={2000}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.mensaje)}
         />

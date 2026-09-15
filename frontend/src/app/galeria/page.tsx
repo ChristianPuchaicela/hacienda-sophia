@@ -20,6 +20,7 @@ export default async function GaleriaPage() {
       <PageHero 
         title="Galería"
         subtitle="Un recorrido visual por las instalaciones, eventos y el día a día en la hacienda."
+        backgroundImage="/galeria/hacienda-sophia-nuestras-medallas-ecuador.jpg"
       />
       
       <div className="mx-auto w-full container space-y-12 px-4 py-8 sm:px-6 sm:py-12">

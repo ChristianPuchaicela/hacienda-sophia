@@ -1,4 +1,22 @@
 // @spec-anchor: funcionales/motor-reservas
+// @spec-anchor: no-funcionales/rendimiento-seo-seguridad
+//
+// Validación (auditoría 2026-09-15): antes sin límite de longitud en
+// ninguno de los campos de texto — se agregan los mismos criterios que
+// contacto/actions.ts del Frontend (misma clase de dato: nombre/correo/
+// teléfono ingresados por un visitante, sin cuenta ni autenticación). El
+// SQL injection no es el riesgo real acá (Prisma parametriza todo), pero
+// sin tope de longitud cualquiera puede mandar payloads enormes en cada
+// campo — esto pone un techo razonable.
+
+// Letras (con acentos/ñ vía \p{L}, requiere el flag "u"), espacios, y los
+// signos razonables en un nombre compuesto (apóstrofe, guion, punto de
+// inicial) — nada de dígitos ni símbolos.
+const NOMBRE_RE = /^[\p{L}\p{M}][\p{L}\p{M}\s'.-]{1,99}$/u;
+const NOMBRE_MAX = 100;
+const EMAIL_MAX = 254; // límite técnico real de un correo (RFC 5321).
+// Solo dígitos — igual que en el formulario de contacto del Frontend.
+const TELEFONO_RE = /^[0-9]{7,15}$/;
 
 export interface CrearReservaDto {
   /** `documentId` de Strapi (no el `id` numérico — ver strapi.service.ts). */
@@ -34,11 +52,28 @@ export function validarCrearReservaDto(body: unknown): string | null {
   if (typeof b.clienteNombre !== 'string' || b.clienteNombre.trim().length === 0) {
     return 'clienteNombre es requerido';
   }
+  {
+    const nombre = b.clienteNombre.trim();
+    if (nombre.length > NOMBRE_MAX) {
+      return `clienteNombre no puede superar los ${NOMBRE_MAX} caracteres`;
+    }
+    if (!NOMBRE_RE.test(nombre)) {
+      return 'clienteNombre solo puede tener letras, espacios, apóstrofes y guiones';
+    }
+  }
   if (typeof b.clienteEmail !== 'string' || !b.clienteEmail.includes('@')) {
     return 'clienteEmail inválido';
   }
-  if (b.clienteTelefono !== undefined && typeof b.clienteTelefono !== 'string') {
-    return 'clienteTelefono inválido';
+  if (b.clienteEmail.length > EMAIL_MAX) {
+    return 'clienteEmail es demasiado largo';
+  }
+  if (b.clienteTelefono !== undefined) {
+    if (typeof b.clienteTelefono !== 'string') {
+      return 'clienteTelefono inválido';
+    }
+    if (b.clienteTelefono.trim().length > 0 && !TELEFONO_RE.test(b.clienteTelefono.trim())) {
+      return 'clienteTelefono solo puede tener números (7 a 15 dígitos)';
+    }
   }
   // Criterio de aceptación de RF-007: sin método de pago no se permite
   // avanzar. Al validarlo acá (campo requerido del DTO), cualquier intento

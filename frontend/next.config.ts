@@ -22,11 +22,7 @@ const nextConfig: NextConfig = {
   // base que no dependen de dominio/certificado. HTTPS en sí (HSTS solo
   // tiene efecto sobre una conexión ya HTTPS) y el redirect 80→443 son
   // trabajo de infra/nginx/ (certbot, ver ese archivo) — no algo que se
-  // resuelva desde acá. No se agregó Content-Security-Policy: el sitio
-  // carga fuentes de Google, GTM, medios de Strapi, embeds de Instagram/
-  // Google Maps — una CSP mal ajustada rompe alguno de esos sin que se
-  // note hasta producción; requiere su propia pasada dedicada y probada
-  // contra cada página, no algo para meter de paso acá.
+  // resuelva desde acá.
   async headers() {
     return [
       {
@@ -43,11 +39,116 @@ const nextConfig: NextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
+          { key: "Content-Security-Policy", value: buildCspHeader() },
         ],
       },
     ];
   },
 };
+
+/**
+ * auditoría 2026-09-15 — antes deliberadamente pendiente ("una CSP mal
+ * ajustada rompe algo sin avisar"). Cada dominio de abajo se verificó
+ * contra el código real (no de memoria) antes de agregarlo:
+ *
+ * - `unsafe-inline` en `script-src`/`style-src`: sin esto no arrancan ni
+ *   el snippet inline que inyecta `@next/third-parties/google` (GTM) ni
+ *   la hidratación del propio Next.js. La alternativa correcta (nonces
+ *   por request, ver docs de Next) exige renderizado 100% dinámico en
+ *   todo el sitio — incompatible con el ISR de 60s que ya exige CMS-001
+ *   en cada página que lee del CMS. Es una concesión real, no un
+ *   descuido: la protección de fondo contra XSS sigue siendo el escapado
+ *   automático de React (nunca se usa `dangerouslySetInnerHTML` con texto
+ *   de usuario en este proyecto), la CSP acá es la capa extra que sí
+ *   bloquea cargar un script *externo* no listado.
+ * - `https://www.googletagmanager.com` (script-src/connect-src/img-src) +
+ *   `https://www.google-analytics.com`/`https://analytics.google.com`
+ *   (connect-src/img-src): GTM (`google-tag-manager-loader.tsx`,
+ *   analytics/ga4-eventos) — no carga nada todavía sin
+ *   `NEXT_PUBLIC_GTM_ID`, pero se deja permitido para no repetir esta
+ *   pasada el día que se configure.
+ * - `https://api.kushkipagos.com`/`https://api-uat.kushkipagos.com`
+ *   (connect-src) y `https://spa-js-inputs.kushkipagos.com`/
+ *   `https://uat-spa-js-inputs.kushkipagos.ninja` (frame-src): dominios
+ *   reales que usa `@kushki/js-sdk` (grep contra
+ *   node_modules/@kushki/js-sdk — no documentación de terceros), tanto
+ *   producción como sandbox/UAT, para los Hosted Fields de la tarjeta
+ *   (kushki-card-form.tsx) — el número/CVV se tokenizan dentro de esos
+ *   iframes, nunca tocan nuestro DOM.
+ * - `https://www.google.com` (frame-src): el mapa embebido
+ *   (`ubicacion-mapa.tsx`) — la URL real la escribe el Editor de
+ *   Contenido en Strapi (`Institucional.ubicacion.mapa_embed_url`); si
+ *   algún día cambian de Google Maps a otro proveedor de mapas, este
+ *   dominio hay que actualizarlo a mano.
+ * - `https://www.instagram.com` (frame-src): posts embebidos
+ *   (`instagram-feed.tsx`, vía `/p/<id>/embed`) — el feed usa el embed
+ *   nativo de Instagram, no el widget de terceros (SnapWidget/etc.) que
+ *   menciona `frontend/.env.example` como alternativa no implementada.
+ * - `img-src`/`font-src` no necesitan el host de Strapi: todas las
+ *   imágenes pasan por el optimizador de `next/image`
+ *   (`/_next/image?url=...`), que las trae server-side — el navegador
+ *   nunca pide el host de Strapi directamente. Las fuentes
+ *   (`next/font/google` en `layout.tsx`) se auto-hospedan en el build,
+ *   tampoco salen a `fonts.googleapis.com` en producción.
+ */
+function buildCspHeader(): string {
+  const isDev = process.env.NODE_ENV === "development";
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000";
+  const backendOrigin = safeOrigin(backendUrl);
+
+  const directives: Record<string, string[]> = {
+    "default-src": ["'self'"],
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+      "https://www.googletagmanager.com",
+    ],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      "https://www.googletagmanager.com",
+      "https://www.google-analytics.com",
+    ],
+    "font-src": ["'self'"],
+    "connect-src": [
+      "'self'",
+      ...(backendOrigin ? [backendOrigin] : []),
+      "https://www.googletagmanager.com",
+      "https://www.google-analytics.com",
+      "https://analytics.google.com",
+      "https://api.kushkipagos.com",
+      "https://api-uat.kushkipagos.com",
+    ],
+    "frame-src": [
+      "'self'",
+      "https://www.google.com",
+      "https://www.instagram.com",
+      "https://spa-js-inputs.kushkipagos.com",
+      "https://uat-spa-js-inputs.kushkipagos.ninja",
+    ],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+  };
+
+  const header = Object.entries(directives)
+    .map(([directive, sources]) => `${directive} ${sources.join(" ")}`)
+    .join("; ");
+
+  return `${header}; upgrade-insecure-requests`;
+}
+
+function safeOrigin(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
 
 function buildStrapiRemotePatterns(): RemotePatterns {
   const patterns: RemotePatterns = [

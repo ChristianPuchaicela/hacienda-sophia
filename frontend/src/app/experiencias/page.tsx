@@ -17,6 +17,7 @@ export default async function ExperienciasPage() {
       <PageHero 
         title="Experiencias"
         subtitle="Vive de cerca nuestra pasión por la genética en un entorno único."
+        backgroundImage="/experiencias/hacienda-sophia-desfile-expo-orellana-ecuador.jpg"
       />
       
       <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-screen">

@@ -28,6 +28,7 @@ export default async function NosotrosPage() {
       <PageHero
         title="Nosotros"
         subtitle="La historia, la visión y los valores detrás de Hacienda Sophia."
+        backgroundImage="/nosotros/hacienda-sophia-nosotros-2026-ecuador.jpeg"
       />
 
       <div className="flex flex-col gap-24 md:gap-32 pb-24 md:pb-32 pt-16 md:pt-24">
