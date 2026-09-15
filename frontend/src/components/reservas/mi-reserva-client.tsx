@@ -87,7 +87,7 @@ export function MiReservaClient({ politica }: { politica: PoliticaCancelacion | 
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
-      <main className="mx-auto max-w-xl px-4 py-10 md:py-16">
+      <main className="mx-auto max-w-xl px-4 py-10 sm:px-6 md:py-16">
         <div className="mb-8 space-y-1">
           <h1 className="text-2xl sm:text-3xl font-serif font-bold text-foreground">Mi reserva</h1>
           <p className="text-sm text-muted-foreground">

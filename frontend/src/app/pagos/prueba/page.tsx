@@ -45,7 +45,7 @@ export default async function PruebaPagoKushkiPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 md:py-16">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
           {/* Columna Izquierda: Resumen y Políticas */}
