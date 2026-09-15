@@ -14,6 +14,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ConfirmacionEmailService } from '../../reservas/email/confirmacion-email.service.js';
 import { ReservasService } from '../../reservas/reservas.service.js';
 import { isCreateChargeDto } from './dto/create-charge.dto.js';
 import { KushkiService } from './kushki.service.js';
@@ -31,6 +32,7 @@ export class KushkiController {
     private readonly kushkiService: KushkiService,
     private readonly reservasService: ReservasService,
     private readonly prisma: PrismaService,
+    private readonly confirmacionEmail: ConfirmacionEmailService,
   ) {}
 
   /**
@@ -172,6 +174,20 @@ export class KushkiController {
       // del contenedor todavía exista.
       this.logger.error(`Error aplicando la transición del webhook: ${String(error)}`);
       await this.marcarResultadoWebhook(registro.id, 'error');
+      // arquitectura/operacion-produccion (auditoría 2026-09-14): antes
+      // este fallo solo quedaba consultable en WebhookEvento — nadie se
+      // enteraba activamente. No debe poder tumbar la respuesta 200 a
+      // Kushki (ya se decidió confirmar la recepción para no generar una
+      // tormenta de reintentos), así que un fallo de envío de este correo
+      // solo se loguea.
+      await this.confirmacionEmail
+        .notificarErrorWebhook(
+          `Webhook '${nombreEvento}' (ticket ${evento.ticketNumber ?? 'sin ticketNumber'}) de la reserva ` +
+            `${reservaId} falló: ${String(error)}`,
+        )
+        .catch((emailError) =>
+          this.logger.error(`No se pudo enviar la alerta de webhook fallido: ${String(emailError)}`),
+        );
     }
 
     return { received: true };

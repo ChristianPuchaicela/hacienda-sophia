@@ -24,6 +24,10 @@ export function Carousel3D({ items, className }: Carousel3DProps) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    // Patrón estándar de detección de cliente para evitar mismatch de
+    // hidratación (preexistente, fuera de alcance de la auditoría de
+    // seguridad).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsClient(true);
   }, []);
 

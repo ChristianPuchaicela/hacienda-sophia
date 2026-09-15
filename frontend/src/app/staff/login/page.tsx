@@ -25,8 +25,8 @@ export default function LoginPage() {
     try {
       await login(email, password);
       router.push("/staff");
-    } catch (err: any) {
-      setError(err.message || "Error al iniciar sesión");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al iniciar sesión");
     } finally {
       setLoading(false);
     }

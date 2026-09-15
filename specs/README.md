@@ -39,6 +39,8 @@ Este directorio reemplaza el documento único de especificaciones por **specs an
 | — | `arquitectura/autenticacion-backend` | `01-arquitectura/autenticacion-backend.md` | `backend/src/auth/` | implementado |
 | — | `arquitectura/rate-limiting` | `01-arquitectura/rate-limiting.md` | `backend/src/app.module.ts` | implementado |
 | — | `arquitectura/observabilidad-pagos` | `01-arquitectura/observabilidad-pagos.md` | `backend/src/payments/kushki/kushki.controller.ts` | implementado |
+| — | `arquitectura/ci-cd` | `01-arquitectura/ci-cd.md` | `.github/workflows/ci.yml` | implementado |
+| — | `arquitectura/operacion-produccion` | `01-arquitectura/operacion-produccion.md` | `backend/src/health/`, `infra/postgres/backup.sh` | en-progreso |
 | RF-001, RF-002 | `funcionales/institucional` | `02-funcionales/institucional.md` | `frontend/src/app/nosotros/`, `frontend/src/app/contacto/` | implementado |
 | RF-003 | `funcionales/catalogo-experiencias` | `02-funcionales/catalogo-experiencias.md` | `frontend/src/app/experiencias/` | en-progreso |
 | RF-004 | `funcionales/catalogo-genetica` | `02-funcionales/catalogo-genetica.md` | `frontend/src/app/genetica/` | implementado |

@@ -95,6 +95,32 @@ export class ConfirmacionEmailService {
     });
   }
 
+  /** arquitectura/operacion-produccion (auditoría 2026-09-14) — antes un
+   * webhook que terminaba en `resultado: 'error'` (la transición de la
+   * FSM falló) solo quedaba consultable en `WebhookEvento`, sin avisar a
+   * nadie activamente. Mismo destinatario que `notificarGestorNuevoComprobante`
+   * (`GESTOR_RESERVAS_EMAIL`) — sin configurar, solo se loguea, igual que
+   * el resto de las notificaciones de este servicio. */
+  async notificarErrorWebhook(detalle: string): Promise<void> {
+    const destino = process.env.GESTOR_RESERVAS_EMAIL;
+    if (!destino) {
+      this.logger.warn(`GESTOR_RESERVAS_EMAIL no configurado: no se notificó el error de webhook (${detalle}).`);
+      return;
+    }
+    await this.enviar({
+      to: destino,
+      subject: 'Hacienda Sophia — falló el procesamiento de un webhook de pago',
+      text: [
+        'Un webhook de Kushki se recibió y se autenticó correctamente, pero',
+        'falló al aplicar su efecto sobre la reserva asociada.',
+        '',
+        detalle,
+        '',
+        'Revisa la tabla WebhookEvento (resultado = \'error\') para el payload completo.',
+      ].join('\n'),
+    });
+  }
+
   private async enviar(mensaje: { to: string; subject: string; text: string }): Promise<void> {
     const transporter = await this.obtenerTransporter();
     const info = await transporter.sendMail({ from: this.remitente, ...mensaje });

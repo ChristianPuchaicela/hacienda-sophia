@@ -12,6 +12,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -84,6 +85,10 @@ export class ReservasController {
    * pero es deliberado acá — a diferencia de las acciones de staff de
    * este archivo, que sí requieren login (ver `verificarComprobante`).
    */
+  /** arquitectura/rate-limiting (auditoría 2026-09-14) — más estricto que
+   * el límite global: en la práctica este endpoint es un chequeo de
+   * credencial (id + correo), no una consulta genérica. */
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Get(':id/buscar')
   async buscar(@Param('id') id: string, @Query('clienteEmail') clienteEmail: string | undefined) {
     if (!clienteEmail) {

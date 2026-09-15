@@ -1,6 +1,7 @@
 // @spec-anchor: pagos/cancelacion-y-reembolsos
 // @spec-anchor: arquitectura/autenticacion-backend
 import { BadRequestException, Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -18,6 +19,10 @@ export class CancelacionController {
    * cancelación por Hacienda (POL-005) vive en su propio endpoint
    * protegido — ver `cancelarPorHacienda` más abajo.
    */
+  /** arquitectura/rate-limiting (auditoría 2026-09-14) — mismo criterio
+   * que `GET /reservas/:id/buscar`: es, en la práctica, un chequeo de
+   * credencial (id + correo). */
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Post(':id/cancelar')
   async cancelar(@Param('id') id: string, @Body() body: unknown) {
     const { clienteEmail } = (body as { clienteEmail?: unknown }) ?? {};

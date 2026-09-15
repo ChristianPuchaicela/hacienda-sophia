@@ -28,6 +28,15 @@ RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/prisma.config.ts ./prisma.config.ts
+# auditoría 2026-09-14: corría como root por defecto (única imagen de las
+# 3 sin `USER`, ver cms/Dockerfile). `node:22-alpine` ya trae el usuario
+# `node` (uid 1000) sin privilegios. `uploads/` se crea acá (en vez de
+# dejar que el código lo cree en el primer request) para poder fijar su
+# dueño antes de bajar de root — si no, Docker inicializa el volumen
+# nombrado `backend_uploads` (ver docker-compose.yml) con permisos de
+# root y `node` no podría escribir comprobantes.
+RUN mkdir -p /app/uploads/comprobantes && chown -R node:node /app
+USER node
 
 EXPOSE 4000
 # Aplica migraciones pendientes y luego arranca — seguro de repetir en cada deploy.

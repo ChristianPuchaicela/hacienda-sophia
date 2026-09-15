@@ -1,0 +1,145 @@
+# @spec-anchor: arquitectura/ci-cd
+#
+# Ver specs/01-arquitectura/ci-cd.md para el detalle de cada decisión
+# (por qué `next build` queda fuera, por qué `npm audit` no bloquea, etc.)
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (NestJS)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hacienda_ci
+          POSTGRES_PASSWORD: hacienda_ci
+          POSTGRES_DB: hacienda_sophia_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hacienda_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://hacienda_ci:hacienda_ci@localhost:5432/hacienda_sophia_ci?schema=backend
+      JWT_SECRET: ci-only-secret-nunca-usar-fuera-de-ci
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      - name: Generar cliente de Prisma
+        run: npx prisma generate
+
+      - name: Crear esquema "backend" en Postgres
+        run: PGPASSWORD=hacienda_ci psql -h localhost -U hacienda_ci -d hacienda_sophia_ci -c 'CREATE SCHEMA IF NOT EXISTS backend;'
+
+      - name: Aplicar migraciones
+        run: npx prisma migrate deploy
+
+      - run: npm run lint
+
+      - name: Tests unitarios
+        run: npm run test
+
+      - name: Tests e2e
+        run: npm run test:e2e
+
+      - run: npm run build
+
+      - name: Auditoría de dependencias (informativa, no bloqueante)
+        run: npm audit --omit=dev
+        continue-on-error: true
+
+  cms:
+    name: CMS (Strapi)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cms
+    env:
+      # Build-only — nunca usar estos valores fuera de CI. `strapi build`
+      # solo empaqueta el panel admin; sqlite evita levantar un segundo
+      # servicio de Postgres solo para esto.
+      HOST: 0.0.0.0
+      PORT: "1337"
+      APP_KEYS: ci-key-1,ci-key-2,ci-key-3,ci-key-4
+      API_TOKEN_SALT: ci-salt
+      ADMIN_JWT_SECRET: ci-admin-secret
+      JWT_SECRET: ci-jwt-secret
+      TRANSFER_TOKEN_SALT: ci-transfer-salt
+      ENCRYPTION_KEY: ci-encryption-key
+      DATABASE_CLIENT: sqlite
+      DATABASE_FILENAME: .tmp/data.db
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cms/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Auditoría de dependencias (informativa, no bloqueante)
+        run: npm audit --omit=dev
+        continue-on-error: true
+
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - name: Chequeo de tipos
+        run: npx tsc --noEmit
+
+      # `next build` queda fuera a propósito por ahora — ver
+      # specs/01-arquitectura/ci-cd.md (hace fetch a Strapi/Backend en
+      # tiempo de build para las páginas de contenido con ISR, que este
+      # workflow no levanta todavía).
+
+      - name: Auditoría de dependencias (informativa, no bloqueante)
+        run: npm audit --omit=dev
+        continue-on-error: true

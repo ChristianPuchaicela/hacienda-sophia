@@ -29,6 +29,15 @@ function crearKushkiServiceFalso(overrides: Partial<Record<string, unknown>> = {
   };
 }
 
+/** auditoría 2026-09-14 (arquitectura/operacion-produccion) — fake mínimo
+ * de la dependencia nueva del controller, solo el método que usa. */
+function crearConfirmacionEmailFalso(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    notificarErrorWebhook: vi.fn(async () => undefined),
+    ...overrides,
+  };
+}
+
 /** Fake in-memory de `prisma.webhookEvento` — respeta el mismo
  * `@@unique([proveedor, ticketNumber, evento])` que Postgres: un `create`
  * que choca con una fila existente para esa combinación lanza el mismo
@@ -84,7 +93,12 @@ describe('KushkiController — idempotencia del cobro (pagos/kushki)', () => {
 
   it('reserva el intento de cobro ANTES de llamar a Kushki cuando la reserva existe', async () => {
     const reservasService = crearReservasServiceFalso();
-    const controller = new KushkiController(kushkiService as any, reservasService as any, prisma as any);
+    const controller = new KushkiController(
+      kushkiService as any,
+      reservasService as any,
+      prisma as any,
+      crearConfirmacionEmailFalso() as any,
+    );
 
     await controller.createCharge({ token: 'tok', amountCents: 10000, reservaId: 'r-1' });
 
@@ -101,7 +115,12 @@ describe('KushkiController — idempotencia del cobro (pagos/kushki)', () => {
         throw new ConflictException('La reserva r-1 no admite un nuevo intento de cobro ahora mismo.');
       }),
     });
-    const controller = new KushkiController(kushkiService as any, reservasService as any, prisma as any);
+    const controller = new KushkiController(
+      kushkiService as any,
+      reservasService as any,
+      prisma as any,
+      crearConfirmacionEmailFalso() as any,
+    );
 
     await expect(
       controller.createCharge({ token: 'tok', amountCents: 10000, reservaId: 'r-1' }),
@@ -116,7 +135,12 @@ describe('KushkiController — idempotencia del cobro (pagos/kushki)', () => {
         throw new NotFoundException('Reserva no encontrada');
       }),
     });
-    const controller = new KushkiController(kushkiService as any, reservasService as any, prisma as any);
+    const controller = new KushkiController(
+      kushkiService as any,
+      reservasService as any,
+      prisma as any,
+      crearConfirmacionEmailFalso() as any,
+    );
 
     const resultado = await controller.createCharge({
       token: 'tok',
@@ -137,6 +161,7 @@ describe('KushkiController.handleWebhook — dedup y auditoría (pagos/kushki, a
   let kushkiService: ReturnType<typeof crearKushkiServiceFalso>;
   let reservasService: ReturnType<typeof crearReservasServiceFalso>;
   let prisma: ReturnType<typeof crearPrismaFalso>;
+  let confirmacionEmail: ReturnType<typeof crearConfirmacionEmailFalso>;
   let controller: KushkiController;
 
   const payloadAprobado = {
@@ -149,7 +174,13 @@ describe('KushkiController.handleWebhook — dedup y auditoría (pagos/kushki, a
     kushkiService = crearKushkiServiceFalso();
     reservasService = crearReservasServiceFalso();
     prisma = crearPrismaFalso();
-    controller = new KushkiController(kushkiService as any, reservasService as any, prisma as any);
+    confirmacionEmail = crearConfirmacionEmailFalso();
+    controller = new KushkiController(
+      kushkiService as any,
+      reservasService as any,
+      prisma as any,
+      confirmacionEmail as any,
+    );
   });
 
   it('rechaza sin aplicar nada si el header no autentica, y lo audita como "invalido"', async () => {
@@ -194,6 +225,30 @@ describe('KushkiController.handleWebhook — dedup y auditoría (pagos/kushki, a
 
     const auditado = [...prisma._filas.values()].find((f) => f.ticketNumber === 'TCK-1');
     expect(auditado.resultado).toBe('error');
+  });
+
+  it('si aplicar la transición falla, se dispara una alerta por correo (arquitectura/operacion-produccion)', async () => {
+    reservasService.marcarPagoAprobado.mockRejectedValueOnce(new Error('boom'));
+
+    await controller.handleWebhook(payloadAprobado, 'secreto-correcto');
+
+    expect(confirmacionEmail.notificarErrorWebhook).toHaveBeenCalledOnce();
+    expect(confirmacionEmail.notificarErrorWebhook.mock.calls[0][0]).toContain('r-1');
+  });
+
+  it('un fallo al enviar la alerta no tumba la respuesta del webhook (Kushki no debe reintentar por esto)', async () => {
+    reservasService.marcarPagoAprobado.mockRejectedValueOnce(new Error('boom'));
+    confirmacionEmail.notificarErrorWebhook.mockRejectedValueOnce(new Error('SMTP caído'));
+
+    const resultado = await controller.handleWebhook(payloadAprobado, 'secreto-correcto');
+
+    expect(resultado).toEqual({ received: true });
+  });
+
+  it('una transición aplicada correctamente NO dispara la alerta de error', async () => {
+    await controller.handleWebhook(payloadAprobado, 'secreto-correcto');
+
+    expect(confirmacionEmail.notificarErrorWebhook).not.toHaveBeenCalled();
   });
 
   it('un webhook sin metadata.reservaId no aplica nada y queda auditado como "error"', async () => {

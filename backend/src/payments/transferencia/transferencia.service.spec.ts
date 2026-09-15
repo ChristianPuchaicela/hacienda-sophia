@@ -1,6 +1,9 @@
 // @spec-anchor: pagos/transferencia-bancaria
 import { Test, TestingModule } from '@nestjs/testing';
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import transferenciaConfig from './transferencia.config.js';
 import { TransferenciaService } from './transferencia.service.js';
 
@@ -84,5 +87,69 @@ describe('TransferenciaService', () => {
     });
 
     expect(resultado.valido).toBe(true);
+  });
+
+  describe('PAG-006 / auditoría 2026-09-14 — el contenido real debe coincidir con el mimetype declarado', () => {
+    let dir: string;
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'hs-comprobante-'));
+    });
+
+    afterEach(() => {
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+    function archivoConBytes(nombre: string, bytes: Buffer): string {
+      const ruta = join(dir, nombre);
+      writeFileSync(ruta, bytes);
+      return ruta;
+    }
+
+    it('acepta un PNG real (firma 89 50 4E 47) declarado como image/png', async () => {
+      const service = await buildService();
+      const ruta = archivoConBytes('foto.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0]));
+
+      const resultado = service.validarComprobante({ mimetype: 'image/png', size: 8, path: ruta });
+
+      expect(resultado.valido).toBe(true);
+    });
+
+    it('acepta un PDF real (firma %PDF) declarado como application/pdf', async () => {
+      const service = await buildService();
+      const ruta = archivoConBytes('doc.pdf', Buffer.from('%PDF-1.4 resto del archivo'));
+
+      const resultado = service.validarComprobante({ mimetype: 'application/pdf', size: 20, path: ruta });
+
+      expect(resultado.valido).toBe(true);
+    });
+
+    it('rechaza un archivo de texto plano renombrado/relabeled como image/png', async () => {
+      const service = await buildService();
+      const ruta = archivoConBytes('malicioso.png', Buffer.from('esto no es una imagen'));
+
+      const resultado = service.validarComprobante({ mimetype: 'image/png', size: 22, path: ruta });
+
+      expect(resultado.valido).toBe(false);
+      expect(resultado.error).toMatch(/no coincide/);
+    });
+
+    it('rechaza un ejecutable/script renombrado como application/pdf', async () => {
+      const service = await buildService();
+      // Firma de un script shell (#!/bin/sh), nada parecido a %PDF.
+      const ruta = archivoConBytes('malicioso.pdf', Buffer.from('#!/bin/sh\nrm -rf /'));
+
+      const resultado = service.validarComprobante({ mimetype: 'application/pdf', size: 19, path: ruta });
+
+      expect(resultado.valido).toBe(false);
+    });
+
+    it('sin `path` (compatibilidad hacia atrás), no intenta verificar el contenido', async () => {
+      const service = await buildService();
+
+      const resultado = service.validarComprobante({ mimetype: 'image/png', size: 1024 });
+
+      expect(resultado.valido).toBe(true);
+    });
   });
 });

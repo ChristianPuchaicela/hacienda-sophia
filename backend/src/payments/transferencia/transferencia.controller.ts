@@ -149,10 +149,21 @@ export class TransferenciaController {
   descargarComprobante(@Param('archivo') archivo: string): StreamableFile {
     // `basename` descarta cualquier `../` — nunca confiar el path tal
     // cual venga en la URL.
-    const ruta = join(CARPETA_COMPROBANTES, basename(archivo));
+    const nombreSeguro = basename(archivo);
+    const ruta = join(CARPETA_COMPROBANTES, nombreSeguro);
     if (!existsSync(ruta)) {
       throw new NotFoundException('Comprobante no encontrado');
     }
-    return new StreamableFile(createReadStream(ruta));
+    // auditoría 2026-09-14: antes se servía sin `Content-Type`/
+    // `Content-Disposition` explícitos — el navegador del Gestor de
+    // Reservas podía renderizar el archivo inline en vez de descargarlo,
+    // lo que agravaba un comprobante con contenido falsificado (ver
+    // `TransferenciaService.validarComprobante`, que ahora además
+    // verifica la firma real del archivo). `application/octet-stream` +
+    // `attachment` fuerzan la descarga sin importar el tipo real.
+    return new StreamableFile(createReadStream(ruta), {
+      type: 'application/octet-stream',
+      disposition: `attachment; filename="${nombreSeguro}"`,
+    });
   }
 }

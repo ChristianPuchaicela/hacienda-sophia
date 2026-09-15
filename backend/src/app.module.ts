@@ -13,6 +13,7 @@ import { KushkiModule } from './payments/kushki/kushki.module.js';
 import { TransferenciaModule } from './payments/transferencia/transferencia.module.js';
 import { ReservasModule } from './reservas/reservas.module.js';
 import { CancelacionModule } from './reservas/cancelacion.module.js';
+import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
@@ -48,6 +49,8 @@ import { CancelacionModule } from './reservas/cancelacion.module.js';
     ReservasModule,
     // Cancelaciones y reembolsos (pagos/cancelacion-y-reembolsos).
     CancelacionModule,
+    // arquitectura/operacion-produccion — GET /health para monitoreo externo.
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [

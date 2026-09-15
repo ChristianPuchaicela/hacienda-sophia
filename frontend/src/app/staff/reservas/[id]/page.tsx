@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { getAuthHeaders } from "@/lib/auth/auth-client";
+import { authFetch } from "@/lib/auth/auth-client";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -48,23 +48,22 @@ export default function ReservaDetailPage() {
   /**
    * El comprobante ya no se sirve como archivo estático público (PAG-006:
    * "acceso restringido a Gestor de Reservas y Super Admin") — un
-   * `<a href>` normal no puede mandar el header `Authorization`, así que
-   * hay que pedirlo con `fetch` (con el token) y abrir el blob resultante.
+   * `<a href>` normal no manda la cookie de sesión en todos los casos que
+   * nos interesan, así que hay que pedirlo con `fetch` (con
+   * `credentials: "include"`, ver `authFetch`) y abrir el blob resultante.
    */
   const handleAbrirComprobante = async (archivo: string) => {
     setAbriendoComprobante(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/payments/transferencia/comprobante/${archivo}`, {
-        headers: getAuthHeaders(),
-      });
+      const res = await authFetch(`${BACKEND_URL}/payments/transferencia/comprobante/${archivo}`);
       if (!res.ok) throw new Error("No se pudo abrir el comprobante. ¿Tienes permisos suficientes?");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank");
       // Revocar después de darle tiempo a la pestaña nueva de cargarlo.
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Error al abrir el comprobante");
     } finally {
       setAbriendoComprobante(false);
     }
@@ -72,32 +71,31 @@ export default function ReservaDetailPage() {
 
   const fetchReserva = async () => {
     try {
-      const res = await fetch(`${BACKEND_URL}/reservas/${id}`, {
-        headers: getAuthHeaders(),
-      });
+      const res = await authFetch(`${BACKEND_URL}/reservas/${id}`);
       if (!res.ok) throw new Error("No se pudo cargar la reserva. ¿Tienes permisos suficientes?");
       const data = await res.json();
       setReserva(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error desconocido");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    // Fetch de datos al montar (patrón preexistente); `fetchReserva`
+    // también se reusa fuera del efecto (ver handleVerificarComprobante)
+    // para refrescar tras una acción, así que no puede inlinearse acá.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchReserva();
   }, [id]);
 
   const handleVerificarComprobante = async (aprobado: boolean) => {
     setActionLoading(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/reservas/${id}/verificar-comprobante`, {
+      const res = await authFetch(`${BACKEND_URL}/reservas/${id}/verificar-comprobante`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aprobado }),
       });
       if (!res.ok) {
@@ -106,8 +104,8 @@ export default function ReservaDetailPage() {
       }
       setModalOpen(false);
       await fetchReserva();
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Error al verificar el comprobante");
     } finally {
       setActionLoading(false);
     }

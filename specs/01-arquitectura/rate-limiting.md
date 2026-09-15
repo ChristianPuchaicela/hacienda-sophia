@@ -10,6 +10,8 @@ code_paths:
     "backend/src/app.module.ts",
     "backend/src/auth/auth.controller.ts",
     "backend/src/payments/kushki/kushki.controller.ts",
+    "backend/src/reservas/reservas.controller.ts",
+    "backend/src/reservas/cancelacion.controller.ts",
   ]
 test_paths: []
 ---
@@ -90,3 +92,16 @@ se frene automáticamente en vez de tener costo cero para quien lo intenta.*
   inválidas), el 6º y 7º responden `429`; en paralelo, `GET
   /reservas/disponibilidad` (sin `@Throttle` propio, solo el límite
   global de 60/60s) siguió respondiendo 200 sin verse afectado.
+
+## Actualización — auditoría de seguridad (2026-09-14)
+
+La auditoría notó que `GET /reservas/:id/buscar` y `POST
+/reservas/:id/cancelar` (la pseudo-autenticación pública "id + correo" de
+`pagos/cancelacion-y-reembolsos`) solo heredaban el límite global de
+60/min — generoso para lo que, en la práctica, es un intento de adivinar
+el correo asociado a un `cuid` conocido. Se agregó `@Throttle({ default:
+{ limit: 15, ttl: 60_000 } })` a ambos endpoints en
+`reservas.controller.ts`/`cancelacion.controller.ts` — mismo criterio que
+`/auth/login`: más estricto que el global, generoso para el uso legítimo
+real (un cliente consultando su propia reserva no necesita más de 15
+intentos/min).

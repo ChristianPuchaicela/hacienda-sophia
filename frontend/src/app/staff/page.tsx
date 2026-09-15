@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getAuthHeaders, getToken } from "@/lib/auth/auth-client";
+import { authFetch } from "@/lib/auth/auth-client";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { FadeIn } from "@/components/ui/animated-content";
@@ -28,11 +28,10 @@ export default function StaffDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!getToken()) return; // handled by layout
-
-    fetch(`${BACKEND_URL}/reservas`, {
-      headers: getAuthHeaders(),
-    })
+    // auditoría 2026-09-14: ya no hay token que leer sincrónicamente —
+    // `staff/layout.tsx` solo renderiza esta página después de confirmar
+    // la sesión vía `GET /auth/me`, así que este fetch puede ir directo.
+    authFetch(`${BACKEND_URL}/reservas`)
       .then(async (res) => {
         if (!res.ok) {
           if (res.status === 401 || res.status === 403) throw new Error("Acceso denegado. Rol insuficiente o token expirado.");

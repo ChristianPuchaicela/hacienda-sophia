@@ -5,7 +5,7 @@ title: Rendimiento, SEO, seguridad y accesibilidad
 status: en-progreso
 domain: no-funcional
 depends_on: [SP-010, SP-011, SP-012]
-code_paths: ["frontend/next.config.ts"]
+code_paths: ["frontend/next.config.ts", "backend/src/main.ts"]
 test_paths: []
 ---
 
@@ -77,3 +77,30 @@ se deja constancia de lo que es infraestructura o depende de otro spec.
   `arquitectura/stack-y-hosting` (implementado); réplicas de lectura y
   Cloudflare son decisiones a tomar si el tráfico lo exige, no algo para
   implementar preventivamente ahora.
+
+## Actualización — auditoría de seguridad (2026-09-14)
+
+- **Cabeceras de seguridad del Backend/CMS:** el Frontend ya tenía su set
+  de cabeceras (`next.config.ts`), pero el Backend (NestJS) no montaba
+  nada equivalente — sus respuestas JSON salían sin
+  `X-Content-Type-Options`/`X-Frame-Options`/etc. Se agregó `helmet()` en
+  `backend/src/main.ts` (antes de `enableCors`). El CMS ya trae
+  `strapi::security` en su cadena de middlewares por defecto de Strapi —
+  sin cambios ahí.
+- **Content-Security-Policy: sigue sin implementarse, a propósito.**
+  Igual que antes de esta pasada — el sitio carga fuentes de Google, GTM,
+  medios de Strapi, embeds de Instagram/Google Maps; una CSP mal ajustada
+  rompe alguno sin avisar hasta producción. Sigue pendiente como su
+  propia tarea, probada página por página — no se tocó en esta pasada.
+- **HTTPS**: sigue dependiendo de `certbot --nginx` contra un dominio
+  real — sin cambios ejecutables desde este entorno. Lo que sí se agregó
+  en `infra/nginx/hacienda-sophia.conf` fue `client_max_body_size` (ver
+  `arquitectura/operacion-produccion`) — no reemplaza el paso de TLS,
+  pero cierra un gap real que sí era ejecutable sin un VPS.
+- **Backups diarios de PostgreSQL**: ya no es solo una nota — ver
+  `arquitectura/operacion-produccion` (script + instrucción de cron
+  lista para instalar en el VPS).
+- **Endurecimiento de contenedores/credenciales**: ver
+  `arquitectura/operacion-produccion` (Docker sin root, credenciales por
+  defecto de `docker-compose.yml` ahora fallan explícitamente si no se
+  configuran, igual que `JWT_SECRET`).

@@ -18,7 +18,12 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-hacienda}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hacienda_dev_password}
+      # auditoría 2026-09-14: antes con default `hacienda_dev_password` —
+      # un `docker compose up` sin `.env` completo arrancaba igual con una
+      # credencial pública (documentada en este mismo repo). Mismo patrón
+      # `:?` que ya usaba JWT_SECRET más abajo: falla explícito en vez de
+      # arrancar inseguro en silencio.
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Generar uno con openssl rand -base64 32}"
       POSTGRES_DB: ${POSTGRES_DB:-hacienda_sophia}
     ports:
       # Host 5442 (no 5432) — este equipo de desarrollo ya tiene otro Postgres
@@ -42,7 +47,7 @@ services:
         condition: service_healthy
     environment:
       PORT: 4000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-hacienda}:${POSTGRES_PASSWORD:-hacienda_dev_password}@postgres:5432/${POSTGRES_DB:-hacienda_sophia}?schema=backend
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hacienda}:${POSTGRES_PASSWORD:?Generar uno con openssl rand -base64 32}@postgres:5432/${POSTGRES_DB:-hacienda_sophia}?schema=backend
       # Nombre del servicio "cms" en la red interna — funcionales/motor-reservas
       # lo necesita para leer capacidad/precio de Experiencia/Evento.
       STRAPI_URL: http://cms:1337
@@ -95,14 +100,19 @@ services:
       DATABASE_PORT: 5432
       DATABASE_NAME: ${POSTGRES_DB:-hacienda_sophia}
       DATABASE_USERNAME: ${POSTGRES_USER:-hacienda}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-hacienda_dev_password}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Generar uno con openssl rand -base64 32}
       DATABASE_SCHEMA: strapi
-      APP_KEYS: ${STRAPI_APP_KEYS:-changeme1,changeme2,changeme3,changeme4}
-      API_TOKEN_SALT: ${STRAPI_API_TOKEN_SALT:-changeme}
-      ADMIN_JWT_SECRET: ${STRAPI_ADMIN_JWT_SECRET:-changeme}
-      JWT_SECRET: ${STRAPI_JWT_SECRET:-changeme}
-      TRANSFER_TOKEN_SALT: ${STRAPI_TRANSFER_TOKEN_SALT:-changeme}
-      ENCRYPTION_KEY: ${STRAPI_ENCRYPTION_KEY:-changeme}
+      # auditoría 2026-09-14: los 6 secretos de abajo tenían default
+      # "changeme" — un `docker compose up` sin `.env` completo arrancaba
+      # Strapi igual con secretos conocidos públicamente (documentados en
+      # este mismo repo). Mismo patrón `:?` que ya usaba JWT_SECRET del
+      # Backend: falla explícito en vez de arrancar inseguro en silencio.
+      APP_KEYS: "${STRAPI_APP_KEYS:?Generar 4 valores con openssl rand -base64 32, separados por coma}"
+      API_TOKEN_SALT: "${STRAPI_API_TOKEN_SALT:?Generar uno con openssl rand -base64 32}"
+      ADMIN_JWT_SECRET: "${STRAPI_ADMIN_JWT_SECRET:?Generar uno con openssl rand -base64 32}"
+      JWT_SECRET: "${STRAPI_JWT_SECRET:?Generar uno con openssl rand -base64 32}"
+      TRANSFER_TOKEN_SALT: "${STRAPI_TRANSFER_TOKEN_SALT:?Generar uno con openssl rand -base64 32}"
+      ENCRYPTION_KEY: "${STRAPI_ENCRYPTION_KEY:?Generar uno con openssl rand -base64 32}"
     ports:
       - "1337:1337"
     volumes:

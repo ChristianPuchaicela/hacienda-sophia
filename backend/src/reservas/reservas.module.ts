@@ -10,6 +10,10 @@ import { ReservasService } from './reservas.service.js';
   providers: [ReservasService, StrapiService, ConfirmacionEmailService],
   // StrapiService también se exporta: CancelacionModule (pagos/cancelacion-y-reembolsos)
   // lo necesita para leer PoliticaCancelacion sin instanciarlo por su cuenta.
-  exports: [ReservasService, StrapiService],
+  // ConfirmacionEmailService se exporta desde la auditoría 2026-09-14:
+  // KushkiModule (que ya importa este módulo por ReservasService) la
+  // necesita para notificar un webhook cuyo `resultado` terminó en
+  // 'error' (arquitectura/operacion-produccion).
+  exports: [ReservasService, StrapiService, ConfirmacionEmailService],
 })
 export class ReservasModule {}
