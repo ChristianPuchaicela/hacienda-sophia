@@ -67,7 +67,7 @@ export default async function PagoExperienciaPage(props: PageProps<"/pagos/exper
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 md:py-16">
+      <main className="mx-auto max-w-2xl px-4 py-10 md:py-16">
         <div className="mb-8 space-y-1">
           <h1 className="text-2xl sm:text-3xl font-serif font-bold text-foreground">
             Reservar {experiencia.nombre}
