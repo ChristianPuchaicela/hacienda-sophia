@@ -3,7 +3,6 @@
 // @spec-anchor: diseno/sistema-tipografico
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import Image from "next/image";
 
 const AUTO_ADVANCE_MS = 3500;
 
@@ -67,24 +66,6 @@ export function ElegantCarousel() {
         </video>
         {/* Overlay sutil para asegurar el contraste del texto sin oscurecer demasiado */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
-      </div>
-
-      {/* Logo / Isotipo en la parte superior izquierda */}
-      <div className="absolute top-6 sm:top-10 left-6 sm:left-12 z-20 pointer-events-none">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative h-24 w-24 sm:h-32 sm:w-32 lg:h-40 lg:w-40 flex items-center justify-start overflow-hidden"
-        >
-          <Image
-            src="/hacienda-sophia-isotipo.svg"
-            alt="Logo Hacienda Sophia"
-            fill
-            sizes="(max-width: 640px) 96px, (max-width: 1024px) 128px, 160px"
-            className="object-contain object-left"
-          />
-        </motion.div>
       </div>
 
       {/* Contenido principal centrado (Título y Eslogan) */}

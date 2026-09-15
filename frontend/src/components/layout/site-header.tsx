@@ -26,6 +26,19 @@ const NAV_LINKS = [
   { href: "/contacto", label: "Contacto" },
 ] as const;
 
+/** Páginas con un Hero oscuro a pantalla completa (home: `ElegantCarousel`,
+ * resto: `PageHero` — ambos `h-screen min-h-[600px]` sobre fondo/video
+ * oscuro, ver diseno/hero-carousel). En estas, el header arranca
+ * transparente (mismo contenido y texto claro en todo momento — nunca hay
+ * que scrollear para que el nav "aparezca") y pasa a la barra sólida de
+ * siempre recién cuando el Hero terminó de scrollearse fuera de vista — no
+ * a un umbral chico de píxeles, porque a media pantalla del Hero la barra
+ * sólida se ve encimada de forma rara sobre la foto/video todavía visible.
+ * Coincidencia exacta con NAV_LINKS, no `startsWith` — para no atrapar
+ * también las fichas dinámicas de esas mismas secciones (que no tienen
+ * Hero oscuro y deben verse con el header sólido desde el inicio). */
+const PATHS_CON_HERO_OSCURO: ReadonlySet<string> = new Set(NAV_LINKS.map((link) => link.href));
+
 /**
  * Header del sitio. Recibe el contenido institucional ya resuelto (fetch
  * hecho una vez en el layout raíz) para mostrar, en cualquier página: el
@@ -37,7 +50,6 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
   const redes = institucional?.redes_sociales;
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
-  const headerVisible = isScrolled;
   const [menuOpen, setMenuOpen] = useState(false);
   // Cerrar el menú móvil al navegar — los <Link> de Next hacen ruteo en el
   // cliente, así que sin esto el panel quedaría abierto sobre la página
@@ -52,26 +64,43 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
     setMenuOpen(false);
   }
 
+  const tieneHeroOscuro = PATHS_CON_HERO_OSCURO.has(pathname ?? "");
+  // Transparente solo mientras hay Hero oscuro detrás Y todavía no se
+  // scrolleó — en páginas sin Hero oscuro, o ya pasado ese umbral, sólido.
+  const transparente = tieneHeroOscuro && !isScrolled;
+
   useEffect(() => {
-    // El header aparece cuando se scrollea un poco (ej. 100px)
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 100);
+      // Sin Hero oscuro: umbral chico, cualquier scroll leve ya es "sólido"
+      // (nunca hay foto de fondo con la que se pueda ver mal encimado). Con
+      // Hero oscuro: recién sólido cuando el Hero (h-screen min-h-[600px])
+      // terminó de pasar.
+      const umbral = tieneHeroOscuro ? Math.max(window.innerHeight, 600) : 10;
+      setIsScrolled(window.scrollY > umbral);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    // Llamar al inicio por si la página carga ya scrolleada
+    window.addEventListener("resize", handleScroll, { passive: true });
+    // Llamar al inicio por si la página carga ya scrolleada, y de nuevo al
+    // navegar entre páginas (pathname en las deps) para no dejar el estado
+    // de la página anterior pegado.
     handleScroll();
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [pathname, tieneHeroOscuro]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
 
   return (
     <>
       <header className={cn(
-        "fixed top-0 inset-x-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 transition-all duration-400",
-        headerVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+        "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
+        transparente
+          ? "border-b border-transparent bg-transparent"
+          : "border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80"
       )}>
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-x-8 px-4 py-2">
           <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
@@ -96,8 +125,10 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "transition-colors hover:text-foreground",
-                  isActive(link.href) ? "text-foreground font-semibold" : "text-muted-foreground",
+                  "transition-colors",
+                  transparente
+                    ? isActive(link.href) ? "text-white font-semibold" : "text-white/85 hover:text-white"
+                    : isActive(link.href) ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {link.label}
@@ -107,13 +138,13 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
 
           <div className="flex items-center gap-3">
             {redes?.instagram || redes?.tiktok ? (
-              <div className="hidden sm:flex items-center gap-3 text-muted-foreground">
+              <div className={cn("hidden sm:flex items-center gap-3", transparente ? "text-white/85" : "text-muted-foreground")}>
                 {redes.instagram ? (
                   <SocialLink
                     href={redes.instagram}
                     platform="instagram"
                     label="Instagram de Hacienda Sophia"
-                    className="transition-colors hover:text-foreground"
+                    className={cn("transition-colors", transparente ? "hover:text-white" : "hover:text-foreground")}
                   >
                     <InstagramIcon className="size-5" />
                   </SocialLink>
@@ -123,7 +154,7 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
                     href={redes.tiktok}
                     platform="tiktok"
                     label="TikTok de Hacienda Sophia"
-                    className="transition-colors hover:text-foreground"
+                    className={cn("transition-colors", transparente ? "hover:text-white" : "hover:text-foreground")}
                   >
                     <TikTokIcon className="size-5" />
                   </SocialLink>
@@ -143,7 +174,10 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
               aria-expanded={menuOpen}
               aria-controls="menu-movil"
               aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-              className="md:hidden inline-flex items-center justify-center rounded-md p-2 text-foreground hover:bg-muted transition-colors"
+              className={cn(
+                "md:hidden inline-flex items-center justify-center rounded-md p-2 transition-colors",
+                transparente ? "text-white hover:bg-white/10" : "text-foreground hover:bg-muted",
+              )}
             >
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
