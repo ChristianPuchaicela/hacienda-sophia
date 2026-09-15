@@ -8,7 +8,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  /* auditoría 2026-09-16: antes "var(--font-sans)" — circular (se refería
+     a sí misma), CSS inválido silencioso. El navegador caía a su fuente
+     por defecto en vez de la Geist que sí se carga bien en layout.tsx
+     (next/font/google, variable --font-geist-sans) — por eso el texto
+     normal del sitio no se veía consistente con los títulos (font-serif,
+     que no depende de esta variable, por eso ese sí se veía bien). */
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
