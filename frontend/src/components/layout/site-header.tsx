@@ -99,7 +99,10 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
       <header className={cn(
         "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
         transparente
-          ? "border-b border-transparent bg-transparent"
+          // Degradado oscuro propio (no solo el overlay del Hero, que varía
+          // de foto a foto) para que el texto blanco del nav siempre tenga
+          // contraste, sin volverse una barra sólida que tape el Hero.
+          ? "border-b border-transparent bg-gradient-to-b from-black/50 via-black/25 to-transparent"
           : "border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80"
       )}>
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-x-8 px-4 py-2">
