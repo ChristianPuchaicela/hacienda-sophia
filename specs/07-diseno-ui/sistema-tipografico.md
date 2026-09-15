@@ -13,7 +13,7 @@ test_paths: []
 
 Especificación de los tamaños y pesos tipográficos para mantener el aspecto "premium", monumental y editorial en Hacienda Sophia. Estos valores rompen deliberadamente la escala por defecto de Tailwind para lograr un impacto visual inmersivo. **Esta es una regla vinculante**: cualquier página o bloque nuevo que agregue un título, subtítulo o cuerpo de texto debe reutilizar una de las escalas de abajo — no inventar un tamaño nuevo ad-hoc.
 
-`font-serif` no está redefinido en `globals.css` (no hay `--font-serif` propio en el `@theme inline`) — usa la pila serif por defecto de Tailwind v4 (`ui-serif, Georgia, ...`). El resto del sitio (nav, cuerpo, UI) usa `font-sans` (Geist), definido como `--font-heading` y `--font-sans` en `globals.css`.
+`font-serif` usa **Playfair Display** (`--font-serif` en `globals.css`, cargada vía `next/font/google` en `layout.tsx`) — antes no estaba redefinido (sin `--font-serif` propio en el `@theme inline`), así que caía a la pila serif por defecto de Tailwind v4 (`ui-serif, Georgia, ...`), que se ve distinta según el sistema operativo de quien visita (Georgia en Mac, Times New Roman en Windows) — inconsistencia real reportada en auditoría 2026-09-16, corregida cargando una fuente propia en vez de depender del SO. El resto del sitio (nav, cuerpo, UI) usa `font-sans` (Geist), definido como `--font-heading` y `--font-sans` en `globals.css`.
 
 ## 1. Escala de Encabezados Hero (Portadas completas, `font-sans`)
 
