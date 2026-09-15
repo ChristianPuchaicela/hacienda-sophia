@@ -2,10 +2,16 @@
 id: N/A
 anchor: diseno/carousel-3d-experiencias
 title: Carrusel 3D — Experiencias Destacadas / Últimos Logros
-status: implementado
+status: en-progreso
 domain: diseno
 depends_on: [funcionales/catalogo-experiencias]
-code_paths: ["frontend/components/ui/carousel.tsx"]
+code_paths:
+  [
+    "frontend/src/components/ui/carousel-3d.tsx",
+    "frontend/src/components/home/experiencias-destacadas.tsx",
+    "frontend/src/lib/cms/experiencia.ts",
+    "cms/src/api/experiencia/content-types/experiencia/schema.json",
+  ]
 test_paths: []
 ---
 
@@ -28,15 +34,33 @@ Reemplazar `slideData` de ejemplo por experiencias/logros reales, y el botón ge
 
 ## Notas técnicas
 
-**No implementado en esta pasada — decisión, no descuido.** `depends_on`
-apunta a `funcionales/catalogo-experiencias`, que sigue bloqueado (falta la
-lista concreta de experiencias del cliente, ver
-`producto/definicion-producto`). El uso alternativo que menciona la
-descripción ("Últimos logros" — ASOGAN 2026, Cáscales 2026, Balzar 2026)
-sí tiene ahora un content type real de donde sacar esos datos
-(`GaleriaItem`, con `feria` y `destacado` — ver `cms/content-types`), pero
-todavía no hay ningún `GaleriaItem` publicado para alimentarlo. Construir
-este carrusel ahora significaría, otra vez, contenido de ejemplo
-inventado — exactamente lo que este spec pide sacar. Implementar cuando
-exista uno de los dos: la lista de experiencias del cliente, o contenido
-real cargado en `GaleriaItem` (categoría "campeones", destacados).
+**Actualización 2026-09-15 — hallazgo de auditoría y fix.** La pasada
+original de este componente (ver historial de
+`frontend/src/components/home/experiencias-destacadas.tsx`) sí llegó a
+producción con un array `MOCK_EXPERIENCIAS` hardcodeado (títulos y
+descripciones inventados: "Ordeño Amanecer", "Asado Ganadero", etc.) —
+exactamente lo que el criterio de aceptación de este spec pedía evitar
+("las imágenes de demo se reemplazan por fotografía real antes de
+producción"), y sin ninguna conexión al CMS. El frontmatter decía
+`implementado`, contradiciendo esta misma sección de notas; quedó
+corregido a `en-progreso`.
+
+**Fix aplicado:** se agregó el campo `destacada` (booleano) a
+`Experiencia` en Strapi — independiente de `disponible`/`estado`, que
+rigen el catálogo completo de `/experiencias` — y el componente del Home
+ahora es un Server Component async que llama a
+`getExperienciasDestacadas()` (filtra `destacada=true` y, de las que
+tienen ese flag, solo las que además tienen al menos una foto — el
+carrusel es una pieza visual, una entrada sin imagen no calza ahí). Si no
+hay ninguna `Experiencia` marcada como destacada con foto, la sección
+completa se omite del Home (`return null`) en vez de caer de vuelta a
+contenido inventado.
+
+**Por qué sigue en `en-progreso` y no `implementado`:** el mecanismo ya
+es real y está conectado al CMS, pero a la fecha de este fix no existe
+ninguna `Experiencia` real marcada `destacada=true` con foto — sigue
+dependiendo de `funcionales/catalogo-experiencias` (la lista concreta de
+experiencias del cliente, con precios/fotos reales). En cuanto el Editor
+de Contenido cargue esas entradas y marque `destacada` desde el panel de
+Strapi, la sección aparece en el Home sin ningún cambio de código
+adicional — pasar a `implementado` cuando eso ocurra.

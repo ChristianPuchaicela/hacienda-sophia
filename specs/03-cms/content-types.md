@@ -14,7 +14,7 @@ test_paths: []
 | Content Type | Tipo | Campos principales |
 |---|---|---|
 | `Institucional` | Single Type | historia (richtext), vision, mision, valores (repetible), hitos (repetible: año, título, descripción), redes_sociales, ubicacion (dirección, url de mapa embebido) |
-| `Experiencia` | Collection | nombre, slug, descripción, duración, precio, capacidad_máxima, imágenes, disponibilidad, estado |
+| `Experiencia` | Collection | nombre, slug, descripción, duración, precio, capacidad_máxima, imágenes, disponibilidad, estado, destacada (booleano — ver diseno/carousel-3d-experiencias) |
 | `Evento` | Collection | nombre, fecha_inicio, fecha_fin, descripción, cupo, precio, imágenes, estado |
 | `Ejemplar` | Collection | nombre, slug, raza, sexo, categoría, palmarés, genealogía, fotos, tipo_producto, estado_venta |
 | `GaleriaItem` | Collection | archivo, categoría, feria, año, destacado |

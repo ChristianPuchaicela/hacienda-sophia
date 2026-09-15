@@ -55,6 +55,12 @@
       "enum": ["activa", "pausada", "agotada"],
       "default": "activa",
       "required": true
+    },
+    "destacada": {
+      "type": "boolean",
+      "default": false,
+      "required": true,
+      "description": "Controla si aparece en la sección 'Experiencias Destacadas' del Home (diseno/carousel-3d-experiencias) — independiente de 'disponible'/'estado', que rigen el catálogo completo en /experiencias."
     }
   }
 }
