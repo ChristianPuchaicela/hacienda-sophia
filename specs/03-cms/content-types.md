@@ -14,10 +14,10 @@ test_paths: []
 | Content Type | Tipo | Campos principales |
 |---|---|---|
 | `Institucional` | Single Type | historia (richtext), vision, mision, valores (repetible), hitos (repetible: año, título, descripción), redes_sociales, ubicacion (dirección, url de mapa embebido) |
-| `Experiencia` | Collection | nombre, slug, descripción, duración, precio, capacidad_máxima, imágenes, disponibilidad, estado, destacada (booleano — ver diseno/carousel-3d-experiencias) |
+| `Experiencia` | Collection | nombre, slug, descripción, duración, precio, capacidad_máxima, imágenes, disponibilidad, estado |
 | `Evento` | Collection | nombre, fecha_inicio, fecha_fin, descripción, cupo, precio, imágenes, estado |
 | `Ejemplar` | Collection | nombre, slug, raza, sexo, categoría, palmarés, genealogía, fotos, tipo_producto, estado_venta |
-| `GaleriaItem` | Collection | archivo, categoría, feria, año, destacado |
+| `GaleriaItem` | Collection | archivo, categoría, feria, año, destacado, título y descripción (estos 2 últimos solo para cuando `destacado` alimenta "Premios y Exposiciones" del Home — ver diseno/carousel-3d-experiencias) |
 | `Certificacion` | Collection | nombre, entidad emisora, fecha, imagen del sello, descripción |
 | `FAQ` | Collection | pregunta, respuesta, categoría |
 | `Testimonio` | Collection | nombre_cliente, texto, calificación, foto |

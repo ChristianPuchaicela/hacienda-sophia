@@ -26,10 +26,19 @@
     "feria": {
       "type": "string"
     },
+    "titulo": {
+      "type": "string",
+      "description": "Texto corto para la tarjeta cuando 'destacado' lo muestra en 'Premios y Exposiciones' del Home (diseno/carousel-3d-experiencias) — ej. 'Gran Campeona en ASOGAN'. Opcional: la galería general no lo necesita, solo los destacados."
+    },
+    "descripcion": {
+      "type": "text",
+      "description": "Igual que 'titulo': solo se usa en la tarjeta de 'Premios y Exposiciones' del Home cuando 'destacado' es true."
+    },
     "destacado": {
       "type": "boolean",
       "default": false,
-      "required": true
+      "required": true,
+      "description": "Aparece en la sección 'Premios y Exposiciones' del Home (diseno/carousel-3d-experiencias) — requiere 'titulo' y 'archivo' para mostrarse ahí; el resto de la galería no se ve afectado por este flag."
     },
     "archivo": {
       "type": "media",
