@@ -87,9 +87,13 @@ export function SiteFooter({ institucional }: { institucional: Institucional | n
             // WhatsApp directo — solo si Strapi ya tiene el número
             // publicado (ver funcionales/redes-sociales), nunca inventado.
             ...(whatsapp ? [{ name: "WhatsApp directo", href: buildWhatsAppLink(whatsapp.numero, whatsapp.mensaje) }] : []),
-            // pagos/cancelacion-y-reembolsos — sin esto, la única forma de
-            // llegar a "Mi reserva" es el link del correo de confirmación.
-            { name: "Mi reserva", href: "/mi-reserva" },
+            // "Mi reserva" (/mi-reserva) se quita del footer a pedido del
+            // cliente (2026-09-16): el hilo de negocio para que un cliente
+            // autogestione su reserva/cancelación todavía no está
+            // decidido. La página y su código siguen intactos (no se
+            // borra nada) — solo deja de promocionarse públicamente hasta
+            // que se defina esa política. Sigue accesible por el link
+            // directo del correo de confirmación.
           ],
         },
       ]}

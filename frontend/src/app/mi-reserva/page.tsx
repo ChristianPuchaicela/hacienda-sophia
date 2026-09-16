@@ -13,6 +13,12 @@ export const metadata: Metadata = {
   title: "Mi reserva",
   description: "Consulta el estado de tu reserva o solicita su cancelación.",
   alternates: { canonical: "/mi-reserva" },
+  // 2026-09-16: fuera de indexación mientras no se decida el hilo de
+  // negocio para la autogestión de reservas (ver site-footer.tsx, mismo
+  // motivo por el que se quitó del footer) — sigue accesible por el link
+  // directo del correo de confirmación, solo no se promociona ni se
+  // indexa.
+  robots: { index: false, follow: false },
 };
 
 /**

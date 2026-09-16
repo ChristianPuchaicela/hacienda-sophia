@@ -55,7 +55,12 @@ Meta tags dinámicos por página (título, descripción, Open Graph) generados d
   público) — reforzado con el header `X-Robots-Tag` en `next.config.ts`
   para `/staff` (su layout es Client Component, no puede exportar
   `metadata`) y `robots: { index: false }` en `pagos/prueba/page.tsx`
-  (Server Component). `sitemap.ts` suma `/mi-reserva` (faltaba, es pública
-  y canónica) y `/politica-privacidad` (`funcionales/paginas-legales`);
-  `/aviso-legal` queda afuera del sitemap hasta que tenga los datos de
-  identificación reales y se le quite su propio `noindex`.
+  (Server Component). `sitemap.ts` suma `/politica-privacidad`
+  (`funcionales/paginas-legales`); `/aviso-legal` queda afuera del sitemap
+  hasta que tenga los datos de identificación reales y se le quite su
+  propio `noindex`. `/mi-reserva` se agregó y se quitó de vuelta el mismo
+  día (2026-09-16): el cliente pidió no promocionar esa página todavía —
+  el hilo de negocio para que un cliente autogestione su reserva/
+  cancelación no está decidido. Ahora tiene su propio `robots: { index:
+  false }` y no está en el footer (ver `site-footer.tsx`) — el código y la
+  ruta siguen intactos, solo deja de promocionarse/indexarse.
