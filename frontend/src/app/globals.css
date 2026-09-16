@@ -161,3 +161,20 @@
   height: 100vh;
   height: 100dvh;
 }
+
+/* @spec-anchor: no-funcionales/consistencia-cross-browser
+   2026-09-16: el `.container` por defecto de Tailwind da un margen a
+   saltos (max-width fijo en 640/768/1024/1280/1536px según breakpoint) —
+   dos ventanas a 1496px y 1984px, por ejemplo, caen en escalones
+   distintos (1280 vs 1536) y el margen se ve marcadamente distinto
+   aunque ninguna sea un ancho "raro". Se redefine el utility para que el
+   margen crezca de forma continua con el ancho real de la ventana en
+   vez de saltar entre escalones — mismo límite máximo que ya tenía en
+   pantallas grandes (1536px, el mayor de los breakpoints anteriores),
+   pero sin los pasos intermedios. Un solo lugar: aplica a los ~13
+   archivos que ya usan la clase `container`, sin tocarlos uno por uno. */
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 1536px;
+}

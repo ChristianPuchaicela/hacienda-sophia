@@ -75,6 +75,24 @@ solo diferencias de cómo cada navegador interpreta el mismo CSS.*
   header/main/footer — mecanismo propio de la librería, sin tocar cada
   componente animado uno por uno; no renderiza DOM (como `LazyMotion`), no
   cambia nada visualmente para quien no tenga esa preferencia activada.
+- **Margen del `.container` a saltos, reportado por el cliente** (visto
+  como "en Edge hay espaciado, en Chrome no"): investigado a fondo con el
+  cliente probando `innerWidth` en ambos navegadores — Edge 1984px,
+  Chrome 1496px. **No era un bug de compatibilidad**: el `.container` por
+  defecto de Tailwind tiene `max-width` fijo por breakpoint
+  (640/768/1024/1280/1536px), así que dos ventanas de anchos "normales"
+  pero distintos caen en escalones distintos y el margen visible cambia
+  de golpe. A pedido del cliente ("hazle que sea responsivo para todo
+  tipo de dimensiones"), se redefinió `@utility container` en
+  `globals.css` a un único `max-width: 1536px` con `margin-inline: auto`
+  — el margen ahora crece de forma continua con el ancho real en vez de
+  saltar entre escalones, mismo límite máximo que ya tenía en pantallas
+  grandes. Tailwind sigue generando también sus reglas por breakpoint
+  (no hay forma de suprimirlas al redefinir un utility con `@utility`),
+  pero quedan sin efecto: la regla nueva aparece después en la hoja de
+  estilos compilada y gana la cascada para cualquier ancho ≥640px —
+  verificado en el CSS compilado antes de confirmar el fix, y en el
+  navegador a 1100/1496/1984px (sin salto en ningún punto intermedio).
 - **Revisado sin encontrar problemas** (no se tocó): `aspect-ratio`
   (`aspect-square`/`aspect-video`/`aspect-[...]`, soportado desde
   Chrome 88/Firefox 89/Safari 15 — dentro del piso ya aceptado por el
