@@ -23,6 +23,13 @@ WORKDIR /app
 # runtime y por eso sí funciona vía `environment:` en docker-compose.yml).
 ARG NEXT_PUBLIC_BACKEND_URL
 ENV NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL
+# auditoría 2026-09-17: mismo problema, otra variable -- sitemap.ts,
+# robots.ts y `alternates.canonical` (frontend/src/lib/seo/site.ts) usan
+# NEXT_PUBLIC_SITE_URL para construir URLs absolutas. Sin este ARG,
+# siempre horneaba "http://localhost:3000", visible en /sitemap.xml de
+# producción sin importar qué hubiera en el .env del VPS.
+ARG NEXT_PUBLIC_SITE_URL
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
