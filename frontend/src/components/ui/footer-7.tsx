@@ -97,9 +97,9 @@ const defaultLegalLinks = [
 // secciones reales, como el footer real del sitio, quedaría con columnas
 // vacías si esto quedara fijo en `md:grid-cols-3`).
 const SECTION_GRID_COLS: Record<number, string> = {
-  1: "md:grid-cols-1",
-  2: "md:grid-cols-2",
-  3: "md:grid-cols-3",
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-2 md:grid-cols-3",
 }
 
 export const Footer7 = ({
@@ -119,8 +119,8 @@ export const Footer7 = ({
     // El componente original usa <section> — pero esto ES el pie de página
     // de quien lo use, así que corresponde el landmark <footer> (lectores
     // de pantalla, estructura semántica), no un <section> genérico.
-    <footer className="py-12 md:py-16">
-      <div className="mx-auto w-full container px-4 sm:px-6">
+    <footer className="w-full border-t border-border bg-background">
+      <div className="mx-auto w-full container px-4 sm:px-6 py-8 md:py-0 md:pt-4">
         <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
           <div className="flex w-full flex-col justify-between gap-6 lg:items-start">
             {/* Logo */}
@@ -138,7 +138,7 @@ export const Footer7 = ({
               </a>
               <h2 className="text-xl font-semibold">{logo.title}</h2>
             </div>
-            <p className="max-w-[70%] text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground md:max-w-[70%]">
               {description}
             </p>
             {socialLinks.length > 0 ? (
