@@ -1,25 +1,27 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 import { ReactNode } from "react";
 
 export function StaggerContainer({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <motion.div
-      initial="hidden"
-      animate="show"
-      variants={{
-        hidden: {},
-        show: {
-          transition: {
-            staggerChildren: 0.1,
+    <LazyMotion features={domAnimation}>
+      <m.div
+        initial="hidden"
+        animate="show"
+        variants={{
+          hidden: {},
+          show: {
+            transition: {
+              staggerChildren: 0.1,
+            },
           },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+        }}
+        className={className}
+      >
+        {children}
+      </m.div>
+    </LazyMotion>
   );
 }
 
@@ -43,28 +45,32 @@ export function FadeIn({
   };
 
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, ...directions[direction] },
-        show: { opacity: 1, x: 0, y: 0, transition: { duration: 0.7, ease: "easeOut", delay } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <LazyMotion features={domAnimation}>
+      <m.div
+        variants={{
+          hidden: { opacity: 0, ...directions[direction] },
+          show: { opacity: 1, x: 0, y: 0, transition: { duration: 0.7, ease: "easeOut", delay } },
+        }}
+        className={className}
+      >
+        {children}
+      </m.div>
+    </LazyMotion>
   );
 }
 
 export function ScaleIn({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, scale: 0.95 },
-        show: { opacity: 1, scale: 1, transition: { duration: 0.7, ease: "easeOut", delay } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <LazyMotion features={domAnimation}>
+      <m.div
+        variants={{
+          hidden: { opacity: 0, scale: 0.95 },
+          show: { opacity: 1, scale: 1, transition: { duration: 0.7, ease: "easeOut", delay } },
+        }}
+        className={className}
+      >
+        {children}
+      </m.div>
+    </LazyMotion>
   );
 }

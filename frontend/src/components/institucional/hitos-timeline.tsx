@@ -2,7 +2,7 @@
 
 import { EmptyState } from "@/components/ui/empty-state";
 import type { InstitucionalHito } from "@/lib/cms/types";
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 import { Clock, BarChart2, Mail, Settings, MessageCircle, MapPin } from "lucide-react";
 
 export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
@@ -29,6 +29,7 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
   const icons = [Clock, BarChart2, Mail, Settings, MessageCircle, MapPin];
 
   return (
+    <LazyMotion features={domAnimation}>
     <div className="relative w-full max-w-5xl mx-auto py-12 md:py-20 flex flex-col">
       {ordenados.map((hito, idx) => {
         const isEven = idx % 2 === 0;
@@ -36,7 +37,7 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
         const Icon = icons[idx % icons.length];
 
         return (
-          <motion.div
+          <m.div
             key={hito.id}
             initial={{ opacity: 0, y: 50 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -46,7 +47,7 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
           >
             
             {/* Segmento de la Línea Vertical */}
-            <div className={`absolute left-8 md:left-1/2 top-0 bottom-0 w-2.5 md:-ml-[5px] ${color.bg} z-0 ${idx === 0 ? 'rounded-t-full' : ''} ${idx === hitos.length - 1 ? 'rounded-b-full' : ''}`}></div>
+            <div className={`absolute left-6 md:left-1/2 top-0 bottom-0 w-2.5 md:-ml-[5px] ${color.bg} z-0 ${idx === 0 ? 'rounded-t-full' : ''} ${idx === hitos.length - 1 ? 'rounded-b-full' : ''}`}></div>
 
             {/* Lado del Icono (Solo visible en Desktop) */}
             <div className={`hidden md:flex w-1/2 items-center justify-center z-20 relative`}>
@@ -56,7 +57,7 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
             </div>
 
             {/* Lado del Texto */}
-            <div className={`w-full md:w-1/2 pl-24 pr-4 md:px-0 py-8 relative z-20 ${isEven ? 'md:pl-20 md:pr-8 md:text-left' : 'md:pr-20 md:pl-8 md:text-right'}`}>
+            <div className={`w-full md:w-1/2 pl-16 pr-4 md:px-0 py-8 relative z-20 ${isEven ? 'md:pl-20 md:pr-8 md:text-left' : 'md:pr-20 md:pl-8 md:text-right'}`}>
               <h3 className={`text-5xl md:text-6xl font-sans font-black ${color.text} mb-3 tracking-tighter`}>
                 {hito.anio}
               </h3>
@@ -76,11 +77,12 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
             ></div>
 
             {/* Punto Central sobre la línea de tiempo */}
-            <div className={`absolute left-8 md:left-1/2 top-16 md:top-1/2 -translate-y-1/2 -translate-x-1/2 size-7 rounded-full border-[6px] bg-white dark:bg-zinc-950 z-30 shadow-md ${color.border}`}></div>
+            <div className={`absolute left-6 md:left-1/2 top-16 md:top-1/2 -translate-y-1/2 -translate-x-1/2 size-7 rounded-full border-[6px] bg-white dark:bg-zinc-950 z-30 shadow-md ${color.border}`}></div>
 
-          </motion.div>
+          </m.div>
         );
       })}
     </div>
+    </LazyMotion>
   );
 }
