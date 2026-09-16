@@ -61,6 +61,13 @@ const nextConfig: NextConfig = {
  *   automático de React (nunca se usa `dangerouslySetInnerHTML` con texto
  *   de usuario en este proyecto), la CSP acá es la capa extra que sí
  *   bloquea cargar un script *externo* no listado.
+ *   Reconfirmado 2026-09-16 (Lighthouse "Asegura que la CSP sea efectiva
+ *   frente a ataques XSS" marca exactamente esto en `script-src`): de los
+ *   9 `<script>` inline que sirve la home, 7 son el payload de streaming
+ *   de RSC del propio Next.js (`self.__next_f.push(...)`) — cambia por
+ *   página y por contenido del CMS, así que no se puede fijar por hash
+ *   de CSP. Nonces por request seguiría exigiendo el mismo salto a
+ *   renderizado dinámico de arriba. Decisión: mantener como está.
  * - `https://www.googletagmanager.com` (script-src/connect-src/img-src) +
  *   `https://www.google-analytics.com`/`https://analytics.google.com`
  *   (connect-src/img-src): GTM (`google-tag-manager-loader.tsx`,
