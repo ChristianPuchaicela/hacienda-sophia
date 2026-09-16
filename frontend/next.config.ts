@@ -39,6 +39,18 @@ const nextConfig: NextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
+          // auditoría 2026-09-16 (Lighthouse "Asegura que el aislamiento de
+          // orígenes sea adecuado con COOP"): "same-origin" a secas
+          // rompería cualquier flujo de pago que abra un popup de 3D
+          // Secure y necesite volver a leer `window.opener` -- todavía no
+          // aplica (Kushki sigue sin credenciales reales, ver
+          // pagos/kushki), pero "same-origin-allow-popups" ya aísla la
+          // ventana principal de openers/openees cruzados (el ataque que
+          // busca mitigar COOP) sin bloquear esa posibilidad futura. Nada
+          // en el código actual (WhatsApp, Instagram, redes sociales,
+          // ShareButton con Web Share API, el visor de comprobantes en
+          // /staff) depende de `window.opener`, así que no hay regresión.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "Content-Security-Policy", value: buildCspHeader() },
         ],
       },
