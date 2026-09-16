@@ -124,7 +124,16 @@ services:
       - cms_uploads:/app/public/uploads
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # auditoría 2026-09-16: NEXT_PUBLIC_* se hornea en build time, no en
+        # runtime (ver comentario en frontend/Dockerfile) — el navegador de
+        # cada visitante necesita un origen público real, no el nombre
+        # interno "backend" de la red de docker-compose. En el VPS de
+        # producción, ${NEXT_PUBLIC_BACKEND_URL} en el .env de la raíz debe
+        # ser https://api.haciendasophia.com (arquitectura/stack-y-hosting).
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:4000}
     restart: unless-stopped
     depends_on:
       - backend

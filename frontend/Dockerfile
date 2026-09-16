@@ -12,6 +12,17 @@ RUN npm ci
 
 FROM node:22-alpine AS build
 WORKDIR /app
+# auditoría 2026-09-16 (arquitectura/operacion-produccion): sin este ARG,
+# process.env.NEXT_PUBLIC_BACKEND_URL queda undefined durante `npm run
+# build` y Next.js hornea el fallback "http://localhost:4000" (ver
+# lib/auth/auth-client.ts, lib/pagos/kushki-client.ts, etc.) como string
+# literal en el JS que corre en el navegador de cada visitante — el login
+# de staff, la reserva/pago con Kushki y el CSP connect-src quedaban rotos
+# en producción porque NEXT_PUBLIC_* solo se puede inyectar en build time,
+# nunca en runtime (a diferencia de STRAPI_URL, que el servidor lee en
+# runtime y por eso sí funciona vía `environment:` en docker-compose.yml).
+ARG NEXT_PUBLIC_BACKEND_URL
+ENV NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
