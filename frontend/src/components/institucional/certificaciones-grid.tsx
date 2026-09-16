@@ -22,6 +22,7 @@ export function CertificacionesGrid({ certificaciones }: { certificaciones?: Cer
                 src={cert.imagen_sello.url}
                 alt={`Sello de certificación ${cert.nombre}`}
                 fill
+                sizes="96px"
                 className="object-contain"
               />
             </div>
