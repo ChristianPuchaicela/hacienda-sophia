@@ -60,6 +60,10 @@ export function SiteFooter({ institucional }: { institucional: Institucional | n
         src: "/hero/hacienda-sophia-logotipo-ecuador.png",
         alt: "Hacienda Sophia",
         title: "Hacienda Sophia",
+        // Dimensiones intrínsecas reales del PNG (1434x1097) -- ver
+        // comentario en Footer7Props sobre por qué evita el CLS.
+        width: 1434,
+        height: 1097,
       }}
       description="Genética Brahman, experiencias de agroturismo y eventos."
       socialLinks={socialLinks}

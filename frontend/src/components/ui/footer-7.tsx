@@ -23,6 +23,11 @@ interface Footer7Props {
     src: string
     alt: string
     title: string
+    /** Dimensiones intrínsecas reales del archivo (no el tamaño en
+     * pantalla, que sigue viniendo de `h-8 w-auto`) -- sin esto el <img>
+     * no reserva espacio y causa CLS al cargar (auditoría 2026-09-16). */
+    width?: number
+    height?: number
   }
   sections?: Array<{
     title: string
@@ -126,6 +131,8 @@ export const Footer7 = ({
                   src={logo.src}
                   alt={logo.alt}
                   title={logo.title}
+                  width={logo.width}
+                  height={logo.height}
                   className="h-8 w-auto"
                 />
               </a>
