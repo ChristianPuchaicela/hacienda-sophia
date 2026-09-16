@@ -128,9 +128,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
@@ -141,6 +143,7 @@
   from {
     width: 0%;
   }
+
   to {
     width: 100%;
   }
@@ -177,4 +180,14 @@
   width: 100%;
   margin-inline: auto;
   max-width: 1536px;
+
+  /* A partir de tablet/escritorio, forzamos un margen extra reduciendo el width.
+     Esto asegura que siempre haya un espaciado (gutter) "respirable" antes de
+     llegar al límite de los 1536px, en lugar de chocar contra los bordes. */
+  @media (min-width: 768px) {
+    width: calc(100% - 4rem);
+  }
+  @media (min-width: 1024px) {
+    width: calc(100% - 8rem);
+  }
 }

@@ -6,7 +6,7 @@
 // @spec-anchor: funcionales/catalogo-experiencias
 // @spec-anchor: diseno/sistema-tipografico
 // @spec-anchor: no-funcionales/consistencia-cross-browser
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -65,6 +65,20 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
     setMenuOpen(false);
   }
 
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Cerrar el menú si se hace click fuera del header
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
+
   const tieneHeroOscuro = PATHS_CON_HERO_OSCURO.has(pathname ?? "");
   // Transparente solo mientras hay Hero oscuro detrás Y todavía no se
   // scrolleó — en páginas sin Hero oscuro, o ya pasado ese umbral, sólido.
@@ -97,7 +111,9 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
 
   return (
     <>
-      <header className={cn(
+      <header 
+        ref={headerRef}
+        className={cn(
         "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
         transparente
           ? "border-b border-transparent bg-transparent"

@@ -47,7 +47,7 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
           >
             
             {/* Segmento de la Línea Vertical */}
-            <div className={`absolute left-6 md:left-1/2 top-0 bottom-0 w-2.5 md:-ml-[5px] ${color.bg} z-0 ${idx === 0 ? 'rounded-t-full' : ''} ${idx === hitos.length - 1 ? 'rounded-b-full' : ''}`}></div>
+            <div className={`absolute left-6 md:left-1/2 top-0 bottom-0 w-2.5 -ml-[5px] ${color.bg} z-0 ${idx === 0 ? 'rounded-t-full' : ''} ${idx === hitos.length - 1 ? 'rounded-b-full' : ''}`}></div>
 
             {/* Lado del Icono (Solo visible en Desktop) */}
             <div className={`hidden md:flex w-1/2 items-center justify-center z-20 relative`}>
