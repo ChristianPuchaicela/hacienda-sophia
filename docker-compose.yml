@@ -90,6 +90,20 @@ services:
       # PAG-006) — sin este volumen se pierden en cada recreación del
       # contenedor, igual que "cms_uploads" para Strapi más abajo.
       - backend_uploads:/app/uploads
+    # auditoría 2026-09-16 (arquitectura/operacion-produccion): sin esto,
+    # "frontend" (más abajo) solo esperaba a que este contenedor
+    # ARRANCARA, no a que `/health` respondiera de verdad — ver el mismo
+    # comentario, más largo, en el healthcheck de "cms".
+    healthcheck:
+      # "localhost" adentro de este contenedor resuelve primero a IPv6
+      # (::1) y Node solo escucha IPv4 -- "Connection refused" con
+      # localhost, funciona con 127.0.0.1 (verificado a mano). Mismo
+      # ajuste en el healthcheck de "cms" más abajo.
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
   cms:
     build: ./cms
@@ -97,6 +111,31 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    # auditoría 2026-09-16 (arquitectura/operacion-produccion): reportado
+    # por el cliente — justo después de un deploy (`docker compose up -d
+    # --build`), el home/nosotros mostraban el contenido del CMS vacío,
+    # después cargaba, después se volvía a vaciar un rato, y recién
+    # después de un tiempo quedaba estable. Causa real: "frontend" (más
+    # abajo) solo esperaba a que este contenedor ARRANCARA (`depends_on`
+    # sin `condition`, la sintaxis corta de lista) -- Strapi tarda mucho
+    # más en estar listo para responder que en arrancar el proceso, así
+    # que el primer build/revalidación de ISR del Frontend le pegaba a un
+    # Strapi todavía inicializando, y `strapiFetch` (frontend/src/lib/cms/
+    # client.ts) degrada a `null` ante cualquier fetch fallido -- eso
+    # queda cacheado por Next.js hasta la próxima revalidación (60s,
+    # CMS_REVALIDATE_SECONDS), de ahí el ciclo vacío→lleno→vacío→lleno
+    # durante los primeros minutos. El fix real es este healthcheck +
+    # el `depends_on: condition: service_healthy` de "frontend": ahora
+    # docker compose no arranca "frontend" hasta que Strapi responda de
+    # verdad. No se tocó `strapiFetch` — ese try/catch sigue siendo
+    # necesario para que `docker build` no falle cuando el CMS todavía no
+    # tiene el content type creado (ver comentario de ese archivo).
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:1337/_health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
     environment:
       HOST: 0.0.0.0
       PORT: 1337
@@ -136,8 +175,10 @@ services:
         NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:4000}
     restart: unless-stopped
     depends_on:
-      - backend
-      - cms
+      backend:
+        condition: service_healthy
+      cms:
+        condition: service_healthy
     environment:
       PORT: 3000
       # Nombre del servicio "cms" en la red interna de docker-compose (ver
