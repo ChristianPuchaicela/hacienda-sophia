@@ -109,6 +109,21 @@ const nextConfig: NextConfig = {
  *   nunca pide el host de Strapi directamente. Las fuentes
  *   (`next/font/google` en `layout.tsx`) se auto-hospedan en el build,
  *   tampoco salen a `fonts.googleapis.com` en producción.
+ *
+ * Trusted Types (`require-trusted-types-for 'script'`, Lighthouse
+ * "Mitigar el XSS basado en DOM con Trusted Types") — probado 2026-09-16
+ * en modo `Content-Security-Policy-Report-Only` antes de exigirlo de
+ * verdad: viola en CADA carga de página, sin tocar ninguna ruta
+ * específica — el propio runtime de Turbopack (el loader de chunks
+ * modifica un `<script>` sin pasar por una policy) y el script que
+ * inyecta `@next/third-parties/google` (GTM) disparan la violación antes
+ * de que corra código propio. Ni React ni Turbopack expone hoy un hook
+ * para registrar una `TrustedTypePolicy` compatible con su propio manejo
+ * interno del DOM — activarlo de verdad rompería la carga de JS en
+ * cualquier Chrome real (el único navegador que hoy lo hace cumplir).
+ * No implementado: no es una concesión de performance como la de arriba,
+ * es que el stack actual (Next.js 16 + Turbopack + React 19) no lo
+ * soporta todavía. Revisar de nuevo si sube la versión de Next/React.
  */
 function buildCspHeader(): string {
   const isDev = process.env.NODE_ENV === "development";
