@@ -13,7 +13,7 @@ test_paths: []
 
 Especificación de los tamaños y pesos tipográficos para mantener el aspecto "premium", monumental y editorial en Hacienda Sophia. Estos valores rompen deliberadamente la escala por defecto de Tailwind para lograr un impacto visual inmersivo. **Esta es una regla vinculante**: cualquier página o bloque nuevo que agregue un título, subtítulo o cuerpo de texto debe reutilizar una de las escalas de abajo — no inventar un tamaño nuevo ad-hoc.
 
-`font-serif` usa **Playfair Display** (`--font-serif` en `globals.css`, cargada vía `next/font/google` en `layout.tsx`) — antes no estaba redefinido (sin `--font-serif` propio en el `@theme inline`), así que caía a la pila serif por defecto de Tailwind v4 (`ui-serif, Georgia, ...`), que se ve distinta según el sistema operativo de quien visita (Georgia en Mac, Times New Roman en Windows) — inconsistencia real reportada en auditoría 2026-09-16, corregida cargando una fuente propia en vez de depender del SO. El resto del sitio (nav, cuerpo, UI) usa `font-sans` (Geist), definido como `--font-heading` y `--font-sans` en `globals.css`.
+Todo el sitio usa **una sola familia tipográfica: Playfair Display** (`next/font/google` en `layout.tsx`, variable `--font-playfair-display`), asignada tanto a `--font-sans` como a `--font-serif` en `globals.css` — antes se usaba Geist para `font-sans` (nav, cuerpo, UI) y Playfair solo para `font-serif` (títulos editoriales), pero eso producía dos estilos de letra visiblemente distintos convivendo en la misma página; el requerimiento explícito del cliente (2026-09-16) es una tipografía única y consistente en todo el sitio. Las clases `font-sans` y `font-serif` se siguen usando tal cual en el código (y las escalas de tamaño/peso de este documento no cambian) porque ambas resuelven a la misma fuente — la distinción solo importaba cuando eran dos familias distintas.
 
 ## 1. Escala de Encabezados Hero (Portadas completas, `font-sans`)
 
@@ -25,7 +25,7 @@ Se usa en el `ElegantCarousel` de inicio y en el `PageHero` de cada página inte
 
 ## 2. Escala Editorial (Encabezados de sección, `font-serif`)
 
-Títulos "premium" de sección — deliberadamente en serif para contrastar con el sans del resto del sitio. Siempre `font-bold tracking-tight`. Dos variantes según el layout:
+Títulos "premium" de sección, marcados con `font-serif` (misma fuente que el resto del sitio, ver nota arriba — la clase se conserva por consistencia con el resto del código y porque documenta la intención editorial del bloque). Siempre `font-bold tracking-tight`. Dos variantes según el layout:
 
 - **Centrado** (secciones apiladas verticalmente: historia, valores, trayectoria, ubicación, certificaciones, FAQ, testimonios): `text-4xl md:text-5xl font-serif font-bold tracking-tight` (la primera sección de una página puede subir a `text-4xl md:text-5xl lg:text-6xl`, ej. "Nuestra historia" en `/nosotros`) + un divisor decorativo centrado debajo: `<div className="h-1 w-20 bg-primary mx-auto rounded-full" />`.
 - **Alineado a la izquierda** (columnas asimétricas de 2, ej. formulario de contacto, WhatsApp directo): `text-3xl md:text-4xl font-serif font-bold tracking-tight` + divisor más chico: `<div className="h-1 w-12 bg-primary rounded-full" />` (sin `mx-auto`, queda a la izquierda).
