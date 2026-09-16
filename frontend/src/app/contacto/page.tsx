@@ -69,7 +69,7 @@ export default async function ContactoPage() {
                 ) : (
                   <EmptyState
                     title="WhatsApp directo no disponible por el momento"
-                    description="El número de contacto se publicará desde el panel de contenido."
+                    description="Estamos trabajando en esto. Vuelve pronto."
                   />
                 )}
               </div>

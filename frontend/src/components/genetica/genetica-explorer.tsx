@@ -28,7 +28,7 @@ export function GeneticaExplorer({ ejemplares }: { ejemplares: Ejemplar[] }) {
     return (
       <EmptyState
         title="Todavía no hay ejemplares publicados"
-        description="El catálogo se publicará desde el panel de contenido."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }

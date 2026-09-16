@@ -10,7 +10,7 @@ export function HitosTimeline({ hitos }: { hitos?: InstitucionalHito[] }) {
     return (
       <EmptyState
         title="Los hitos de la hacienda se están documentando"
-        description="Este contenido se administra desde el CMS."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }

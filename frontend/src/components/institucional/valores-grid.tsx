@@ -12,7 +12,7 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
     return (
       <EmptyState
         title="Valores corporativos pendientes de publicar"
-        description="Este contenido se administra desde el CMS."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }

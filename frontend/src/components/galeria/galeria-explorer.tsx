@@ -60,7 +60,7 @@ export function GaleriaExplorer({ items }: { items: GaleriaItem[] }) {
     return (
       <EmptyState
         title="Todavía no hay contenido publicado en la galería"
-        description="Las fotos se publicarán desde el panel de contenido."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }

@@ -7,7 +7,7 @@ export function CertificacionesGrid({ certificaciones }: { certificaciones?: Cer
     return (
       <EmptyState
         title="Certificaciones pendientes de publicar"
-        description="Este contenido se administra desde el CMS."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }

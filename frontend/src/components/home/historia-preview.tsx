@@ -36,7 +36,7 @@ export function HistoriaPreview({ historia }: { historia?: string | null }) {
           ) : (
             <EmptyState
               title="La historia de la hacienda se está redactando"
-              description="Este contenido se publicará próximamente desde el CMS."
+              description="Estamos trabajando en esto. Vuelve pronto."
             />
           )}
           <div className="pt-4">

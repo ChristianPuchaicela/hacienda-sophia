@@ -7,7 +7,7 @@ export function FaqList({ faqs }: { faqs?: Faq[] }) {
     return (
       <EmptyState
         title="No hay preguntas frecuentes por el momento"
-        description="Las FAQ se administran desde el panel de contenido (CMS)."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }

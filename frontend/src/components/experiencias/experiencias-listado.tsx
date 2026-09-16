@@ -10,7 +10,7 @@ export function ExperienciasListado({ experiencias }: { experiencias: Experienci
     return (
       <EmptyState
         title="Todavía no hay experiencias publicadas"
-        description="El catálogo se publicará desde el panel de contenido."
+        description="Estamos trabajando en esto. Vuelve pronto."
       />
     );
   }
