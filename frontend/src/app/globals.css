@@ -145,3 +145,19 @@
     width: 100%;
   }
 }
+
+/* @spec-anchor: no-funcionales/consistencia-cross-browser
+   auditoría 2026-09-16 (consistencia entre navegadores): `h-screen`
+   (100vh) en los Hero de pantalla completa (ElegantCarousel, PageHero) se
+   mide distinto en Safari/Chrome móvil según la barra de direcciones
+   esté visible o no -- puede recortar contenido o dejar un salto al
+   hacer scroll. `100dvh` (viewport dinámico) sigue el tamaño visible
+   real; se declara DESPUÉS de `100vh` en la misma regla a propósito (no
+   como dos clases de Tailwind separadas: `.h-dvh` compila antes que
+   `.h-screen` en el CSS generado, así que dos utilities competirían y
+   `h-screen` ganaría siempre) — un navegador sin soporte de `dvh` ignora
+   esa línea como valor inválido y se queda con el `100vh` de arriba. */
+@utility h-screen-safe {
+  height: 100vh;
+  height: 100dvh;
+}

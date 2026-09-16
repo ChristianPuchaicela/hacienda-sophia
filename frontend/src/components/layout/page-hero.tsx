@@ -1,5 +1,6 @@
 "use client";
 // @spec-anchor: diseno/sistema-tipografico
+// @spec-anchor: no-funcionales/consistencia-cross-browser
 
 import Image from "next/image";
 import { LazyMotion, domAnimation, m } from "framer-motion";
@@ -19,7 +20,7 @@ export function PageHero({
 
   return (
     <LazyMotion features={domAnimation}>
-    <section className="relative h-screen min-h-[600px] w-full flex flex-col items-center justify-center overflow-hidden bg-zinc-950">
+    <section className="relative h-screen-safe min-h-[600px] w-full flex flex-col items-center justify-center overflow-hidden bg-zinc-950">
       <div className="absolute inset-0 z-0 bg-black">
         {isVideo ? (
           <video

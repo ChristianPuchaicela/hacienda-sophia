@@ -5,6 +5,7 @@
 // @spec-anchor: funcionales/catalogo-genetica
 // @spec-anchor: funcionales/catalogo-experiencias
 // @spec-anchor: diseno/sistema-tipografico
+// @spec-anchor: no-funcionales/consistencia-cross-browser
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -100,7 +101,7 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
         "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
         transparente
           ? "border-b border-transparent bg-transparent"
-          : "border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80"
+          : "border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
       )}>
         {transparente ? (
           // Degradado oscuro propio, más alto que la barra de nav en sí

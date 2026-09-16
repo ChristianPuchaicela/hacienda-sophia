@@ -1,5 +1,5 @@
 ---
-id: NFR-004
+id: NFR-006
 anchor: no-funcionales/proteccion-formulario-contacto
 title: Protección anti-spam del formulario de contacto
 status: implementado

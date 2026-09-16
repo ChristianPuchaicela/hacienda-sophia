@@ -2,8 +2,10 @@
 // @spec-anchor: analytics/ga4-eventos
 // @spec-anchor: funcionales/seo-tecnico
 // @spec-anchor: funcionales/responsive
+// @spec-anchor: no-funcionales/consistencia-cross-browser
 import type { Metadata } from "next";
 import { Playfair_Display } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -50,9 +52,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             "Application Scripts" de node_modules/next/dist/docs/.../scripts.md. */}
         <ConsentDefaultScript />
         <JsonLd data={buildOrganizationJsonLd(institucional)} />
-        <SiteHeader institucional={institucional} />
-        <main className="flex-1">{children}</main>
-        <SiteFooter institucional={institucional} />
+        {/* auditoría 2026-09-16 (consistencia entre navegadores): ninguna
+            animación de framer-motion respetaba
+            prefers-reduced-motion -- MotionConfig con reducedMotion="user"
+            es el mecanismo propio de la librería para esto: si el sistema
+            operativo de quien visita tiene "reducir movimiento" activado,
+            cambia automáticamente animaciones de transform por un simple
+            fade en todos los `m.*`/`motion.*` del sitio, sin tocar cada
+            componente uno por uno. No renderiza DOM propio (como
+            LazyMotion), así que envolver acá no cambia nada visualmente
+            para quien no tenga esa preferencia activada. */}
+        <MotionConfig reducedMotion="user">
+          <SiteHeader institucional={institucional} />
+          <main className="flex-1">{children}</main>
+          <SiteFooter institucional={institucional} />
+        </MotionConfig>
         <CookieConsentBanner />
       </body>
     </html>

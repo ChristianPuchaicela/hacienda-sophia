@@ -1,6 +1,7 @@
 "use client";
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: analytics/ga4-eventos
+// @spec-anchor: no-funcionales/consistencia-cross-browser
 import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { enviarMensajeContacto, type ContactoFormState } from "@/app/contacto/actions";
@@ -63,7 +64,7 @@ export function ContactoForm() {
           pattern="[\p{L}\p{M}][\p{L}\p{M}\s'.-]{1,99}"
           title="Solo letras, espacios, apóstrofes y guiones — sin números ni símbolos."
           autoComplete="name"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.nombre)}
         />
         {state.fieldErrors?.nombre ? (
@@ -82,7 +83,7 @@ export function ContactoForm() {
           required
           maxLength={254}
           autoComplete="email"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.email)}
         />
         {state.fieldErrors?.email ? (
@@ -104,7 +105,7 @@ export function ContactoForm() {
           pattern="[0-9]{7,15}"
           title="Solo números — sin espacios, guiones ni símbolos (7 a 15 dígitos)."
           autoComplete="tel"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.telefono)}
         />
         {state.fieldErrors?.telefono ? (
@@ -123,7 +124,7 @@ export function ContactoForm() {
           required
           minLength={10}
           maxLength={2000}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-invalid={Boolean(state.fieldErrors?.mensaje)}
         />
         {state.fieldErrors?.mensaje ? (

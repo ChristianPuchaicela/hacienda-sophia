@@ -1,5 +1,5 @@
 ---
-id: RF-014
+id: RF-018
 anchor: funcionales/pagina-404
 title: Página 404 personalizada
 status: implementado

@@ -1,5 +1,5 @@
 ---
-id: RF-015
+id: RF-019
 anchor: funcionales/paginas-legales
 title: Aviso Legal y Política de Privacidad
 status: en-progreso
