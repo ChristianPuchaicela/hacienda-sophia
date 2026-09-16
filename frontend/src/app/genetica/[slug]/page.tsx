@@ -31,6 +31,7 @@ export async function generateMetadata(props: PageProps<"/genetica/[slug]">): Pr
   return {
     title: ejemplar.nombre,
     description,
+    alternates: { canonical: `/genetica/${slug}` },
     openGraph: {
       title: ejemplar.nombre,
       description,

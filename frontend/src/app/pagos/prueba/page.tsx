@@ -4,12 +4,19 @@
 // un Checkout Premium para la Hacienda Sophia, incorporando las políticas 
 // de cancelación (POL-001..008).
 
+import type { Metadata } from "next";
 import { PaymentSelector } from "@/components/pagos/payment-selector";
 import { getPoliticaCancelacion } from "@/lib/cms/politica-cancelacion";
 import { RichText } from "@/components/ui/rich-text";
 import { Info, ShieldCheck, CreditCard, ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+
+// auditoría 2026-09-16: página de prueba de sandbox, nunca debe indexarse.
+export const metadata: Metadata = {
+  title: "Prueba de pago (sandbox)",
+  robots: { index: false, follow: false },
+};
 
 const MONTO_DE_PRUEBA_USD = 10;
 

@@ -2,15 +2,26 @@
 // @spec-anchor: funcionales/redes-sociales
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: diseno/sistema-tipografico
+// @spec-anchor: funcionales/seo-tecnico
+import type { Metadata } from "next";
 import { getInstitucional } from "@/lib/cms/institucional";
 import { ElegantCarousel } from "@/components/home/elegant-carousel";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { HistoriaPreview } from "@/components/home/historia-preview";
 import { TestimoniosGrid } from "@/components/home/testimonios-grid";
 import { getTestimonios } from "@/lib/cms/testimonio";
 import { UbicacionMapa } from "@/components/institucional/ubicacion-mapa";
 import { LogrosDestacados } from "@/components/home/logros-destacados";
+
+// auditoría 2026-09-16: antes sin `metadata` propio acá — heredaba solo el
+// `default`/`title` del layout raíz, sin `description` ni `canonical`
+// específicos de la home.
+export const metadata: Metadata = {
+  description:
+    "Hacienda Sophia — genética Brahman Rojo y Gris, experiencias de agroturismo y eventos en Orellana, Ecuador.",
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   const institucional = await getInstitucional();

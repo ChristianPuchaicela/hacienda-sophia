@@ -5,7 +5,14 @@ import { getPoliticaCancelacion } from "@/lib/cms/politica-cancelacion";
 import { MiReservaClient } from "@/components/reservas/mi-reserva-client";
 
 export const metadata: Metadata = {
-  title: "Mi reserva — Hacienda Sophia",
+  // auditoría 2026-09-16: antes "Mi reserva — Hacienda Sophia" — el
+  // layout raíz ya aplica el template "%s | Hacienda Sophia" a todo
+  // título, así que quedaba duplicado ("...— Hacienda Sophia |
+  // Hacienda Sophia"). Mismo patrón que el resto de páginas (solo el
+  // nombre propio de la página).
+  title: "Mi reserva",
+  description: "Consulta el estado de tu reserva o solicita su cancelación.",
+  alternates: { canonical: "/mi-reserva" },
 };
 
 /**

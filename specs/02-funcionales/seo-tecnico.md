@@ -5,7 +5,7 @@ title: SEO técnico
 status: implementado
 domain: funcional
 depends_on: [SP-010]
-code_paths: ["frontend/src/app/sitemap.ts", "frontend/src/app/robots.ts", "frontend/src/lib/seo/", "frontend/src/components/seo/"]
+code_paths: ["frontend/src/app/sitemap.ts", "frontend/src/app/robots.ts", "frontend/src/lib/seo/", "frontend/src/components/seo/", "frontend/next.config.ts"]
 test_paths: []
 ---
 
@@ -41,5 +41,21 @@ Meta tags dinámicos por página (título, descripción, Open Graph) generados d
   por página desde que se implementaron (`generateMetadata`/`metadata` en
   cada spec) — acá se completó Open Graph en la ficha de Ejemplar
   (imagen principal) y se agregó `metadataBase` en el layout raíz.
-- `NEXT_PUBLIC_SITE_URL` (opcional, ver `frontend/.env.example`) — sin
-  dominio de producción todavía, todo cae a `http://localhost:3000`.
+- `NEXT_PUBLIC_SITE_URL` (opcional, ver `frontend/.env.example`) — el
+  dominio de producción (`https://haciendasophia.com`) ya existe desde
+  hace varias sesiones; falta confirmar si esa variable está seteada así
+  en el `.env` del VPS. Mientras no lo esté, `sitemap.xml`, `robots.txt` y
+  todo `alternates.canonical` publican URLs de `http://localhost:3000` en
+  vivo — bloqueante real, no cosmético.
+- auditoría 2026-09-16 (checklist de producción/SEO): se agregó
+  `alternates.canonical` a cada página estática y a los `[slug]` dinámicos
+  de Ejemplar/Experiencia (antes ninguna página lo declaraba). `robots.ts`
+  ahora también `disallow`ea `/staff` y `/pagos/prueba` (panel
+  autenticado y página de prueba de sandbox, ninguna con contenido
+  público) — reforzado con el header `X-Robots-Tag` en `next.config.ts`
+  para `/staff` (su layout es Client Component, no puede exportar
+  `metadata`) y `robots: { index: false }` en `pagos/prueba/page.tsx`
+  (Server Component). `sitemap.ts` suma `/mi-reserva` (faltaba, es pública
+  y canónica) y `/politica-privacidad` (`funcionales/paginas-legales`);
+  `/aviso-legal` queda afuera del sitemap hasta que tenga los datos de
+  identificación reales y se le quite su propio `noindex`.

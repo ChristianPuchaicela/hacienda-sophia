@@ -12,6 +12,12 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   { path: "/experiencias", changeFrequency: "weekly", priority: 0.8 },
   { path: "/galeria", changeFrequency: "weekly", priority: 0.6 },
   { path: "/contacto", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/mi-reserva", changeFrequency: "yearly", priority: 0.3 },
+  // funcionales/paginas-legales: /aviso-legal queda afuera a propósito
+  // hasta que estén los datos reales de identificación (hoy tiene
+  // `robots: { index: false }`) -- agregarla acá cuando se le quite el
+  // noindex.
+  { path: "/politica-privacidad", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 /**

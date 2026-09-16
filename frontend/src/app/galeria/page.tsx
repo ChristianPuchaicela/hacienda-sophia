@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Galería",
   description:
     "Fotos de Hacienda Sophia filtrables por categoría, año y feria: campeones, hacienda, experiencias y eventos.",
+  alternates: { canonical: "/galeria" },
 };
 
 export default async function GaleriaPage() {

@@ -1,6 +1,7 @@
 "use server";
 // @spec-anchor: funcionales/institucional
 // @spec-anchor: no-funcionales/rendimiento-seo-seguridad
+// @spec-anchor: no-funcionales/proteccion-formulario-contacto
 //
 // RF-002 solo pide el formulario de contacto en sí — a qué sistema llega el
 // mensaje (correo, CRM, un endpoint del Backend API) no está definido en
@@ -22,6 +23,8 @@
 // escapa `{mensaje}` automáticamente) — acá solo se acota longitud y se
 // limpian caracteres de control (no imprimibles), que es la protección que
 // sí tiene sentido para un campo de texto libre.
+
+import { headers } from "next/headers";
 
 export interface ContactoFormState {
   status: "idle" | "success" | "error";
@@ -51,10 +54,59 @@ const MENSAJE_MAX = 2000;
 // nunca legítimos en un mensaje de texto; \n y \t sí se conservan.
 const CONTROL_CHARS_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 
+// auditoría 2026-09-16 (no-funcionales/proteccion-formulario-contacto):
+// esta acción corre en el servidor (Server Action, no un endpoint del
+// Backend API) y hoy no tenía ninguna defensa contra spam/bots más allá
+// de la validación de campos de arriba. Rate limit en memoria (alcanza
+// para esta escala, mismo criterio que arquitectura/rate-limiting en el
+// Backend — sin Redis, un solo proceso Node vía docker-compose).
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_ENVIOS = 3;
+const enviosPorIp = new Map<string, number[]>();
+
+async function obtenerIpCliente(): Promise<string> {
+  const headerList = await headers();
+  const forwarded = headerList.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "desconocida";
+}
+
+function superaLimite(ip: string): boolean {
+  const ahora = Date.now();
+  const previos = (enviosPorIp.get(ip) ?? []).filter(
+    (marca) => ahora - marca < RATE_LIMIT_WINDOW_MS,
+  );
+  if (previos.length >= RATE_LIMIT_MAX_ENVIOS) {
+    enviosPorIp.set(ip, previos);
+    return true;
+  }
+  previos.push(ahora);
+  enviosPorIp.set(ip, previos);
+  return false;
+}
+
 export async function enviarMensajeContacto(
   _prevState: ContactoFormState,
   formData: FormData,
 ): Promise<ContactoFormState> {
+  // Honeypot: campo oculto visualmente (contacto-form.tsx) que ningún
+  // usuario real llena — si viene con contenido, es un bot. Se responde
+  // como si el envío fuera exitoso (no delatarlo) sin procesar nada.
+  if (String(formData.get("sitio_web") ?? "").trim()) {
+    console.info("[contacto] envío bloqueado (honeypot)");
+    return {
+      status: "success",
+      message: "Gracias por escribirnos. Te responderemos a la brevedad.",
+    };
+  }
+
+  const ip = await obtenerIpCliente();
+  if (superaLimite(ip)) {
+    return {
+      status: "error",
+      message: "Demasiados intentos. Espera unos minutos antes de volver a escribirnos.",
+    };
+  }
+
   const nombre = String(formData.get("nombre") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const telefono = String(formData.get("telefono") ?? "").trim();

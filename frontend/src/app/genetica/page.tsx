@@ -7,6 +7,7 @@ import { PageHero } from "@/components/layout/page-hero";
 export const metadata: Metadata = {
   title: "Genética",
   description: "Catálogo de venta de genética Brahman: toros, novillas, semen y embriones.",
+  alternates: { canonical: "/genetica" },
 };
 
 export default async function GeneticaPage() {

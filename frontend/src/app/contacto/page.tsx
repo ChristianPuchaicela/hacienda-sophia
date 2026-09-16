@@ -14,6 +14,7 @@ import { PageHero } from "@/components/layout/page-hero";
 export const metadata: Metadata = {
   title: "Contacto",
   description: "Escríbenos, encuéntranos en el mapa o contáctanos directo por WhatsApp.",
+  alternates: { canonical: "/contacto" },
 };
 
 export default async function ContactoPage() {

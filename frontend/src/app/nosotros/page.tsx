@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: "Nosotros",
   description:
     "Conoce la historia, visión, misión, valores y trayectoria de Hacienda Sophia.",
+  alternates: { canonical: "/nosotros" },
 };
 
 export default async function NosotrosPage() {

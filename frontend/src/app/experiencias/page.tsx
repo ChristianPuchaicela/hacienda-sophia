@@ -7,6 +7,7 @@ import { ExperienciasListado } from "@/components/experiencias/experiencias-list
 export const metadata: Metadata = {
   title: "Experiencias",
   description: "Tours, visitas guiadas y actividades de agroturismo en Hacienda Sophia.",
+  alternates: { canonical: "/experiencias" },
 };
 
 export default async function ExperienciasPage() {

@@ -1,6 +1,7 @@
 // @spec-anchor: arquitectura/stack-y-hosting
 // @spec-anchor: funcionales/galeria
 // @spec-anchor: no-funcionales/rendimiento-seo-seguridad
+// @spec-anchor: funcionales/seo-tecnico
 import type { NextConfig } from "next";
 
 type RemotePatterns = Required<NonNullable<NextConfig["images"]>>["remotePatterns"];
@@ -53,6 +54,17 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "Content-Security-Policy", value: buildCspHeader() },
         ],
+      },
+      {
+        // auditoría 2026-09-16 (checklist SEO): "/staff" nunca debe
+        // indexarse -- `app/staff/layout.tsx` es un Client Component
+        // ("use client", necesita useState/useEffect para leer la sesión),
+        // así que no puede exportar `metadata` con `robots: { index:
+        // false }` como sí se hizo en pagos/prueba/page.tsx (Server
+        // Component). El header X-Robots-Tag es la forma de lograr lo
+        // mismo sin depender de que la página sea un Server Component.
+        source: "/staff/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },

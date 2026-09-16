@@ -30,6 +30,22 @@ export function ContactoForm() {
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
+      {/* Honeypot (no-funcionales/proteccion-formulario-contacto): campo
+          real en el DOM pero invisible para una persona (fuera de
+          pantalla, sin afectar el layout ni el tab order) — los bots que
+          autocompletan formularios sí lo llenan, y actions.ts lo usa para
+          descartar el envío sin decirle al bot que lo detectó. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden">
+        <label htmlFor="sitio_web">Sitio web</label>
+        <input
+          id="sitio_web"
+          name="sitio_web"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+
       <div className="space-y-1.5">
         <label htmlFor="nombre" className="text-sm font-medium text-foreground">
           Nombre

@@ -6,6 +6,7 @@
 // @spec-anchor: funcionales/catalogo-experiencias
 // @spec-anchor: analytics/ga4-eventos
 // @spec-anchor: pagos/cancelacion-y-reembolsos
+// @spec-anchor: funcionales/paginas-legales
 import { Footer7 } from "@/components/ui/footer-7";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import { TikTokIcon } from "@/components/icons/tiktok-icon";
@@ -93,10 +94,12 @@ export function SiteFooter({ institucional }: { institucional: Institucional | n
         },
       ]}
       copyright={`© ${year} Hacienda Sophia. Todos los derechos reservados.`}
-      // Sin páginas legales propias todavía (términos/privacidad) — un
-      // arreglo vacío hace que Footer7 no muestre esa fila, en vez de
-      // enlazar a "#" o inventar una página que no existe.
-      legalLinks={[]}
+      // funcionales/paginas-legales (auditoría 2026-09-16): ya existen las
+      // dos páginas reales, reemplaza el arreglo vacío de antes.
+      legalLinks={[
+        { name: "Aviso Legal", href: "/aviso-legal" },
+        { name: "Política de Privacidad", href: "/politica-privacidad" },
+      ]}
     />
   );
 }

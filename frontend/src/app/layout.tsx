@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | Hacienda Sophia",
   },
   description:
-    "Hacienda Sophia — genética Brahman, experiencias de agroturismo y eventos.",
+    "Hacienda Sophia, genética brahmán que se ve, se siente y produce",
 };
 
 // El sitio se construye solo en español (ver specs/00-producto/definicion-producto.md).
