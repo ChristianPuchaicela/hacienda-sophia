@@ -61,7 +61,6 @@ export function ElegantCarousel() {
             loop
             muted
             playsInline
-            // poster="/hero/hacienda-sophia-ejemplo-ecuador.png"
             className="absolute inset-0 h-full w-full object-cover"
           >
             <source src="/home/hacienda-sophia-los-mejores-en-brahman-ecuador.mp4" />

@@ -57,6 +57,12 @@
       "default": "disponible",
       "required": true,
       "description": "RF-004: un ejemplar 'vendido' no permite iniciar una solicitud de cotización, solo muestra la ficha."
+    },
+    "en_venta": {
+      "type": "boolean",
+      "default": true,
+      "required": true,
+      "description": "Agregado al implementar funcionales/galeria (auditoría 2026-09-17): si es false, el ejemplar no se vende (es de exhibición) — no aparece en el catálogo /genetica ni tiene ficha en /genetica/[slug]; en cambio se lista en /galeria y su ficha vive en /galeria/[slug], sin caja de compra."
     }
   }
 }

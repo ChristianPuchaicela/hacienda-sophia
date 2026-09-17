@@ -17,6 +17,7 @@ Catálogo de venta de ejemplares, toros, novillas, semen y embriones, con etique
 
 - Un ejemplar marcado "Vendido" no permite iniciar una solicitud de cotización — solo muestra la ficha informativa.
 - El estado de venta se controla desde el CMS (`Ejemplar.estado_venta`, ver `cms/content-types`) y se refleja en el catálogo público en menos de 60s tras publicar el cambio.
+- Un ejemplar con `Ejemplar.en_venta = false` (ver nota 2026-09-17 abajo) no aparece en este catálogo ni tiene ficha en `/genetica/[slug]` — vive exclusivamente en `funcionales/galeria` (`/galeria/[slug]`).
 
 ## Notas técnicas
 
@@ -52,3 +53,12 @@ badge en cada tarjeta).
 `historia` (párrafos separados por línea en blanco) — extraído a
 `frontend/src/components/ui/rich-text.tsx` para no duplicar la lógica entre
 specs (antes vivía solo en `funcionales/institucional`).
+
+**Campo `en_venta` (2026-09-17, decisión explícita del cliente):** no todos
+los ejemplares del hato se venden — algunos son solo de exhibición. Se
+agregó `Ejemplar.en_venta: boolean` (default `true`) al schema de Strapi.
+`getEjemplares()` (`frontend/src/lib/cms/ejemplar.ts`) ahora filtra
+`en_venta=true`; `/genetica/[slug]` hace `notFound()` si el ejemplar tiene
+`en_venta=false`. Los ejemplares de exhibición se muestran en
+`funcionales/galeria` en cambio (`/galeria`, `/galeria/[slug]`), que
+reemplazó por completo a la galería de fotos que tenía antes.

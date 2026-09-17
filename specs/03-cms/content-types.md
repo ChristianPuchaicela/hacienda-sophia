@@ -16,8 +16,8 @@ test_paths: []
 | `Institucional` | Single Type | historia (richtext), vision, mision, valores (repetible), hitos (repetible: año, título, descripción), redes_sociales, ubicacion (dirección, url de mapa embebido) |
 | `Experiencia` | Collection | nombre, slug, descripción, duración, precio, capacidad_máxima, imágenes, disponibilidad, estado |
 | `Evento` | Collection | nombre, fecha_inicio, fecha_fin, descripción, cupo, precio, imágenes, estado |
-| `Ejemplar` | Collection | nombre, slug, raza, sexo, categoría, palmarés, genealogía, fotos, tipo_producto, estado_venta |
-| `GaleriaItem` | Collection | archivo, categoría, feria, año, destacado, título y descripción (estos 2 últimos solo para cuando `destacado` alimenta "Premios y Exposiciones" del Home — ver diseno/carousel-3d-experiencias) |
+| `Ejemplar` | Collection | nombre, slug, raza, sexo, categoría, palmarés, genealogía, fotos, tipo_producto, estado_venta, en_venta |
+| `GaleriaItem` | Collection | archivo, categoría, feria, año, destacado, título y descripción (estos 2 últimos solo para cuando `destacado` alimenta "Premios y Exposiciones" del Home — ver diseno/carousel-3d-experiencias). **Ya no alimenta la página `/galeria`** (ver nota 2026-09-17 abajo) — sigue existiendo solo para "Premios y Exposiciones". |
 | `Certificacion` | Collection | nombre, entidad emisora, fecha, imagen del sello, descripción |
 | `FAQ` | Collection | pregunta, respuesta, categoría |
 | `Testimonio` | Collection | nombre_cliente, texto, calificación, foto |
@@ -28,6 +28,9 @@ test_paths: []
 > (RF-001/RF-002 piden mapa embebido + dirección, campo que faltaba en esta tabla).
 > `slug` de `Ejemplar` se agregó al implementar `funcionales/catalogo-genetica`
 > (RF-004 planea una ficha en `/genetica/[slug]`, mismo patrón de hueco).
+> `en_venta` de `Ejemplar` se agregó el 2026-09-17 al reemplazar
+> `funcionales/galeria` — distingue ejemplares en venta (`/genetica`) de
+> los de exhibición (`/galeria`), ver notas técnicas de ambos specs.
 
 > **`Reserva` — decisión al implementar este spec:** no se creó como content
 > type de Strapi. `pagos/fsm-reserva` establece que el Backend/NestJS

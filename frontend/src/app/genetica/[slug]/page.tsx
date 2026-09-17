@@ -23,7 +23,7 @@ export async function generateMetadata(props: PageProps<"/genetica/[slug]">): Pr
   const { slug } = await props.params;
   const ejemplar = await getEjemplarBySlug(slug);
 
-  if (!ejemplar) return { title: "Ejemplar no encontrado" };
+  if (!ejemplar || !ejemplar.en_venta) return { title: "Ejemplar no encontrado" };
 
   const description = `${EJEMPLAR_TIPO_PRODUCTO_LABELS[ejemplar.tipo_producto]} — ${ejemplar.raza ?? "genética Brahman"}.`;
   const imagenPrincipal = ejemplar.fotos[0]?.url;
@@ -50,7 +50,9 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
     getInstitucional(),
   ]);
 
-  if (!ejemplar) {
+  // funcionales/galeria (auditoría 2026-09-17): un ejemplar de exhibición
+  // (en_venta=false) no tiene ficha de venta — vive en /galeria/[slug].
+  if (!ejemplar || !ejemplar.en_venta) {
     notFound();
   }
 

@@ -2,7 +2,7 @@
 // @spec-anchor: funcionales/catalogo-experiencias
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo/site";
-import { getEjemplares } from "@/lib/cms/ejemplar";
+import { getEjemplares, getEjemplaresGaleria } from "@/lib/cms/ejemplar";
 import { getExperiencias } from "@/lib/cms/experiencia";
 
 const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }> = [
@@ -29,12 +29,24 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
  * se agrega acá mismo cuando exista una página de eventos.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [ejemplares, experiencias] = await Promise.all([getEjemplares(), getExperiencias()]);
+  const [ejemplares, ejemplaresGaleria, experiencias] = await Promise.all([
+    getEjemplares(),
+    getEjemplaresGaleria(),
+    getExperiencias(),
+  ]);
 
   const ejemplarRoutes: MetadataRoute.Sitemap = ejemplares.map((ejemplar) => ({
     url: `${SITE_URL}/genetica/${ejemplar.slug}`,
     changeFrequency: "weekly",
     priority: 0.6,
+  }));
+
+  // funcionales/galeria (auditoría 2026-09-17): ejemplares de exhibición
+  // (en_venta=false), fichas en /galeria/[slug] en vez de /genetica/[slug].
+  const ejemplarGaleriaRoutes: MetadataRoute.Sitemap = ejemplaresGaleria.map((ejemplar) => ({
+    url: `${SITE_URL}/galeria/${ejemplar.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.5,
   }));
 
   const experienciaRoutes: MetadataRoute.Sitemap = experiencias.map((experiencia) => ({
@@ -49,5 +61,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
 
-  return [...staticRoutes, ...ejemplarRoutes, ...experienciaRoutes];
+  return [...staticRoutes, ...ejemplarRoutes, ...ejemplarGaleriaRoutes, ...experienciaRoutes];
 }

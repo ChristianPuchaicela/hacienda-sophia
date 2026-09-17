@@ -41,10 +41,10 @@ export default async function Home() {
       {/* 1. Hero / Header Carousel */}
       <ElegantCarousel />
 
-      <div className="flex flex-col gap-24 md:gap-32 pb-24 md:pb-32 pt-16 md:pt-24">
+      <div className="flex flex-col section-rhythm">
 
         {/* 2. Nuestra Historia (Editorial Layout) */}
-        <section aria-labelledby="historia-heading" className="mx-auto w-full container px-4 sm:px-6">
+        <section aria-labelledby="historia-heading" className="mx-auto w-full container page-gutter-x">
           <HistoriaPreview historia={institucional?.historia} />
         </section>
 
@@ -53,10 +53,10 @@ export default async function Home() {
 
         {/* 3. Testimonios (Mampostería/Grid Oscuro Premium) */}
         {testimonios.length > 0 && (
-          <section aria-labelledby="testimonios-heading" className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 space-y-12">
+          <section aria-labelledby="testimonios-heading" className="mx-auto w-full max-w-[1400px] page-gutter-x space-y-12">
             <div className="flex items-center justify-center gap-4 sm:gap-6 text-center max-w-4xl mx-auto mb-8">
               <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
-              <h2 id="testimonios-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
+              <h2 id="testimonios-heading" className="text-section-title font-serif font-bold tracking-tight text-primary">
                 Voces de nuestros visitantes
               </h2>
               <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
@@ -66,19 +66,19 @@ export default async function Home() {
         )}
 
         {/* 4. Ubicación (Diseño Editorial 2 Columnas) */}
-        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container page-gutter-x">
+          <div className="grid lg:grid-cols-2 grid-gap-2col items-center">
 
             {/* Columna Izquierda: Textos */}
             <div className="space-y-8 lg:pr-8 order-2 lg:order-1">
               <div className="space-y-6">
-                <h2 id="ubicacion-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary leading-tight">
+                <h2 id="ubicacion-heading" className="text-section-title-lg font-serif font-bold tracking-tight text-primary leading-tight">
                   Encuéntranos
                 </h2>
                 <div className="h-1 w-20 bg-primary rounded-full"></div>
               </div>
 
-              <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
+              <p className="text-lead-fluid leading-relaxed text-foreground/80 font-light">
                 {institucional?.ubicacion?.direccion || "Descubre dónde nace la mejor genética y dónde vivirás experiencias inolvidables."}
               </p>
 
@@ -94,7 +94,7 @@ export default async function Home() {
             </div>
 
             {/* Columna Derecha: Mapa */}
-            <div className="relative h-[300px] sm:h-[400px] lg:h-[500px] w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50 group order-1 lg:order-2">
+            <div className="relative h-feature-media w-full rounded-3xl overflow-hidden shadow-2xl border border-border/50 group order-1 lg:order-2">
               <div className="w-full h-full [&>div]:h-full [&>div>p]:hidden [&_.aspect-video]:aspect-auto [&_.aspect-video]:h-full [&_.rounded-lg]:rounded-none [&_.border]:border-none [&_iframe]:h-full [&_iframe]:min-h-full">
                 <UbicacionMapa ubicacion={institucional?.ubicacion} />
               </div>
@@ -104,25 +104,25 @@ export default async function Home() {
         </section>
 
         {/* 5. Presentación en Video */}
-        <section aria-labelledby="video-heading" className="mx-auto w-full container px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <section aria-labelledby="video-heading" className="mx-auto w-full container page-gutter-x">
+          <div className="grid lg:grid-cols-2 grid-gap-2col items-center">
 
             {/* Columna Izquierda: Textos */}
             <div className="space-y-8 lg:pr-8 order-2 lg:order-1">
               <div className="space-y-6">
-                <h2 id="video-heading" className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary leading-tight">
+                <h2 id="video-heading" className="text-section-title-lg font-serif font-bold tracking-tight text-primary leading-tight">
                   La majestuosidad del Brahman Rojo
                 </h2>
                 <div className="h-1 w-20 bg-primary rounded-full"></div>
               </div>
 
-              <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
+              <p className="text-lead-fluid leading-relaxed text-foreground/80 font-light">
                 Genética, pasión y excelencia en el corazón de Ecuador. Descubre por qué nuestros ejemplares Brahman son referentes a nivel nacional.
               </p>
             </div>
 
             {/* Columna Derecha: Video */}
-            <div className="relative h-[300px] sm:h-[400px] lg:h-[500px] w-full rounded-3xl overflow-hidden group order-1 lg:order-2">
+            <div className="relative h-feature-media w-full rounded-3xl overflow-hidden group order-1 lg:order-2">
               <video
                 src="/home/hacienda-sophia-brahman-rojo-ecuador.mp4"
                 autoPlay

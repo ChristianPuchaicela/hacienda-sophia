@@ -4,40 +4,53 @@ anchor: funcionales/galeria
 title: Galería fotográfica
 status: implementado
 domain: funcional
-depends_on: [SP-003]
-code_paths: ["frontend/src/app/galeria/", "frontend/src/components/galeria/", "frontend/src/lib/cms/galeria.ts"]
-test_paths: ["frontend/src/app/galeria/__tests__/"]
+depends_on: [SP-002]
+code_paths: ["frontend/src/app/galeria/", "frontend/src/app/galeria/[slug]/", "frontend/src/components/galeria/ejemplar-galeria-card.tsx", "frontend/src/lib/cms/ejemplar.ts"]
+test_paths: []
 ---
 
 ## Descripción
 
-Galería filtrable por categoría (Campeones / Hacienda / Experiencias / Eventos), año y feria.
+**Reemplazado por completo (auditoría 2026-09-17, a pedido explícito del
+cliente):** `/galeria` ya no es la galería de fotos filtrable por
+categoría/año/feria (`GaleriaItem`) — ahora lista los **ejemplares que la
+hacienda tiene pero no vende** (`Ejemplar.en_venta = false`), cada uno con
+ficha propia en `/galeria/[slug]` (nombre, raza, sexo, categoría,
+tipo_producto, palmarés, genealogía, fotos — mismos campos que
+`funcionales/catalogo-genetica`, sin caja de compra/cotización porque no
+están en venta).
 
 ## Criterios de aceptación
 
-- Las imágenes cargan de forma progresiva (lazy loading) y no bloquean el renderizado inicial de la página — impacta directamente `no-funcionales/rendimiento-seo-seguridad` (Core Web Vitals).
-- Los filtros combinan entre sí (categoría + año + feria) sin recargar la página completa.
+- Un ejemplar con `en_venta = false` aparece en `/galeria` y tiene ficha en
+  `/galeria/[slug]`, nunca en `/genetica` ni en `/genetica/[slug]` (ver
+  `funcionales/catalogo-genetica`, que ahora filtra `en_venta = true`).
+- La ficha `/galeria/[slug]` nunca muestra ningún flujo de compra/reserva
+  (sin botón "Proceder al pago", sin cotización por WhatsApp).
 
 ## Notas técnicas
 
-Contenido consumido desde Strapi (`GaleriaItem`, Collection — ver
-`cms/content-types`) vía ISR (60s, mismo criterio que CMS-001).
+**Decisión del cliente (2026-09-17):** se eliminó la galería de fotos por
+categoría/año/feria como página pública — el content type `GaleriaItem` y
+los componentes `GaleriaExplorer`/`GaleriaCard`/`ShareButton`
+(`frontend/src/components/galeria/`) y `getGaleriaItems`
+(`frontend/src/lib/cms/galeria.ts`) quedaron en el repo sin usar (no se
+borraron: podrían tener contenido real ya publicado en Strapi; borrar el
+content type en Strapi es una decisión aparte, a tomar cuando se confirme
+que no hace falta conservar ese contenido). `getGaleriaDestacados` (mismo
+archivo) **sigue en uso** — alimenta "Premios y Exposiciones" en la Home
+(`diseno/carousel-3d-experiencias`), no se toca.
 
-**Estado de la implementación (frontend):** `frontend/src/app/galeria/page.tsx`
-trae la colección en el servidor; `GaleriaExplorer` (Client Component) filtra
-en memoria (categoría + año + feria, combinables, sin recargar la página) y
-abre cada foto en un lightbox (`@base-ui/react/dialog`, envuelto en
-`frontend/src/components/ui/dialog.tsx`). Las imágenes usan `next/image` con
-`fill` + `sizes` (sin `priority`, por lo tanto lazy por defecto) para cumplir
-el criterio de no bloquear el renderizado inicial. El content type
-`GaleriaItem` ya existe en Strapi (`cms/src/api/galeria-item/`, ver
-`cms/content-types`, ahora `implementado`); el fetch sigue siendo tolerante
-a fallos (log + arreglo vacío) para cuando Strapi no responde o todavía no
-hay ítems publicados — verificado en vivo, incluida la validación de la
-enumeración `categoria` (Strapi rechaza valores fuera de
-campeones/hacienda/experiencias/eventos con un 400 claro).
+**Campo nuevo en `Ejemplar` (`en_venta: boolean`, default `true`):**
+agregado al schema de Strapi (`cms/src/api/ejemplar/content-types/ejemplar/schema.json`)
+para distinguir ejemplares en venta (catálogo `/genetica`) de los de
+exhibición (`/galeria`). `frontend/src/lib/cms/ejemplar.ts` expone
+`getEjemplares()` (filtra `en_venta=true`, para `/genetica`) y
+`getEjemplaresGaleria()` (filtra `en_venta=false`, para `/galeria`);
+`getEjemplarBySlug` es compartido por ambas fichas — cada `page.tsx` valida
+que el `en_venta` del ejemplar corresponda a esa ruta y hace `notFound()`
+si no (así un ejemplar en venta no puede tener ficha en `/galeria/[slug]`
+ni uno de exhibición en `/genetica/[slug]`).
 
-`next.config.ts` agrega `images.remotePatterns` para los hosts de Strapi
-(localhost/cms en desarrollo y docker-compose; el host de `STRAPI_URL` si
-apunta a un dominio de producción) — necesario para que `next/image` pueda
-servir los archivos subidos al CMS.
+`sitemap.ts` agrega `/galeria/${slug}` por cada ejemplar de exhibición,
+mismo patrón que ya existía para `/genetica/${slug}`.

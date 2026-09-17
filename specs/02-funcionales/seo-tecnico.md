@@ -29,6 +29,9 @@ Meta tags dinámicos por página (título, descripción, Open Graph) generados d
   `evento` quedan afuera porque ninguno tiene página pública todavía
   (`funcionales/catalogo-experiencias` bloqueado; no existe una página de
   eventos) — agregarlos a `sitemap.ts` cuando esas páginas existan.
+  **2026-09-17:** se agregó también `/galeria/[slug]` por cada `Ejemplar`
+  con `en_venta=false` (ejemplares de exhibición, ver
+  `funcionales/galeria`), mismo patrón que `/genetica/[slug]`.
 - `frontend/src/lib/seo/json-ld.ts` + `frontend/src/components/seo/json-ld.tsx`:
   `LocalBusiness` a nivel de sitio (layout raíz, con los datos de
   Institucional que existan) y `Product` en cada ficha de Ejemplar
