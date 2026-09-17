@@ -27,7 +27,7 @@ export default async function ContactoPage() {
       <PageHero 
         title="Contacto"
         subtitle="Escríbenos por el formulario, por WhatsApp o visítanos."
-        backgroundImage="/contacto/hacienda-sophia-brahmans-ecuador.mp4"
+        backgroundImage="/contacto/hacienda-sophia-contacto-ecuador.jpg"
       />
       
       <div className="flex flex-col section-rhythm">
