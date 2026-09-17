@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default function AvisoLegalPage() {
   return (
     <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-screen">
-      <div className="mx-auto w-full container px-4 sm:px-6 py-24 md:py-32">
+      <div className="mx-auto w-full container page-gutter-x py-block-fluid">
         <div className="max-w-3xl mx-auto space-y-4 mb-12">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
+          <h1 className="text-section-title font-serif font-bold tracking-tight text-primary">
             Aviso Legal
           </h1>
           <div className="h-1 w-20 bg-primary rounded-full" />

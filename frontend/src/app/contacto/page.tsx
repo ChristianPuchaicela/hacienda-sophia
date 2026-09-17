@@ -30,16 +30,16 @@ export default async function ContactoPage() {
         backgroundImage="/contacto/hacienda-sophia-brahmans-ecuador.mp4"
       />
       
-      <div className="flex flex-col gap-24 md:gap-32 pb-24 md:pb-32 pt-16 md:pt-24">
-        
+      <div className="flex flex-col section-rhythm">
+
         {/* Sección Principal de Contacto: Asimétrica 2 Columnas */}
-        <section aria-labelledby="contacto-heading" className="mx-auto w-full max-w-[1400px] px-4 sm:px-6">
-          <div className="grid gap-12 lg:gap-24 lg:grid-cols-[1fr_1fr] items-start">
+        <section aria-labelledby="contacto-heading" className="mx-auto w-full max-w-[1400px] page-gutter-x">
+          <div className="grid grid-gap-2col-wide lg:grid-cols-[1fr_1fr] items-start">
             
             {/* Formulario (Izquierda) */}
             <div className="space-y-8 rounded-3xl border border-zinc-200 bg-white p-8 sm:p-12 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
               <div className="space-y-3">
-                <h2 id="formulario-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-primary">
+                <h2 id="formulario-heading" className="text-section-title-left font-serif font-bold tracking-tight text-primary">
                   Envíanos un mensaje
                 </h2>
                 <div className="h-1 w-12 bg-primary rounded-full"></div>
@@ -53,7 +53,7 @@ export default async function ContactoPage() {
             {/* Información Directa / WhatsApp / Mapa (Derecha) */}
             <div className="space-y-12 lg:sticky lg:top-32">
               <div className="space-y-6">
-                <h2 id="whatsapp-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-primary">
+                <h2 id="whatsapp-heading" className="text-section-title-left font-serif font-bold tracking-tight text-primary">
                   WhatsApp directo
                 </h2>
                 <div className="h-1 w-12 bg-primary rounded-full"></div>
@@ -75,7 +75,7 @@ export default async function ContactoPage() {
               </div>
 
               <div className="space-y-6 pt-8 border-t border-border">
-                <h2 id="ubicacion-heading" className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-primary">
+                <h2 id="ubicacion-heading" className="text-section-title-left font-serif font-bold tracking-tight text-primary">
                   Nuestra Ubicación
                 </h2>
                 <div className="h-1 w-12 bg-primary rounded-full"></div>
@@ -90,12 +90,12 @@ export default async function ContactoPage() {
 
         {/* FAQ Section */}
         {faqs.length > 0 && (
-          <section aria-labelledby="faq-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 px-4 sm:px-6">
+          <section aria-labelledby="faq-heading" className="w-full bg-zinc-50 dark:bg-zinc-900/20 border-y border-border py-24 page-gutter-x">
             <div className="mx-auto max-w-4xl space-y-12">
               <div className="flex flex-col items-center text-center space-y-6 max-w-4xl mx-auto mb-4">
                 <div className="flex items-center justify-center gap-4 sm:gap-6 w-full">
                   <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>
-                  <h2 id="faq-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
+                  <h2 id="faq-heading" className="text-section-title font-serif font-bold tracking-tight text-primary">
                     Preguntas Frecuentes
                   </h2>
                   <div className="h-1 w-12 sm:w-20 bg-primary rounded-full"></div>

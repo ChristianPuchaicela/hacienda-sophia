@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-[70vh] flex items-center">
-      <div className="mx-auto w-full container px-4 sm:px-6 py-24 md:py-32 text-center space-y-8">
+      <div className="mx-auto w-full container page-gutter-x py-block-fluid text-center space-y-8">
         <div className="space-y-4">
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
             Error 404
           </p>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-primary">
+          <h1 className="text-section-title-lg font-serif font-bold tracking-tight text-primary">
             Esta página no existe
           </h1>
           <div className="h-1 w-20 bg-primary mx-auto rounded-full" />

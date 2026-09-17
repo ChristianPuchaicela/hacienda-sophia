@@ -48,6 +48,9 @@ export async function generateMetadata(
   };
 }
 
+// auditoría 2026-09-17: ver nota en app/page.tsx.
+export const dynamic = "force-dynamic";
+
 export default async function ExperienciaPage(props: PageProps<"/experiencias/[slug]">) {
   const { slug } = await props.params;
   const [experiencia, institucional] = await Promise.all([
@@ -65,7 +68,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
   const [imagenPrincipal, ...otrasImagenes] = experiencia.imagenes;
 
   return (
-    <StaggerContainer className="mx-auto w-full px-4 py-12 md:py-16 sm:px-6">
+    <StaggerContainer className="mx-auto w-full page-gutter-x py-detail-fluid">
       <ViewExperienceTracker
         itemId={experiencia.documentId}
         itemName={experiencia.nombre}
@@ -108,7 +111,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
         </p>
       </FadeIn>
 
-      <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start max-w-6xl mx-auto">
+      <div className="grid lg:grid-cols-12 gap-detail-fluid items-start max-w-6xl mx-auto">
         
         {/* COLUMNA IZQUIERDA: Galería Visual Controlada */}
         <div className="lg:col-span-5 space-y-6">
@@ -159,7 +162,7 @@ export default async function ExperienciaPage(props: PageProps<"/experiencias/[s
           
           {/* Caja de Reserva (Buy Box - Glassmorphism) */}
           <FadeIn direction="left" delay={0.2}>
-            <div className="relative overflow-hidden rounded-2xl border border-primary/20 dark:border-primary/10 bg-primary/5 dark:bg-zinc-900/40 backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
+            <div className="relative overflow-hidden rounded-2xl border border-primary/20 dark:border-primary/10 bg-primary/5 dark:bg-zinc-900/40 backdrop-blur-2xl p-buybox-fluid shadow-xl">
               {/* Subtle background glow */}
               <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
               

@@ -191,3 +191,162 @@
     width: calc(100% - 8rem);
   }
 }
+
+/* @spec-anchor: diseno/sistema-de-color-y-espaciado
+   @spec-anchor: diseno/sistema-tipografico
+   auditoría 2026-09-17 (escalado dinámico/responsive): mismo criterio que
+   `.container` arriba, extendido al resto de espaciados/tipografía que
+   escalaban solo por breakpoint Tailwind (`sm:`/`md:`/`lg:`). Un patrón
+   como `gap-24 md:gap-32` se ve idéntico en dos ventanas del mismo lado
+   del breakpoint (ej. 800px y 1900px, ambos ">= md") pero salta de golpe
+   justo al cruzar los 768px, y en el rango intermedio (ej. 700px) se
+   queda achicado aunque ya haya espacio de sobra para crecer. Cada
+   utility de abajo reemplaza uno de esos pares de clases por un
+   `clamp()` que interpola linealmente ENTRE los mismos dos valores que ya
+   existían (no son números nuevos — ver la tabla), usando como límites de
+   viewport el mismo punto donde ocurría el salto original (viewport
+   mínimo real del sitio: 375px, iPhone SE/mini). Fórmula estándar
+   "fluid type/space" (pendiente = (max-min)/(maxVW-minVW), calculado con
+   Node, no a mano — ver historial de esta auditoría para el script).
+
+   | Utility                    | Reemplaza                                  | Rango       |
+   |-----------------------------|---------------------------------------------|-------------|
+   | `page-gutter-x`             | `px-4 sm:px-6`                              | 16→24px     |
+   | `gap-cards-fluid`           | `gap-2 sm:gap-4` (ValoresGrid)               | 8→16px      |
+   | `section-rhythm`            | `gap-24 md:gap-32 pt-16 md:pt-24 pb-24 md:pb-32` | 96/64→128/96px |
+   | `grid-gap-2col`             | `gap-12 lg:gap-16`                          | 48→64px     |
+   | `grid-gap-2col-wide`        | `gap-12 lg:gap-24` (Contacto)                | 48→96px     |
+   | `grid-gap-vision`           | `gap-8 md:gap-16` (Visión/Misión)            | 32→64px     |
+   | `p-buybox-fluid`            | `p-6 sm:p-8`                                | 24→32px     |
+   | `text-hero-title`           | `text-5xl sm:text-7xl md:text-8xl lg:text-[100px]` | 48→100px |
+   | `text-hero-subtitle`        | `text-xl sm:text-3xl md:text-4xl`           | 20→36px     |
+   | `text-section-title`        | `text-4xl md:text-5xl`                      | 36→48px     |
+   | `text-section-title-lg`     | `text-4xl md:text-5xl lg:text-6xl`          | 36→60px     |
+   | `text-section-title-left`   | `text-3xl md:text-4xl`                      | 30→36px     |
+   | `text-lead-fluid`           | `text-xl md:text-2xl`                       | 20→24px     |
+   | `text-body-fluid`           | `text-base md:text-lg`                      | 16→18px     |
+   | `h-feature-media`           | `h-[300px] sm:h-[400px] lg:h-[500px]`       | 300→500px   |
+   | `h-feature-media-tight`     | `h-[400px] lg:h-[500px]`                    | 400→500px   |
+
+   Deliberadamente fuera de este sistema (se mantienen fijos/por breakpoint,
+   ver informe de la auditoría): iconos, bordes, radios, los `min-h-[...]`
+   que son un PISO de seguridad (no el valor que escala) en los Hero de
+   pantalla completa e iframes, y las grillas densas (`ValoresGrid`,
+   `CertificacionesGrid`, `HitosTimeline`) que `sistema-tipografico.md` §6
+   ya documenta como excepción deliberada a la escala editorial. */
+@utility page-gutter-x {
+  padding-inline: clamp(1rem, 0.2925rem + 3.0189vw, 1.5rem);
+}
+
+@utility gap-cards-fluid {
+  gap: clamp(0.5rem, -0.2075rem + 3.0189vw, 1rem);
+}
+
+@utility section-rhythm {
+  gap: clamp(6rem, 4.0916rem + 8.1425vw, 8rem);
+  padding-top: clamp(4rem, 2.0916rem + 8.1425vw, 6rem);
+  padding-bottom: clamp(6rem, 4.0916rem + 8.1425vw, 8rem);
+}
+
+/* Reemplaza `py-24 md:py-32` / `py-24 sm:py-32` (secciones de fondo
+   alterno: Valores, Aviso Legal, Política de Privacidad, 404) — mismo
+   rango 96→128px que `section-rhythm`, solo como padding vertical suelto. */
+@utility py-block-fluid {
+  padding-block: clamp(6rem, 4.0916rem + 8.1425vw, 8rem);
+}
+
+/* Reemplaza `py-16 md:py-24` (listados: Genética, Experiencias). */
+@utility py-page-fluid {
+  padding-block: clamp(4rem, 2.0916rem + 8.1425vw, 6rem);
+}
+
+/* Reemplaza `py-8 sm:py-12` (Galería). */
+@utility py-galeria-fluid {
+  padding-block: clamp(2rem, 0.5849rem + 6.0377vw, 3rem);
+}
+
+/* Reemplaza `py-12 md:py-16` (fichas de detalle: Ejemplar, Experiencia) —
+   mismo rango 48→64px que `grid-gap-2col`, como padding vertical. */
+@utility py-detail-fluid {
+  padding-block: clamp(3rem, 2.4222rem + 2.4653vw, 4rem);
+}
+
+/* Reemplaza `gap-10 lg:gap-16` (galería de fotos + ficha técnica en
+   detalle de Ejemplar/Experiencia). */
+@utility gap-detail-fluid {
+  gap: clamp(2.5rem, 1.6333rem + 3.6980vw, 4rem);
+}
+
+@utility grid-gap-2col {
+  gap: clamp(3rem, 2.4222rem + 2.4653vw, 4rem);
+}
+
+@utility grid-gap-2col-wide {
+  gap: clamp(3rem, 1.2666rem + 7.3960vw, 6rem);
+}
+
+@utility grid-gap-vision {
+  gap: clamp(2rem, 0.0916rem + 8.1425vw, 4rem);
+}
+
+/* Visión/Misión (`vision-mision.tsx`): wrapper exterior — reemplaza
+   `gap-12 md:gap-24` y `my-8 md:my-16` (este último comparte el mismo
+   rango 32→64px que `grid-gap-vision`, reutilizado como margin-block). */
+@utility gap-vision-outer {
+  gap: clamp(3rem, 0.1374rem + 12.2137vw, 6rem);
+}
+
+@utility my-vision-fluid {
+  margin-block: clamp(2rem, 0.0916rem + 8.1425vw, 4rem);
+}
+
+/* Encabezado "Visión"/"Misión" — reemplaza `text-3xl md:text-5xl`. */
+@utility text-vision-heading {
+  font-size: clamp(1.875rem, 0.8015rem + 4.5802vw, 3rem);
+}
+
+@utility p-buybox-fluid {
+  padding: clamp(1.5rem, 0.7925rem + 3.0189vw, 2rem);
+}
+
+@utility text-hero-title {
+  font-size: clamp(3rem, 1.1221rem + 8.0123vw, 6.25rem);
+}
+
+@utility text-hero-subtitle {
+  font-size: clamp(1.25rem, 0.2958rem + 4.0712vw, 2.25rem);
+}
+
+@utility text-section-title {
+  font-size: clamp(2.25rem, 1.5344rem + 3.0534vw, 3rem);
+}
+
+@utility text-section-title-lg {
+  font-size: clamp(2.25rem, 1.3833rem + 3.6980vw, 3.75rem);
+}
+
+/* "Título editorial grande" (sistema-tipografico.md §2, ej. "El Legado
+   Sophia" en Home) — reemplaza `text-4xl md:text-5xl lg:text-7xl`. */
+@utility text-legado-title {
+  font-size: clamp(2.25rem, 0.9499rem + 5.5470vw, 4.5rem);
+}
+
+@utility text-section-title-left {
+  font-size: clamp(1.875rem, 1.5172rem + 1.5267vw, 2.25rem);
+}
+
+@utility text-lead-fluid {
+  font-size: clamp(1.25rem, 1.0115rem + 1.0178vw, 1.5rem);
+}
+
+@utility text-body-fluid {
+  font-size: clamp(1rem, 0.8807rem + 0.5089vw, 1.125rem);
+}
+
+@utility h-feature-media {
+  height: clamp(18.75rem, 11.5273rem + 30.8166vw, 31.25rem);
+}
+
+@utility h-feature-media-tight {
+  height: clamp(25rem, 21.3887rem + 15.4083vw, 31.25rem);
+}

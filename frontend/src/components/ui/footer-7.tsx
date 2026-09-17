@@ -120,7 +120,7 @@ export const Footer7 = ({
     // de quien lo use, así que corresponde el landmark <footer> (lectores
     // de pantalla, estructura semántica), no un <section> genérico.
     <footer className="w-full border-t border-border bg-background">
-      <div className="mx-auto w-full container px-4 sm:px-6 py-8 md:py-0 md:pt-4">
+      <div className="mx-auto w-full container page-gutter-x py-8 md:py-0 md:pt-4">
         <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
           <div className="flex w-full flex-col justify-between gap-6 lg:items-start">
             {/* Logo */}

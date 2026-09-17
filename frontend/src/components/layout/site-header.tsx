@@ -129,7 +129,7 @@ export function SiteHeader({ institucional }: { institucional: Institucional | n
           // barra del header.
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/60 via-black/25 to-transparent" />
         ) : null}
-        <div className="relative mx-auto flex w-full container items-center justify-between gap-x-8 px-4 sm:px-6 py-2">
+        <div className="relative mx-auto flex w-full container items-center justify-between gap-x-8 page-gutter-x py-2">
           <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
             <Image
               src="/hero/hacienda-sophia-logotipo-ecuador.png"

@@ -64,7 +64,7 @@ export function ElegantCarousel() {
             // poster="/hero/hacienda-sophia-ejemplo-ecuador.png"
             className="absolute inset-0 h-full w-full object-cover"
           >
-            <source src="/home/hacienda-sophia-hero-ecuador.mp4" type="video/mp4" />
+            <source src="/home/hacienda-sophia-los-mejores-en-brahman-ecuador.mp4" />
           </video>
           {/* Overlay sutil para asegurar el contraste del texto sin oscurecer demasiado */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
@@ -78,7 +78,7 @@ export function ElegantCarousel() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="text-5xl sm:text-7xl md:text-8xl lg:text-[100px] font-medium tracking-tighter text-white mb-8 drop-shadow-xl"
+            className="text-hero-title font-medium tracking-tighter text-white mb-8 drop-shadow-xl"
           >
             Hacienda Sophia
           </m.h1>
@@ -94,7 +94,7 @@ export function ElegantCarousel() {
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute inset-x-0 flex items-center justify-center"
               >
-                <p className="text-xl sm:text-3xl md:text-4xl text-white/90 font-light tracking-wide max-w-3xl drop-shadow-md">
+                <p className="text-hero-subtitle text-white/90 font-light tracking-wide max-w-3xl drop-shadow-md">
                   {/* Usamos el título original de los slides como eslogan rotativo excepto para el primero que es redundante */}
                   {index === 0 ? SLIDES[0].subtitulo : SLIDES[index].titulo}
                 </p>

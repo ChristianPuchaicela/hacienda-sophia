@@ -27,7 +27,7 @@ export function ValoresGrid({ valores }: { valores?: InstitucionalValor[] }) {
   ];
 
   return (
-    <div className="flex flex-col sm:flex-row w-full h-[600px] lg:h-[550px] gap-2 sm:gap-4">
+    <div className="flex flex-col sm:flex-row w-full h-[600px] lg:h-[550px] gap-cards-fluid">
       {valores.map((valor, idx) => {
         const isActive = activeIndex === idx;
         const bgImage = valor.imagen?.url ?? bgImagesRespaldo[idx % bgImagesRespaldo.length];

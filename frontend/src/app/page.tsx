@@ -19,9 +19,18 @@ import { LogrosDestacados } from "@/components/home/logros-destacados";
 // específicos de la home.
 export const metadata: Metadata = {
   description:
-    "Hacienda Sophia — genética Brahman Rojo y Gris, experiencias de agroturismo y eventos en Orellana, Ecuador.",
+    "Hacienda Sophia es una empresa especializada en el mejoramiento genético de ganado Brahman Rojo y Gris, reconocida a nivel nacional por sus programas de biotecnologías reproductivas y transferencia de embriones.",
   alternates: { canonical: "/" },
 };
+
+// auditoría 2026-09-17: sin esto, Next pre-renderiza esta página en el
+// `docker build` del Frontend (etapa aislada, sin red hacia el contenedor
+// de Strapi) y esa versión con datos vacíos queda como la que ve el primer
+// visitante hasta que una request dispare la revalidación ISR en segundo
+// plano — de ahí el "toca recargar para que aparezca lo del CMS". Forzar
+// render dinámico hace que cada request llame a Strapi en vivo (la
+// respuesta sigue cacheada 60s por `strapiFetch`, ver CMS_REVALIDATE_SECONDS).
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const institucional = await getInstitucional();
@@ -59,7 +68,7 @@ export default async function Home() {
         {/* 4. Ubicación (Diseño Editorial 2 Columnas) */}
         <section aria-labelledby="ubicacion-heading" className="mx-auto w-full container px-4 sm:px-6">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            
+
             {/* Columna Izquierda: Textos */}
             <div className="space-y-8 lg:pr-8 order-2 lg:order-1">
               <div className="space-y-6">
@@ -68,17 +77,17 @@ export default async function Home() {
                 </h2>
                 <div className="h-1 w-20 bg-primary rounded-full"></div>
               </div>
-              
+
               <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
                 {institucional?.ubicacion?.direccion || "Descubre dónde nace la mejor genética y dónde vivirás experiencias inolvidables."}
               </p>
 
               <div className="pt-4">
-                <Link 
-                  href="/contacto" 
+                <Link
+                  href="/contacto"
                   className="group inline-flex items-center gap-3 text-lg font-medium text-foreground hover:text-primary transition-colors"
                 >
-                  Planifica tu visita 
+                  Planifica tu visita
                   <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>

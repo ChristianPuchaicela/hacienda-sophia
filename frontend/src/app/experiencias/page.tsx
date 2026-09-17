@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/experiencias" },
 };
 
+// auditoría 2026-09-17: ver nota en app/page.tsx.
+export const dynamic = "force-dynamic";
+
 export default async function ExperienciasPage() {
   const experiencias = await getExperiencias();
 
@@ -22,9 +25,9 @@ export default async function ExperienciasPage() {
       />
       
       <div className="w-full bg-zinc-50 dark:bg-zinc-950 min-h-screen">
-        <div className="mx-auto w-full container px-4 py-16 sm:px-6 md:py-24">
+        <div className="mx-auto w-full container page-gutter-x py-page-fluid">
           <div className="space-y-4 mb-12">
-            <h2 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-primary">
+            <h2 className="text-section-title font-serif font-bold tracking-tight text-primary">
               Nuestros Tours
             </h2>
             <div className="h-1 w-20 bg-primary rounded-full"></div>

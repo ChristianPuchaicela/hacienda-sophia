@@ -40,6 +40,9 @@ export async function generateMetadata(props: PageProps<"/genetica/[slug]">): Pr
   };
 }
 
+// auditoría 2026-09-17: ver nota en app/page.tsx.
+export const dynamic = "force-dynamic";
+
 export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">) {
   const { slug } = await props.params;
   const [ejemplar, institucional] = await Promise.all([
@@ -56,7 +59,7 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
   const [fotoPrincipal, ...otrasFotos] = ejemplar.fotos;
 
   return (
-    <StaggerContainer className="mx-auto w-full px-4 py-12 md:py-16 sm:px-6">
+    <StaggerContainer className="mx-auto w-full page-gutter-x py-detail-fluid">
       <ViewExperienceTracker
         itemId={ejemplar.documentId}
         itemName={ejemplar.nombre}
@@ -97,7 +100,7 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
         )}
       </FadeIn>
 
-      <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start max-w-6xl mx-auto">
+      <div className="grid lg:grid-cols-12 gap-detail-fluid items-start max-w-6xl mx-auto">
 
         {/* COLUMNA IZQUIERDA: Galería Visual Controlada */}
         <div className="lg:col-span-5 space-y-6">
@@ -148,7 +151,7 @@ export default async function EjemplarPage(props: PageProps<"/genetica/[slug]">)
 
           {/* Caja de Cotización (Buy Box - Glassmorphism) */}
           <FadeIn direction="left" delay={0.2}>
-            <div className="relative overflow-hidden rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-zinc-900/40 backdrop-blur-2xl p-6 sm:p-8 shadow-xl">
+            <div className="relative overflow-hidden rounded-2xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-zinc-900/40 backdrop-blur-2xl p-buybox-fluid shadow-xl">
               {/* Subtle background glow */}
               <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 

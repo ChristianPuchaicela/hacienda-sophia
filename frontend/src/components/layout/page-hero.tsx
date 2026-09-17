@@ -52,7 +52,7 @@ export function PageHero({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-5xl sm:text-7xl md:text-8xl lg:text-[100px] font-medium tracking-tighter text-white mb-8 drop-shadow-xl"
+          className="text-hero-title font-medium tracking-tighter text-white mb-8 drop-shadow-xl"
         >
           {title}
         </m.h1>
@@ -62,7 +62,7 @@ export function PageHero({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-            className="text-xl sm:text-3xl md:text-4xl text-white/90 font-light tracking-wide max-w-3xl drop-shadow-md"
+            className="text-hero-subtitle text-white/90 font-light tracking-wide max-w-3xl drop-shadow-md"
           >
             {subtitle}
           </m.p>

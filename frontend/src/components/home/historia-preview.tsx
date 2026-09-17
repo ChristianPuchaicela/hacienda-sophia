@@ -16,18 +16,18 @@ export function HistoriaPreview({ historia }: { historia?: string | null }) {
     .find(Boolean);
 
   return (
-    <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-      
+    <div className="grid lg:grid-cols-2 grid-gap-2col items-center">
+
       {/* Columna Izquierda: Textos */}
       <div className="space-y-10 lg:pr-8 order-2 lg:order-1">
         <div className="space-y-6">
-          <h2 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight font-serif leading-tight text-primary">
+          <h2 className="text-legado-title font-bold tracking-tight font-serif leading-tight text-primary">
             El Legado <br className="hidden lg:block" />
             Sophia
           </h2>
           <div className="h-1 w-20 bg-primary rounded-full"></div>
         </div>
-        
+
         <div className="space-y-8">
           {primerParrafo ? (
             <p className="text-xl md:text-2xl leading-relaxed text-foreground/80 font-light">
@@ -44,7 +44,7 @@ export function HistoriaPreview({ historia }: { historia?: string | null }) {
               href="/nosotros"
               className="group inline-flex items-center gap-3 text-lg font-medium text-foreground hover:text-primary transition-colors"
             >
-              Conoce toda nuestra historia 
+              Conoce toda nuestra historia
               <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
@@ -52,9 +52,9 @@ export function HistoriaPreview({ historia }: { historia?: string | null }) {
       </div>
 
       {/* Columna Derecha: Imagen Destacada (Recorte Brahman) */}
-      <div className="relative h-[300px] sm:h-[400px] lg:h-[500px] w-full group order-1 lg:order-2">
+      <div className="relative h-feature-media w-full group order-1 lg:order-2">
         <Image
-          src="/home/vaca-flotante-nueva.png"
+          src="/home/hacienda-sophia-brahman-legado-ecuador.png"
           alt="Majestuosidad de nuestra genética Brahman"
           fill
           sizes="(max-width: 1024px) 100vw, 50vw"

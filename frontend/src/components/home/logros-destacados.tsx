@@ -22,7 +22,7 @@ export async function LogrosDestacados() {
 
   return (
     <section aria-labelledby="logros-destacados-heading" className="w-full bg-muted/20 py-16 sm:py-24 overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6">
+      <div className="container mx-auto page-gutter-x">
         <div className="flex flex-col items-center text-center space-y-4 mb-12">
           <div className="flex items-center gap-4">
             <div className="h-px w-8 sm:w-16 bg-primary/30" />
@@ -32,7 +32,7 @@ export async function LogrosDestacados() {
             <div className="h-px w-8 sm:w-16 bg-primary/30" />
           </div>
 
-          <h2 id="logros-destacados-heading" className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-foreground max-w-2xl">
+          <h2 id="logros-destacados-heading" className="text-section-title font-serif font-bold tracking-tight text-foreground max-w-2xl">
             Premios y Exposiciones
           </h2>
           <p className="text-lg text-muted-foreground max-w-xl">

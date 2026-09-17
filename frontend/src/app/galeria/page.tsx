@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/galeria" },
 };
 
+// auditoría 2026-09-17: ver nota en app/page.tsx.
+export const dynamic = "force-dynamic";
+
 export default async function GaleriaPage() {
   const items = await getGaleriaItems();
 
@@ -24,7 +27,7 @@ export default async function GaleriaPage() {
         backgroundImage="/galeria/hacienda-sophia-nuestras-medallas-ecuador.jpg"
       />
       
-      <div className="mx-auto w-full container space-y-12 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto w-full container space-y-12 page-gutter-x py-galeria-fluid">
         <div className="w-full mb-2">
           <Link 
             href="/" 
