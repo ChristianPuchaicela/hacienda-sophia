@@ -67,6 +67,80 @@ Este proyecto utiliza **Spec Anchored Development**. Toda nueva funcionalidad o 
 - **Automatización**: Usa `specs/scripts/check-anchors.sh` para validar que no haya anclas huérfanas en el código.
 - Más detalles técnicos sobre esta metodología están disponibles en el archivo `CLAUDE.md`.
 
+## 🖥️ Producción (VPS)
+
+El sitio corre en un VPS de Hostinger (`srv1982903`) con Docker Compose + Nginx como reverse proxy. Referencia rápida de comandos — ver `arquitectura/operacion-produccion` y `arquitectura/stack-y-hosting` en `specs/` para el detalle completo.
+
+### Conexión y ubicación
+
+```bash
+ssh root@srv1982903
+cd /opt/hacienda-sophia
+```
+
+### Desplegar cambios
+
+Primero, desde tu máquina local: `git push` a la rama que se despliega (`kushki`). Luego, en el VPS:
+
+```bash
+git pull
+```
+
+Y según qué cambió:
+
+| Qué cambiaste | Comando |
+|---|---|
+| Solo `frontend/` | `docker compose build frontend && docker compose up -d frontend` |
+| Algo en `cms/` (schema, content-types) | `docker compose build cms && docker compose up -d cms` |
+| Algo en `backend/` (NestJS) | `docker compose build backend && docker compose up -d backend` |
+| Varios servicios a la vez | `docker compose build frontend cms && docker compose up -d frontend cms` |
+| Todo el stack desde cero | `docker compose build && docker compose up -d` |
+
+`postgres` sigue corriendo sin interrupción salvo que lo incluyas explícitamente — `docker compose up -d <servicio>` reinicia solo ese contenedor.
+
+### Ver estado y logs
+
+```bash
+docker compose ps
+docker compose logs frontend --tail=50
+docker compose logs cms --tail=50 | grep -i "en_venta\|ejemplar"
+docker compose logs backend --tail=50
+```
+
+### Verificar que el sitio responde bien
+
+```bash
+curl -sI https://haciendasophia.com/ | grep -i content-security-policy
+curl -s https://haciendasophia.com/sitemap.xml | head -5
+curl -I --http2 https://haciendasophia.com/ | head -1
+curl -I --http2 https://cms.haciendasophia.com/ | head -1
+curl -I --http2 https://api.haciendasophia.com/ | head -1
+```
+
+### Nginx (reverse proxy)
+
+Config real en `/etc/nginx/sites-available/hacienda-sophia` (plantilla de referencia versionada en `infra/nginx/hacienda-sophia.conf`, no es la que Nginx lee en el VPS).
+
+```bash
+sudo nginx -t                                       # validar sintaxis — SIEMPRE antes de recargar
+sudo systemctl reload nginx                         # aplicar cambios sin downtime
+sudo nginx -T 2>/dev/null | grep -B2 "listen 443"   # ver bloques SSL configurados
+```
+
+### Git (diagnóstico rápido)
+
+```bash
+git status
+git log --oneline -5
+git fetch origin && git status -sb   # confirmar que estás sincronizado con origin/kushki
+```
+
+### Postgres
+
+```bash
+docker compose exec postgres psql -U hacienda -d hacienda_sophia
+```
+
 ## 🛠️ Stack Tecnológico Integrado
 
 - **Frontend:** Next.js (React), TypeScript, Tailwind CSS
